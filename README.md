@@ -30,11 +30,25 @@ python3 -m http.server 8000
 | 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調（J.S.バッハ） | ☆2 | ☆6 | ☆7 | — |
 | 山の魔王の宮殿にて（E.グリーグ） | ☆4 | ☆8 | ☆12 | ★5 |
 | 熊蜂の飛行（N.リムスキー＝コルサコフ） | ☆5 | ☆9 | ☆12 | ★12 |
+| トルコ行進曲（W.A.モーツァルト） | ☆5 | ☆8 | ☆12 | — |
+| 子犬のワルツ（F.ショパン） | ☆5 | ☆10 | ☆12 | — |
+| 幻想即興曲（F.ショパン） | ☆5 | ☆10 | ☆12 | — |
+| 革命のエチュード（F.ショパン） | ☆5 | ☆9 | ☆12 | — |
+| 月光 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆9 | ☆12 | — |
+| 四季「冬」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆10 | ☆12 | — |
+| 四季「夏」第3楽章（A.ヴィヴァルディ） | ☆6 | ☆9 | ☆12 | — |
+| カプリース第24番（N.パガニーニ） | ☆5 | ☆8 | ☆11 | — |
+| トッカータとフーガ ニ短調（J.S.バッハ） | ☆4 | ☆6 | ☆12 | — |
 
 - NORMAL: メロディだけを叩く（速い音は間引いて自動演奏）。
 - HYPER: メロディ全部と左手のバス。
 - ANOTHER: 伴奏も含めてほぼ全部の音。
 - INSANE: 全部の音、バスはスクラッチ。
+
+トルコ行進曲から下の 9 曲は高速クラシックです。[Mutopia Project](https://www.mutopiaproject.org/) の楽譜データ（MIDI）の音をそのまま使っていて、
+難しさは曲そのものの速さから来ています（無理に音を足していません）。長い曲は区間をつないで 1〜2 分半にしています
+（幻想即興曲・月光・カプリースは中間部や一部の変奏を省略、トッカータとフーガはトッカータ部分のみ）。
+ヴィヴァルディとパガニーニはヴァイオリンと弦楽合奏、バッハはパイプオルガンのキー音です。
 
 譜面は曲ごとに 1 つの編曲（右手メロディ／ハモり／左手バス／伴奏）から作り、難易度は「自分で叩く音」を変えています。
 レーン配置はビームサーチで決めていて、音の高さと左右の対応、旋律の上下とレーンの動き、速い縦連の回避、ロングノーツ中のレーン占有を評価します。
@@ -54,14 +68,36 @@ python3 -m http.server 8000
 
 - `index.html` — プレイヤー本体（1 ファイル）
 - `bms/` — 譜面（`*_5.bms`, `*_7.bme`, `*_7a.bme`, `*_7i.bme`）、キー音 wav、`index.json`（収録譜面の一覧）
-- `tools/gen_charts.py` — 編曲と譜面の生成（`python3 tools/gen_charts.py`）
+- `tools/gen_charts.py` — 編曲と譜面の生成（`python3 tools/gen_charts.py`、要 `pip install mido`）
+- `tools/midi_songs.py` — 高速クラシックの曲定義（使う区間・テンポ・トラックの役割と楽器）。MIDI は `tools/midi/`
 - `tools/make_samples.py` — キー音 wav の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
+- `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
 - `tools/build_dist.sh` — `.bms` を配信できない環境向けに `.txt` を付けた `dist/` を作る（GitHub Pages では不要）
 
 キー音の名前は `f<MIDI>.wav`（メロディ）、`h<MIDI>.wav`（ハモり）、`m<MIDI>.wav`（バス）、`a<MIDI>.wav`（伴奏）。
+ピアノ以外は `<楽器><MIDI><長さ>.wav`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.15 秒〜`f`=4.8 秒）。
 
 ## クレジット
 
 ピアノ音源: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC BY 3.0。
 `bms/*.wav` はこの音源を音程調整・トリミング・音量調整して作ったものです（同じく CC BY 3.0）。
-収録曲はいずれもパブリックドメインの楽曲で、編曲と譜面は記憶をもとに書き起こしたものです。
+ピアノ以外の音源: FluidR3_GM（Frank Wen, MIT ライセンス）。`bms/vn*.wav` `st*` `vc*` `og*` はこの音源で鳴らした音を切り出したものです。
+
+きらきら星〜熊蜂の飛行の 8 曲はパブリックドメインの楽曲で、編曲と譜面は記憶をもとに書き起こしたものです。
+
+高速クラシックの 9 曲は Mutopia Project の楽譜データ（`tools/midi/`）を元にしています。
+
+| 曲 | Mutopia | 浄書 | ライセンス |
+| --- | --- | --- | --- |
+| トルコ行進曲 | [#108](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) | Rune Zedeler, Chris Sawer | Public Domain |
+| 子犬のワルツ | [#483](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) | Magnus Lewis-Smith | Public Domain |
+| 幻想即興曲 | [#1693](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) | Guy D. Lederfein | Public Domain |
+| 革命のエチュード | [#743](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) | Roland Goretzki | Public Domain |
+| 月光 第3楽章 | [#276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Stewart Holmes | CC BY-SA 2.5 |
+| 四季「冬」第1楽章 | [#351](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=351) | Mutopia Project | CC BY-SA 3.0 |
+| 四季「夏」第3楽章 | [#336](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=336) | Mutopia Project | CC BY-SA 3.0 |
+| カプリース第24番 | [#2000](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2000) | Samuel Rummel | CC BY-SA 4.0 |
+| トッカータとフーガ ニ短調 | [#1780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Mutopia Project | Public Domain |
+
+CC BY-SA の 4 曲（月光・冬・夏・カプリース）の譜面ファイル（`bms/moonlight_*` `winter_*` `summer_*` `caprice24_*`）は、
+元データと同じ CC BY-SA（各曲の版）で配布します。

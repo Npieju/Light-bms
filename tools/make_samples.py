@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/samples.txt に並んだキー音 (f/m/p + MIDI番号) を Salamander Grand Piano の音から作る。
+"""tools/samples.txt に並んだピアノのキー音 (f/h/m/a + MIDI番号) を Salamander Grand Piano の音から作る。
 使い方: python3 tools/make_samples.py <salamander mp3 のフォルダ>
 f=メロディ(フル), h=右手ハモり(やや弱め), m=左手バス(やや弱め), a=左手伴奏(弱く、こもらせる)
 """
@@ -15,7 +15,10 @@ for o in range(1, 8):
         if f.exists():
             have[12 * (o + 1) + pc] = f
 LAYER = {'f': (1.0, None), 'h': (0.62, 6000), 'm': (0.62, 4000), 'a': (0.4, 3000)}
+import re
 for name in (ROOT / 'tools' / 'samples.txt').read_text().split():
+    if not re.match(r'^[fhma]\d+$', name):
+        continue  # ピアノ以外は make_gm_samples.py
     layer, t = name[0], int(name[1:])
     s = min(have, key=lambda k: abs(k - t))
     r = 2 ** ((t - s) / 12)

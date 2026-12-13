@@ -357,6 +357,13 @@ def bumblebee():
 
 
 SONGS = [twinkle(), joy(), canon(), menuet(), elise(), prelude(), mountain(), bumblebee()]
+# 高速クラシック (Mutopia Project の MIDI から。音は楽譜どおり)
+import midi_songs
+MIDI_TAKE = {'N': {'mel': 0.2}, 'H': {'mel': 0.12, 'bass': (0.25, 1)},
+             'A': {'mel': 0.06, 'mel2': 0.15, 'bass': 0.12}}
+for _s in midi_songs.SONGS:
+    _s.take = {**MIDI_TAKE, **_s.take}
+SONGS += midi_songs.SONGS
 
 
 # ---------------------------------------------------------------- 時間
@@ -377,7 +384,7 @@ def tmap(tempo):
 LAYER = {'mel': 'f', 'mel2': 'h', 'bass': 'm', 'acc': 'a'}
 PRIO = {'mel': 0, 'bass': 1, 'mel2': 2, 'acc': 3}
 DIFFS = {
-    'N': dict(keys=5, name='NORMAL', diff=2, rank=3, take={'mel': 0.21}, rng={'mel': (1, 5)}),
+    'N': dict(keys=5, name='NORMAL', diff=2, rank=3, take={'mel': 0.21}, rng={'mel': (1, 5), 'bass': (1, 5)}),
     'H': dict(keys=7, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'bass': 0.21},
               rng={'mel': (3, 7), 'bass': (1, 2)}),
     'A': dict(keys=7, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
@@ -395,6 +402,10 @@ def pick_playable(ev, b2t, take):
         e['play'] = False
         if thr is None:
             continue
+        if isinstance(thr, tuple):  # (最小間隔, 拍の格子): 格子上の音だけ叩く
+            thr, grid = thr
+            if (e['q'] - 4) % grid:
+                continue
         lt = last.get(e['v'], -9)
         if lt != e['t'] and e['t'] - lt < thr - 1e-6:
             continue
@@ -484,6 +495,25 @@ lcm = lambda a, b: a * b // gcd(a, b)
 FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme'}
 
 
+# ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
+DUR = [0.15, 0.3, 0.6, 1.2, 2.4, 4.8]
+INST_ORDER = ['f', 'h', 'm', 'a', 'vn', 'st', 'vc', 'og']
+
+
+def samp_name(e, b2t):
+    i = e.get('i', 'pf')
+    if i == 'pf':
+        return LAYER[e['v']] + str(e['m'])
+    sec = b2t(e['q'] + e['d']) - b2t(e['q'])
+    k = next((k for k, L in enumerate(DUR) if sec <= L * 1.15), len(DUR) - 1)
+    return f"{i}{e['m']}{'abcdef'[k]}"
+
+
+def samp_key(s):
+    m = re.match(r'([a-z]+?)(\d+)([a-f]?)$', s)
+    return INST_ORDER.index(m.group(1)), int(m.group(2)), m.group(3)
+
+
 def build(song, dk):
     D = DIFFS[dk]
     lead = F(4)
@@ -499,7 +529,7 @@ def build(song, dk):
             e['et_ln'] = b2t(e['q'] + e['d'] - e['gap'])
     assign(play, D['rng'])
     for e in ev:
-        e['samp'] = LAYER[e['v']] + str(e['m'])
+        e['samp'] = samp_name(e, b2t)
         if not e['play']:
             e['lane'] = None
     total_q = max(e['q'] + e['d'] for e in ev) + 2
@@ -513,7 +543,7 @@ def build(song, dk):
             if bounds[i] <= q < bounds[i + 1]:
                 return i, (q - bounds[i]) / (bounds[i + 1] - bounds[i])
         raise ValueError(q)
-    samples = sorted({e['samp'] for e in ev}, key=lambda s: ('fhma'.index(s[0]), int(s[1:])))
+    samples = sorted({e['samp'] for e in ev}, key=samp_key)
     wid = {s: b36(i + 1) for i, s in enumerate(samples)}
     rows = {}
     def put(q, ch, s):
