@@ -496,7 +496,7 @@ FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme'}
 
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
-DUR = [0.15, 0.3, 0.6, 1.2, 2.4, 4.8]
+DUR = [0.25, 0.8, 2.4, 4.8]
 INST_ORDER = ['f', 'h', 'm', 'a', 'vn', 'st', 'vc', 'og']
 
 
@@ -506,7 +506,7 @@ def samp_name(e, b2t):
         return LAYER[e['v']] + str(e['m'])
     sec = b2t(e['q'] + e['d']) - b2t(e['q'])
     k = next((k for k, L in enumerate(DUR) if sec <= L * 1.15), len(DUR) - 1)
-    return f"{i}{e['m']}{'abcdef'[k]}"
+    return f"{i}{e['m']}{'abcd'[k]}"
 
 
 def samp_key(s):

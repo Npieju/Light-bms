@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/samples.txt のうちピアノ以外のキー音 (vn/st/vc/og + MIDI番号 + 長さ a〜f) を
+"""tools/samples.txt のうちピアノ以外のキー音 (vn/st/vc/og + MIDI番号 + 長さ a〜d) を
 GM サウンドフォントで鳴らして作る。要 fluidsynth と FluidR3_GM.sf2 (MIT ライセンス)。
 使い方: python3 tools/make_gm_samples.py [sf2 のパス]
 
@@ -14,12 +14,12 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 SF2 = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 RATE = 24000
-DUR = [0.15, 0.3, 0.6, 1.2, 2.4, 4.8]       # gen_charts.py と同じ
+DUR = [0.25, 0.8, 2.4, 4.8]       # gen_charts.py と同じ
 # 楽器: (GM プログラム, 音量, 余韻の秒数)
 INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2)}
 GAP = 1.5
 
-names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-f]$', n)]
+names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-d]$', n)]
 mid = mido.MidiFile(ticks_per_beat=480)
 tr = mido.MidiTrack()
 mid.tracks.append(tr)
@@ -32,8 +32,8 @@ for ch, code in enumerate(INST):
 tps = 960
 plan, t, now = [], 0.5, 0
 for n in names:
-    code, m, k = re.match(r'^([a-z]{2})(\d+)([a-f])$', n).groups()
-    ch, hold = list(INST).index(code), DUR['abcdef'.index(k)]
+    code, m, k = re.match(r'^([a-z]{2})(\d+)([a-d])$', n).groups()
+    ch, hold = list(INST).index(code), DUR['abcd'.index(k)]
     on, off = round(t * tps), round((t + hold) * tps)
     tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=100, time=on - now))
     tr.append(mido.Message('note_off', channel=ch, note=int(m), velocity=0, time=off - on))

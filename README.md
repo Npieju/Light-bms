@@ -75,7 +75,7 @@ python3 -m http.server 8000
 - `tools/build_dist.sh` — `.bms` を配信できない環境向けに `.txt` を付けた `dist/` を作る（GitHub Pages では不要）
 
 キー音の名前は `f<MIDI>.wav`（メロディ）、`h<MIDI>.wav`（ハモり）、`m<MIDI>.wav`（バス）、`a<MIDI>.wav`（伴奏）。
-ピアノ以外は `<楽器><MIDI><長さ>.wav`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.15 秒〜`f`=4.8 秒）。
+ピアノ以外は `<楽器><MIDI><長さ>.wav`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。
 
 ## クレジット
 
