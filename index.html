@@ -69,6 +69,24 @@ h1{font:800 clamp(34px,9vw,52px)/1.05 "Shippori Mincho B1",serif;margin:0;text-s
 .o.t{grid-template-columns:1fr auto;align-items:center}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .note{margin:0;color:var(--mut);font-size:13px}
+.vl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(58,12,27,.7);font-size:14px;text-align:left}
+.vl b{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:700;margin-left:auto}
+.vl::after{content:"›";font-size:20px;color:var(--mut)}
+/* 画面を見ながら調整 (小さな浮きパネル) */
+#adj{position:absolute;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 20px));display:grid;gap:8px;padding:10px 12px;border-radius:18px;background:rgba(20,4,10,.66);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.35);transition:opacity .15s;touch-action:manipulation}
+#adj[data-at=top]{top:max(10px,env(safe-area-inset-top))}
+#adj[data-at=mid]{top:50%;transform:translate(-50%,-50%)}
+#adj[data-at=bot]{bottom:max(10px,env(safe-area-inset-bottom))}
+#adj.ghost{opacity:.3}
+.ah{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;text-align:center}
+.ah b{display:block;font-size:15px}.ah small{color:var(--mut);font-size:12px}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(20,4,10,.6);font-size:22px;font-weight:700;line-height:1;padding:0}
+.ar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;text-align:center}
+.ar .ib{width:52px;height:44px;border-radius:12px}
+.ar b{font-size:17px;font-variant-numeric:tabular-nums}
+#adj input[type=range]{width:100%;accent-color:var(--rose);height:28px;margin:0}
+.af{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.af .btn{min-height:40px;padding:0 8px;font-size:13px}
 /* HUD */
 #hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left));background:linear-gradient(rgba(14,3,7,.92),rgba(14,3,7,0));pointer-events:none}
 #hud button{pointer-events:auto}
@@ -135,6 +153,12 @@ h1{font:800 clamp(34px,9vw,52px)/1.05 "Shippori Mincho B1",serif;margin:0;text-s
   <div class="sbody" id="sbody"></div>
   <input type="file" id="fi" multiple class="vh" tabindex="-1">
   <input type="file" id="fd" webkitdirectory multiple class="vh" tabindex="-1">
+</section>
+
+<section id="adj" hidden aria-label="画面を見ながら調整" data-at="top">
+  <div class="ah"><button class="ib" id="aprev" aria-label="前の項目">‹</button><div><b id="aname"></b><small id="aidx"></small></div><button class="ib" id="anext" aria-label="次の項目">›</button></div>
+  <div id="actl"></div>
+  <div class="af"><button class="btn sm" id="amove">パネル移動 ↕</button><button class="btn sm" id="adef">初期値</button><button class="btn sm pri" id="aok">完了</button></div>
 </section>
 
 <section id="load" class="ov ctr" hidden>
@@ -345,10 +369,11 @@ function optHTML(o){
  if(o.tog)return `<div class="o t"><span>${o.n}</span><button class="sw" data-id="${o.id}" aria-pressed="${!!v}" aria-label="${o.n}"></button></div>`;
  return `<div class="o"><div><label for="o-${o.id}">${o.n}</label><b id="v-${o.id}">${o.f(v)}</b></div><input type="range" id="o-${o.id}" data-id="${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}">${o.note?`<small>${o.note}</small>`:''}</div>`;
 }
+const valText=o=>o.seg?o.seg.find(([k])=>k==S[o.id])?.[1]??'':o.tog?(S[o.id]?'ON':'OFF'):o.f(S[o.id]).replace(/（.*）/,'');
 function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
- if(tab=='view')h=`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div><p class="note">変えた設定は後ろのレーンにすぐ反映されます。幅は画面に収まらないとき自動で縮みます。</p>`+h;
+ if(tab=='view')h=`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
  if(tab=='bms')h=`<p class="note">手持ちの BMS / BME / BML を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 5KEY / 7KEY / スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。PMS とダブルプレイは未対応です。</p>`;
  $('sbody').innerHTML=h;
 }
@@ -358,6 +383,8 @@ $('sbody').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)retu
 $('sbody').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const id=b.dataset.id,act=b.dataset.act;
+ if(b.dataset.adj){openAdj(+b.dataset.adj);return}
+ if(act=='adj'){openAdj(0);return}
  if(id){const o=OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;renderSet();applyOpt(id);return}
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
  if(act=='clr'){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg='';if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
@@ -368,6 +395,46 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b
 for(const id of['fi','fd'])$(id).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
 function openSet(t){if(t)tab=t;$('menu').hidden=true;$('set').hidden=false;renderSet();$('setx').focus()}
 function closeSet(){$('set').hidden=true;$('menu').hidden=false;renderMenu()}
+/* 画面を見ながら調整: 設定画面を閉じ、小さな浮きパネルで 1 項目ずつ変える */
+const ADJ=['hs','sud','lift','kh','ww','bw','sw','gap','pos','side','nh','jy','dim','beam','fs','klab'];
+// パネルを置く場所 (変える部分を隠さない位置)
+const AT={sud:'bot',jy:'bot',lift:'top',kh:'top'};
+let ai=0,aAt=null;
+function openAdj(i){ai=i;aAt=null;$('set').hidden=true;$('menu').hidden=true;$('adj').hidden=false;renderAdj();$('aok').focus()}
+function closeAdj(){$('adj').hidden=true;$('adj').classList.remove('ghost');openSet('view')}
+function renderAdj(){
+ const o=OPTS.find(x=>x.id==ADJ[ai]),v=S[o.id];
+ $('adj').dataset.at=aAt||AT[o.id]||'top';
+ $('aname').textContent=o.n;$('aidx').textContent=`${ai+1} / ${ADJ.length}`;
+ let h;
+ if(o.seg)h=`<div class="seg">${o.seg.map(([k,n])=>`<button data-v="${k}" aria-pressed="${v==k}">${n}</button>`).join('')}</div>`;
+ else if(o.tog)h=`<div class="seg"><button data-v="0" aria-pressed="${!v}">OFF</button><button data-v="1" aria-pressed="${!!v}">ON</button></div>`;
+ else h=`<div class="ar"><button class="ib" data-d="-1" aria-label="減らす">−</button><b id="aval">${o.f(v)}</b><button class="ib" data-d="1" aria-label="増やす">＋</button></div><input type="range" id="arng" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" aria-label="${o.n}">`;
+ $('actl').innerHTML=h;
+ if(o.id=='jy')G.jd={j:0,t:performance.now()+1e9,f:'FAST',c:123};else if(G.jd&&G.jd.t>performance.now())G.jd=null;
+}
+function setAdj(val){
+ const o=OPTS.find(x=>x.id==ADJ[ai]);
+ if(!o.seg&&!o.tog)val=Math.min(o.max,Math.max(o.min,Math.round(Math.round(val/o.step)*o.step*100)/100));
+ S[o.id]=val;applyOpt(o.id);
+ if(!o.seg&&!o.tog){$('aval').textContent=o.f(val);$('arng').value=val}else renderAdj();
+}
+$('actl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(o.tog?b.dataset.v=='1':b.dataset.v)});
+$('actl').addEventListener('input',e=>{if(e.target.id=='arng')setAdj(+e.target.value)});
+// スライダーを触っている間はパネルを薄くして後ろを見やすく
+$('actl').addEventListener('pointerdown',e=>{if(e.target.id=='arng')$('adj').classList.add('ghost')});
+addEventListener('pointerup',()=>$('adj').classList.remove('ghost'));addEventListener('pointercancel',()=>$('adj').classList.remove('ghost'));
+// −/＋ は押し続けると連続で変わる
+let rep=null;const stopRep=()=>{clearTimeout(rep);rep=null};
+$('actl').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);
+ const go=(delay)=>{setAdj(S[o.id]+ +b.dataset.d*o.step);rep=setTimeout(()=>go(Math.max(40,delay*.8)),delay)};stopRep();go(380)});
+for(const ev of['pointerup','pointerleave','pointercancel'])$('actl').addEventListener(ev,stopRep);
+$('actl').addEventListener('keydown',e=>{const b=e.target.closest('[data-d]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(S[o.id]+ +b.dataset.d*o.step)}});
+$('aprev').onclick=()=>{ai=(ai+ADJ.length-1)%ADJ.length;aAt=null;renderAdj()};
+$('anext').onclick=()=>{ai=(ai+1)%ADJ.length;aAt=null;renderAdj()};
+$('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf($('adj').dataset.at)+1)%3];$('adj').dataset.at=aAt};
+$('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
+$('aok').onclick=closeAdj;
 $('setb').onclick=()=>openSet();$('bmsl').onclick=()=>openSet('bms');$('setx').onclick=closeSet;
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
@@ -418,7 +485,8 @@ function setup(c,mode){
  const lastN=G.notes.reduce((m,x)=>Math.max(m,x.et??x.t),0),lastB=G.bgm.length?G.bgm[G.bgm.length-1].t:0;
  G.endT=Math.max(lastN+1.5,lastB+1);
  G.lead=Math.max(1.5,2.4-(G.notes[0]?.t||0));
- G.start=(mode=='menu'?performance.now()/1000:ac.currentTime)+G.lead;
+ // メニュー背景 (と表示の調整) のデモは前奏を飛ばして、最初のノーツの少し手前から流す
+ G.start=mode=='menu'?performance.now()/1000-Math.max(0,(G.notes[0]?.t||0)-1.2):ac.currentTime+G.lead;
  G.lat=mode=='menu'?0:(ac.outputLatency||0)+(ac.baseLatency||0);
  $('hud').hidden=mode=='menu';
  $('ht').textContent=(c.H.title||'')+' '+(c.H.sub||'')+(mode=='auto'?'（オート）':S.rand!='off'?'  '+RN[S.rand]:'');
@@ -655,6 +723,7 @@ const keyLane=e=>{if(!G.ch)return null;const l=CODES[G.ch.keys][e.code];return l
 const nudge=(id,d,lo,hi)=>{S[id]=Math.min(hi,Math.max(lo,Math.round((S[id]+d)*100)/100));saveS();layout();G.toast={s:id=='hs'?`HS ${S.hs.toFixed(2)}　${vis().toFixed(2)} 秒`:`SUDDEN+ ${S.sud}%`,t:performance.now()}};
 addEventListener('keydown',e=>{
  if((e.code=='Escape'||e.code=='KeyP')&&(G.mode=='play'||G.mode=='auto')){G.paused?resume():pause();return}
+ if(G.mode=='menu'&&e.code=='Escape'&&!$('adj').hidden){closeAdj();return}
  if(G.mode=='menu'&&e.code=='Escape'&&!$('set').hidden){closeSet();return}
  if((G.mode=='play'||G.mode=='auto')&&!G.paused){
   if(e.code=='ArrowUp'){nudge('hs',.25,.5,10);e.preventDefault();return}
