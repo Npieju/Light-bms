@@ -75,6 +75,8 @@ a{color:var(--fg)}
 .lm,.dj{display:none}
 .cl{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line3);border-radius:0;font-size:22px;line-height:1;font-weight:800;font-stretch:var(--num);color:var(--dim)}
 .cl small{margin-bottom:4px;font-size:9px;font-weight:700;font-stretch:100%;letter-spacing:.02em;white-space:nowrap}
+/* キー数で絞り込んでいるときは、どの譜面も同じキー数なので数字の上のキー数は出さない */
+#menu:not([data-kf=all]) .cl small{display:none}
 .cl.a{color:var(--dc)}
 .cl.x{color:var(--faint);font-size:16px}
 .sr.on{background:var(--fg);color:var(--bg);min-height:120px}
@@ -571,7 +573,7 @@ function select(c,keepDp){if(!c)return;S.sel=c.key;if(!keepDp)S.dp=dOf(c);saveS(
 function renderMenu(scroll){
  const kl=[...new Set(CH.map(c=>c.keys))].sort((a,b)=>b-a);
  if(S.kf!='all'&&!kl.includes(S.kf))S.kf='all';
- $('kf').hidden=kl.length<2;
+ $('kf').hidden=kl.length<2;$('menu').dataset.kf=S.kf;
  $('kf').innerHTML='<span class="lb">KEYS</span>'+['all',...kl].map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}">${k=='all'?'ALL':k+'K'}</button>`).join('');
  const groups=groupsOf();let sel=cur();
  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
