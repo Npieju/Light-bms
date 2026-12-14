@@ -7,22 +7,40 @@
 <meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* ================= スキン =================
    見た目は CSS 変数 (ここ) と、キャンバス用の SKINS (スクリプト側) の 2 か所で決まる。
-   html[data-skin=...] で切り替え。LUMEN が標準、CLASSIC は以前の配色。 */
+   html[data-skin=...] で切り替え。楽譜 (score) が標準、LUMEN は墨色と罫線、CLASSIC は最初の配色。
+   言葉づかい (難易度・判定などの呼び方) はスクリプトの VOCAB でスキンごとに決める。 */
 :root{color-scheme:dark;
  --bg:#121110;--bg2:#1a1917;--fg:#eae6dc;--mut:#9c978c;--dim:#8a857b;--faint:#4a4741;
  --line:rgba(234,230,220,.16);--line2:rgba(234,230,220,.4);--line3:rgba(234,230,220,.08);
  --acc:#eae6dc;--accfg:#121110;--r:0px;--rp:0px;
  --font:"Archivo","Zen Kaku Gothic New",system-ui,sans-serif;--disp:"Archivo","Zen Kaku Gothic New",sans-serif;
  --cond:72%;--num:62%;--wide:125%;
- --d0:#9c978c;--d1:#8dbf7a;--d2:#7fa7db;--d3:#e0b54a;--d4:#e2604a;--d5:#b48be0}
+ --d0:#9c978c;--d1:#8dbf7a;--d2:#7fa7db;--d3:#e0b54a;--d4:#e2604a;--d5:#b48be0;
+ --numf:var(--font);--dynf:var(--font);
+ --l1:#d87272;--l2:#b5a6e6;--l3:#8dbf7a;--l4:#7fa7db;--l5:var(--fg);--l6:#e8c547;--l7:#e8c547;
+ --lb1:#b04a4a;--lb2:#9a86d6;--lb3:#8dbf7a;--lb4:#7fa7db;--lb5:#eae6dc;--lb6:#e8c547;
+ --hist:rgba(234,230,220,.34);--scrim:rgba(18,17,16,.86);--selbg:var(--fg);--selfg:var(--bg);--selmut:var(--faint)}
+/* 楽譜: 紙とインク。難易度は強弱記号 (pp p mf f ff)、数字はセリフ体 */
+html[data-skin=score]{color-scheme:light;
+ --bg:#f3eee3;--bg2:#e9e2d3;--fg:#1f1b16;--mut:#6b6256;--dim:#7d7466;--faint:#b3a999;
+ --line:rgba(31,27,22,.15);--line2:rgba(31,27,22,.4);--line3:rgba(31,27,22,.07);
+ --acc:#1f1b16;--accfg:#f3eee3;--r:3px;--rp:999px;
+ --font:"Zen Kaku Gothic New",system-ui,sans-serif;--disp:"Shippori Mincho B1",serif;
+ --numf:"Cormorant Garamond","Shippori Mincho B1",serif;--dynf:"Cormorant Garamond",serif;
+ --cond:100%;--num:100%;--wide:100%;
+ --d0:#6b6256;--d1:#4e7a4a;--d2:#3e6a9c;--d3:#94650f;--d4:#b23a2a;--d5:#6b3f93;
+ --l1:#a33b2b;--l2:#6b3f93;--l3:#4e7a4a;--l4:#3e6a9c;--l5:#1f1b16;--l6:#94650f;--l7:#94650f;
+ --lb1:#c06050;--lb2:#8f6fb8;--lb3:#6f9a68;--lb4:#5b86b8;--lb5:#1f1b16;--lb6:#c79a3a;
+ --hist:rgba(31,27,22,.2);--scrim:rgba(243,238,227,.9);--selbg:#e4d9c4;--selfg:#1f1b16;--selmut:#6b6256}
 html[data-skin=classic]{--bg:#1c050c;--bg2:#2a0912;--fg:#f6eedb;--mut:#d2bcb4;--dim:#b49c96;--faint:#6b4a52;
  --line:rgba(246,238,219,.14);--line2:rgba(246,238,219,.34);--line3:rgba(246,238,219,.07);
  --acc:#ff5c7a;--accfg:#2a0610;--r:12px;--rp:999px;
- --font:"Zen Kaku Gothic New",system-ui,sans-serif;--disp:"Shippori Mincho B1",serif;--cond:100%;--num:100%;--wide:100%}
+ --font:"Zen Kaku Gothic New",system-ui,sans-serif;--disp:"Shippori Mincho B1",serif;--cond:100%;--num:100%;--wide:100%;
+ --hist:rgba(246,238,219,.3);--scrim:rgba(14,3,7,.82)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);font-variant-numeric:tabular-nums;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app{position:fixed;inset:0}
@@ -74,8 +92,8 @@ a{color:var(--fg)}
 .sr{display:flex;align-items:stretch;min-height:56px;border-bottom:1px solid var(--line3)}
 .lp{width:16px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--bg)}
 .lp::before{content:"";width:4px;height:28px;box-shadow:inset 0 0 0 1px var(--faint)}
-.lp.l1::before{background:#b04a4a;box-shadow:none}.lp.l2::before{background:#9a86d6;box-shadow:none}.lp.l3::before{background:#8dbf7a;box-shadow:none}.lp.l4::before{background:#7fa7db;box-shadow:none}
-.lp.l5::before{background:#eae6dc;box-shadow:none}.lp.l6::before{background:#e8c547;box-shadow:none}.lp.l7::before{background:repeating-linear-gradient(-45deg,#eae6dc 0 3px,#e8c547 3px 6px);box-shadow:none}
+.lp.l1::before{background:var(--lb1);box-shadow:none}.lp.l2::before{background:var(--lb2);box-shadow:none}.lp.l3::before{background:var(--lb3);box-shadow:none}.lp.l4::before{background:var(--lb4);box-shadow:none}
+.lp.l5::before{background:var(--lb5);box-shadow:none}.lp.l6::before{background:var(--lb6);box-shadow:none}.lp.l7::before{background:repeating-linear-gradient(-45deg,var(--lb5) 0 3px,var(--lb6) 3px 6px);box-shadow:none}
 .rm{flex:1;display:flex;align-items:center;gap:16px;padding:6px 10px 6px 8px;text-align:left;border-radius:0}
 .tt{flex:1;display:flex;flex-direction:column;gap:2px}
 .tt b{font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -88,14 +106,14 @@ a{color:var(--fg)}
 #menu:not([data-kf=all]) .cl small{display:none}
 .cl.a{color:var(--dc)}
 .cl.x{color:var(--faint);font-size:16px}
-.sr.on{background:var(--fg);color:var(--bg);min-height:120px}
+.sr.on{background:linear-gradient(var(--selbg),var(--selbg)) 0 0/100% 100% no-repeat;color:var(--selfg);min-height:120px}
 .sr.on .tt b{font-size:20px;font-weight:800;font-stretch:85%;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sr.on .tt small{font-size:12px;color:var(--faint)}
+.sr.on .tt small{font-size:12px;color:var(--selmut)}
 .sr.on .meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:8px;font-size:10px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
 .meta em{font-style:normal;font-size:16px;font-weight:800;font-stretch:70%;letter-spacing:0}
-.meta i{font-style:normal;color:var(--faint);font-weight:600}
-.sr.on .cl{color:var(--bg)}
-.sr.on .cl.a{background:var(--bg);color:var(--fg)}
+.meta i{font-style:normal;color:var(--selmut);font-weight:600}
+.sr.on .cl{color:var(--selfg)}
+.sr.on .cl.a{background:var(--selfg);color:var(--selbg)}
 .sr.on .cl.x{color:var(--dim)}
 .cred{margin:0;padding:20px 16px 28px;color:var(--mut);font-size:12px;line-height:1.7}
 .cred a{color:var(--fg)}
@@ -169,8 +187,7 @@ a{color:var(--fg)}
  .dsel button[aria-pressed=true]{background:var(--dc);color:var(--bg)}
  .low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
  .hist{margin-top:10px;height:clamp(48px,9vh,96px);display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line2)}
- .hist i{flex:1;background:rgba(234,230,220,.34)}
- html[data-skin=classic] .hist i{background:rgba(246,238,219,.3)}
+ .hist i{flex:1;background:var(--hist);transform-origin:50% 100%}
  .hist i.pk{background:var(--dc)}
  .pbt{margin:0}
  .pbt .lb{display:block;padding-bottom:8px;border-bottom:1px solid var(--line2)}
@@ -194,7 +211,7 @@ a{color:var(--fg)}
  .sr.on{min-height:96px}
  .sr.on .tt b{font-size:clamp(20px,1.8vw,28px)}
  .sr.on .meta{display:none}
- .sr.on .lm,.sr.on .dj,.sr.on .dj small{color:var(--bg)!important}
+ .sr.on .lm,.sr.on .dj,.sr.on .dj small{color:var(--selfg)!important}
  .cred{padding:24px}
  .mf{flex-direction:row;height:56px;padding-bottom:0}
  .keys{display:flex;flex:1;align-items:center;gap:22px;padding:0 32px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden}
@@ -269,8 +286,7 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 .gauge i em{position:absolute;top:0;bottom:0;width:2px;background:var(--d4)}
 .gauge small{font-size:12px;font-weight:700;font-stretch:var(--wide);letter-spacing:.06em;white-space:nowrap}
 .sc{text-align:right;flex:none}.sc small{display:block}.sc b{display:block;font-size:28px;font-weight:800;font-stretch:var(--num);line-height:1}
-.ctr{justify-content:center;align-items:center;background:rgba(18,17,16,.86)}
-html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
+.ctr{justify-content:center;align-items:center;background:var(--scrim)}
 .card{width:min(100%,440px);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:24px;display:grid;gap:16px;max-height:100%;overflow-y:auto}
 .card h2{margin:0;font:800 30px/1.05 var(--disp);font-stretch:var(--cond);text-align:center}
 .card .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -304,7 +320,64 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 .help dt{color:var(--mut);white-space:nowrap}
 .help dd{margin:0}
 @media (max-width:379px){.help dl div{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
+/* 数字と強弱記号の書体 (楽譜スキンではセリフ体) */
+.cl,.big b,.tbl dd,.dsel button b,.play .lv,.dj,.pbt dd,.meta em,.kf .kn button,.sc b,.rk>b,.rk strong,.bar b,.ar b,.colh .lb i{font-family:var(--numf);font-variant-numeric:lining-nums tabular-nums}
+.dyn{font-family:var(--dynf);font-style:italic;font-weight:700;letter-spacing:0}
+html[data-skin=score] .hc,html[data-skin=score] .dsel button span,html[data-skin=score] #pdn span:last-child,html[data-skin=score] .colh .lb i{font-family:var(--dynf);font-style:italic;font-weight:700;letter-spacing:0;font-size:19px}
+html[data-skin=score] #pdn span:last-child{font-size:20px}
+/* 縦書きの「すべて」は回さず正立で */
+html[data-skin=score] .kf .all{transform:none;text-orientation:upright;font-size:10px;letter-spacing:.08em;font-weight:700}
+@media (min-width:900px) and (min-aspect-ratio:1/1){html[data-skin=score] .kf .all{font-size:12px}}
+/* INSANE の ★ はレベルの数字より小さく (狭いセルに収める) */
+.cl .st,.dsel button b .st{font-style:normal;font-size:.62em;vertical-align:.28em}
+html[data-skin=score] .dsel button span{font-size:20px}
+html[data-skin=score] .lb{font-size:11px;letter-spacing:.06em;font-weight:500}
+html[data-skin=score] .cl{font-size:25px;font-weight:600}
+html[data-skin=score] .tt b{font-family:var(--disp);font-weight:700}
+html[data-skin=score] .brand{font-family:var(--disp);font-weight:800;letter-spacing:.02em}
+html[data-skin=score] .big b{font-weight:600;letter-spacing:-.01em}
+html[data-skin=score] .play>b:first-of-type,html[data-skin=score] .auto{font-weight:700;letter-spacing:.12em}
+/* 五線: ヘッダーの下に薄く 5 本 */
+html[data-skin=score] .mh{background:repeating-linear-gradient(to bottom,transparent 0 5px,var(--line3) 5px 6px) left bottom/100% 30px no-repeat}
+
+/* ---------- 動き (軽め。OS で「視差効果を減らす」にしていれば止める) ---------- */
+.hb,.opt,.auto,.play,.hc,.kf button,.cl,.dsel button,.btn,.seg button,.tabs button,.ib,.rm,.fold,.colh .lb{transition:background-color .18s ease,color .18s ease,transform .12s ease,filter .18s ease}
+.hb:active,.opt:active,.auto:active:not(:disabled),.hc:active,.kf button:active,.cl:active:not(:disabled),.dsel button:active,.btn:active:not(:disabled),.seg button:active,.tabs button:active,.ib:active,.fold:active:not(:disabled){transform:scale(.94)}
+.play:active:not(:disabled){transform:scale(.98)}
+@media (hover:hover){
+ .opt:hover,.hb:hover,.auto:hover:not(:disabled),.kf button:hover:not([aria-pressed=true]),.hc:hover:not(.on),.rm:hover,.fold:hover:not(:disabled){background-color:var(--line3)}
+ .play:hover:not(:disabled){filter:brightness(1.08)}
+ html[data-skin=score] .play:hover:not(:disabled){filter:brightness(1.35)}
+}
+@keyframes wipe{from{background-size:0 100%}}
+@keyframes nudge{from{transform:translateX(-10px);opacity:.3}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes bigIn{from{opacity:0;transform:translateY(18px) scale(.94)}}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes fade{from{opacity:0}}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(30px)}}
+@keyframes sheetIn{from{opacity:0;transform:translateX(30px)}}
+@keyframes tick{from{opacity:0;transform:translateY(-8px)}}
+.sr.on.in{animation:wipe .3s cubic-bezier(.2,.7,.2,1)}
+.sr.on.in .tt{animation:nudge .34s cubic-bezier(.2,.7,.2,1)}
+.sr.on.in .cl.a{animation:pop .34s cubic-bezier(.2,.7,.2,1)}
+.dt.chg .dtt{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.dt.chg .big b{animation:bigIn .5s .03s cubic-bezier(.2,.7,.2,1) both}
+.dt.chg .tbl{animation:rise .4s .06s cubic-bezier(.2,.7,.2,1) both}
+.dt.chg .dsel{animation:rise .4s .1s cubic-bezier(.2,.7,.2,1) both}
+.dt.chg .pbt{animation:rise .4s .14s cubic-bezier(.2,.7,.2,1) both}
+.dt.chg .hist i{animation:grow .5s cubic-bezier(.2,.7,.2,1) both}
+.ctr:not([hidden]){animation:fade .2s ease}
+.ctr:not([hidden]) .card{animation:cardIn .3s cubic-bezier(.2,.7,.2,1)}
+#res:not([hidden]) .rk>b{animation:bigIn .6s .12s cubic-bezier(.2,.7,.2,1) both}
+#set:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.7,.2,1)}
+@media (min-aspect-ratio:1/1) and (min-width:700px){#set:not([hidden]){animation-name:sheetIn}}
+#adj:not([hidden]){animation:fade .2s ease}
+#menu.back .ls,#menu.back .dt{animation:fade .35s ease}
+.opt.tick b{animation:tick .3s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -314,26 +387,26 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 <div id="hud" hidden>
   <button id="pz" class="ic" aria-label="一時停止"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg></button>
   <div class="hm"><b id="ht"></b><div class="gauge"><i><span id="gv"></span><em id="gm"></em></i><small id="gp">20%</small></div></div>
-  <div class="sc"><small class="lb">EX SCORE</small><b id="ex">0</b></div>
+  <div class="sc"><small class="lb" data-v="ex">EX SCORE</small><b id="ex">0</b></div>
 </div>
 
 <section id="menu" aria-label="選曲">
   <header class="mh">
-    <h1 class="brand">LightKeys<small>KEYSOUND BMS PLAYER</small></h1>
-    <button class="fold" id="fold"><span class="lb">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b></button>
+    <h1 class="brand">LightKeys<small data-v="brand">KEYSOUND BMS PLAYER</small></h1>
+    <button class="fold" id="fold"><span class="lb" data-v="folder">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b></button>
     <div class="kf" id="kf" role="group" aria-label="キー数で絞り込む" hidden></div>
     <button class="hb" id="helpb" aria-label="遊び方" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.6"/><path d="M6.7 7a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1 .9-1 1.7"/><circle cx="9" cy="13.3" r=".5" fill="currentColor"/></svg><span>遊び方</span></button>
     <button class="hb" id="setb" aria-label="設定"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h10M14.5 3H17M1 13h3M7.5 13H17"/><circle cx="12.7" cy="3" r="1.8"/><circle cx="5.7" cy="13" r="1.8"/></svg><span>設定</span></button>
   </header>
   <div class="mb">
     <section class="dt" id="dt" aria-label="選択中の譜面">
-      <div class="pvw"><span class="lb">PREVIEW</span><div class="pv" id="pv"></div></div>
+      <div class="pvw"><span class="lb" data-v="preview">PREVIEW</span><div class="pv" id="pv"></div></div>
       <div class="info">
         <div class="r2 lb"><span id="dgen"></span><span id="dpos"></span></div>
         <div class="dtt"><h2 id="dtt"></h2><p><span id="dar"></span><small id="dsub"></small></p></div>
         <div class="hero"><div class="big"><span class="lb" id="dnm"></span><b id="dlv"></b><span class="lb" id="dkey"></span></div><dl class="tbl" id="dtbl"></dl></div>
         <div class="dsel" id="dsel" role="group" aria-label="難易度"></div>
-        <div class="low"><div><div class="r2 lb"><span>NOTES DENSITY</span><span id="dlen"></span></div><div class="hist" id="dhist" aria-hidden="true"></div></div><dl class="pbt" id="dpb"></dl></div>
+        <div class="low"><div><div class="r2 lb"><span data-v="dens">NOTES DENSITY</span><span id="dlen"></span></div><div class="hist" id="dhist" aria-hidden="true"></div></div><dl class="pbt" id="dpb"></dl></div>
       </div>
     </section>
     <section class="ls" aria-label="楽曲リスト">
@@ -342,16 +415,16 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
     </section>
   </div>
   <footer class="mf">
-    <div class="keys" aria-hidden="true"><span><kbd>↑ ↓</kbd>選曲</span><span><kbd>← →</kbd>難易度</span><span><kbd>ENTER</kbd>演奏</span><span><kbd>A</kbd>オート</span></div>
+    <div class="keys" aria-hidden="true"><span><kbd>↑ ↓</kbd>選曲</span><span><kbd>← →</kbd>難易度</span><span><kbd>ENTER</kbd>演奏</span><span><kbd>A</kbd><i data-v="autoJ" style="font-style:normal">オート</i></span></div>
     <div class="opts">
-      <button class="opt" data-o="rand"><span class="lb">RANDOM</span><b id="o-rand"></b></button>
-      <button class="opt" data-o="gauge"><span class="lb">GAUGE</span><b id="o-gauge"></b></button>
-      <button class="opt" data-o="hs"><span class="lb">HI-SPEED</span><b id="o-hs"></b></button>
-      <button class="opt" data-o="sud"><span class="lb">SUDDEN+</span><b id="o-sud"></b></button>
+      <button class="opt" data-o="rand"><span class="lb" data-v="random">RANDOM</span><b id="o-rand"></b></button>
+      <button class="opt" data-o="gauge"><span class="lb" data-v="gauge">GAUGE</span><b id="o-gauge"></b></button>
+      <button class="opt" data-o="hs"><span class="lb" data-v="hs">HI-SPEED</span><b id="o-hs"></b></button>
+      <button class="opt" data-o="sud"><span class="lb" data-v="sud">SUDDEN+</span><b id="o-sud"></b></button>
     </div>
     <div class="acts">
-      <button class="auto" id="autob" disabled>AUTO</button>
-      <button class="play" id="play" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg><b>PLAY</b><span class="sp"></span><span class="lb" id="pdn"></span><b class="lv" id="plv"></b></button>
+      <button class="auto" id="autob" disabled data-v="auto">AUTO</button>
+      <button class="play" id="play" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg><b data-v="play">PLAY</b><span class="sp"></span><span class="lb" id="pdn"></span><b class="lv" id="plv"></b></button>
     </div>
   </footer>
 </section>
@@ -373,12 +446,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 <section id="help" class="ov ctr" hidden role="dialog" aria-modal="true" aria-labelledby="helpt">
   <div class="card help">
     <div class="sh"><h2 id="helpt">遊び方</h2><button class="btn sm" id="helpx">閉じる</button></div>
-    <ol class="steps">
-      <li><b>キー数を選ぶ</b><span>4 / 5 / 7 / 9（右上の KEYS）</span></li>
-      <li><b>難易度を選ぶ</b><span>N / H / A / I（列の見出しか数字）</span></li>
-      <li><b>PLAY でスタート</b><span>ノーツが線に重なったら叩く</span></li>
-    </ol>
-    <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
+    <ol class="steps" id="hsteps"></ol>
+    <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false" data-v="gaugeTab">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
     <dl data-hp="0">
       <div><dt>タッチ</dt><dd>列をタップ</dd></div>
       <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
@@ -387,26 +456,14 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
       <div><dt>9KEY</dt><dd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></dd></div>
       <div><dt>スクラッチ</dt><dd><kbd>A</kbd> / <kbd>SHIFT</kbd>（オートスクラッチ OFF 時）</dd></div>
       <div><dt>ロングノーツ</dt><dd>押したまま、終わりで離す</dd></div>
-      <div><dt>プレイ中</dt><dd><kbd>↑</kbd><kbd>↓</kbd> HI-SPEED　<kbd>←</kbd><kbd>→</kbd> SUDDEN+　<kbd>ESC</kbd> 一時停止</dd></div>
-      <div><dt>選曲</dt><dd><kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> オート</dd></div>
+      <div><dt>プレイ中</dt><dd id="hplay"></dd></div>
+      <div><dt>選曲</dt><dd id="hsel"></dd></div>
     </dl>
-    <dl data-hp="1" hidden>
-      <div><dt>PGREAT</dt><dd>2 点</dd></div>
-      <div><dt>GREAT</dt><dd>1 点</dd></div>
-      <div><dt>GOOD</dt><dd>0 点、コンボは続く</dd></div>
-      <div><dt>BAD / POOR</dt><dd>コンボが切れる</dd></div>
-      <div><dt>EX SCORE</dt><dd>点の合計。8/9 以上で AAA</dd></div>
-      <div><dt>FAST / SLOW</dt><dd>早すぎ / 遅すぎ</dd></div>
-    </dl>
-    <dl data-hp="2" hidden>
-      <div><dt>ASSIST EASY</dt><dd>終了時 60% 以上でクリア</dd></div>
-      <div><dt>EASY / NORMAL</dt><dd>終了時 80% 以上でクリア</dd></div>
-      <div><dt>HARD / EX-HARD</dt><dd>0% でその場で終了</dd></div>
-      <div><dt>ランプ</dt><dd>FAILED ＜ ASSIST ＜ EASY ＜ CLEAR ＜ HARD ＜ EX-HARD ＜ FULL COMBO</dd></div>
-    </dl>
+    <dl data-hp="1" id="hp1" hidden></dl>
+    <dl data-hp="2" id="hp2" hidden></dl>
     <dl data-hp="3" hidden>
       <div><dt>音と判定がずれる</dt><dd>設定 → プレイ → 判定タイミング（SLOW が多いなら ＋）</dd></div>
-      <div><dt>ノーツが速い・遅い</dt><dd>HI-SPEED</dd></div>
+      <div><dt>ノーツが速い・遅い</dt><dd data-v="hs">HI-SPEED</dd></div>
       <div><dt>レーンの幅・位置</dt><dd>設定 → 表示 → 画面を見ながら調整する</dd></div>
       <div><dt>手持ちの BMS</dt><dd>設定 → BMS</dd></div>
     </dl>
@@ -448,15 +505,50 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'lumen',dp:2,kf:'all',sd:-1,sdir:1},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true},VIEW,store.get('set',{}));
+// 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
+if(!S.skinPicked)S.skin='score';
 const bests=store.get('best3',{});
 const saveS=()=>store.set('set',S);
 
 /* ================= スキン =================
    HTML 部分の見た目は CSS 変数 (html[data-skin])、キャンバス (レーン・ノーツ・鍵盤・判定) はここの色で描く。
    新しいスキンは SKINS に 1 つ足し、CSS に html[data-skin=名前]{…} を足せば選べるようになる。 */
+/* ================= 言葉づかい =================
+   難易度・判定・ゲージなどの呼び方はスキンごとに変える。bms は BMS で一般的な呼び方、score は楽譜スキン用。 */
+const VOCAB={
+ bms:{diff:['UNKNOWN','BEGINNER','NORMAL','HYPER','ANOTHER','INSANE'],read:['UNKNOWN','BEGINNER','NORMAL','HYPER','ANOTHER','INSANE'],ds:['?','B','N','H','A','I'],
+  lamp:['NO PLAY','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'],
+  lampS:['NO PLAY','FAILED','ASSIST','EASY','CLEAR','HARD','EX-HARD','F-COMBO'],
+  judge:['PGREAT','GREAT','GOOD','BAD','POOR'],fast:'FAST',slow:'SLOW',
+  rand:{off:'OFF',mirror:'MIRROR',random:'RANDOM',rran:'R-RANDOM',sran:'S-RANDOM'},
+  gauge:{aeasy:'ASSIST EASY',easy:'EASY',normal:'NORMAL',hard:'HARD',exhard:'EX-HARD'},
+  rank:['VERY HARD','HARD','NORMAL','EASY'],grade:true,k:'K',kName:'KEYS',scr:' + SCRATCH',
+  tbl:['BPM','NOTES','TOTAL','JUDGE','LENGTH','AVG n/s','PEAK n/s','LN'],
+  t:{brand:'KEYSOUND BMS PLAYER',folder:'FOLDER',keys:'KEYS',all:'ALL',songs:n=>n+' SONGS',sortBy:d=>d+' LV',random:'RANDOM',gauge:'GAUGE',hs:'HI-SPEED',sud:'SUDDEN+',
+   auto:'AUTO',autoJ:'オート',play:'PLAY',ex:'EX SCORE',dj:'DJ LEVEL',pb:'PERSONAL BEST',dens:'NOTES DENSITY',preview:'PREVIEW',lampT:'クリアランプ',rateT:'スコアレート',notes:'NOTES',gaugeTab:'ゲージ',step3:'ノーツが線に重なったら叩く',randN:'配置オプション',gaugeN:'ゲージ',hsN:'ハイスピード',sudN:'SUDDEN+（上を隠す）',exNote:'点の合計。8/9 以上で AAA'}},
+ score:{diff:['?','pp','p','mf','f','ff'],read:['?','ピアニッシモ','ピアノ','メゾフォルテ','フォルテ','フォルティッシモ'],ds:['?','pp','p','mf','f','ff'],
+  lamp:['未演奏','途中で終了','クリア（たすけあり）','クリア（やさしい）','クリア','クリア（きびしい）','クリア（とてもきびしい）','ノーミス'],
+  lampS:['未演奏','未クリア','クリア','クリア','クリア','クリア','クリア','ノーミス'],
+  judge:['ぴったり','よい','おしい','ずれ','ミス'],fast:'はやい',slow:'おそい',
+  rand:{off:'そのまま',mirror:'左右反転',random:'ランダム',rran:'ずらす',sran:'ばらばら'},
+  gauge:{aeasy:'たすけあり',easy:'やさしい',normal:'ふつう',hard:'きびしい',exhard:'とてもきびしい'},
+  rank:['とてもせまい','せまい','ふつう','ひろい'],grade:false,k:'鍵',kName:'鍵',scr:' ＋ スクラッチ',
+  tbl:['テンポ','音の数','回復量','判定の幅','長さ','平均 音/秒','最大 音/秒','長押し'],
+  t:{brand:'ピアノで弾く BMS',folder:'フォルダ',keys:'鍵盤',all:'すべて',songs:n=>n+' 曲',sortBy:d=>d+' 順',random:'並び',gauge:'クリア条件',hs:'速さ',sud:'上を隠す',
+   auto:'おてほん',autoJ:'おてほん',play:'弾く',ex:'スコア',dj:'正確さ',pb:'自己ベスト',dens:'音の密度',preview:'プレビュー',lampT:'記録',rateT:'正確さ',notes:'音',gaugeTab:'クリア条件',step3:'落ちてくる音が線に重なったら弾く',randN:'並び（鍵盤の入れ替え）',gaugeN:'クリア条件',hsN:'速さ',sudN:'上を隠す',exNote:'点の合計。満点に対する割合が「正確さ」'}}
+};
+let V=VOCAB.bms,DC=[];
 const SKINS={
- lumen:{n:'LUMEN',font:'"Archivo","Zen Kaku Gothic New",sans-serif',jfont:'"Archivo",sans-serif',stretch:'condensed',
+ score:{n:'楽譜',v:'score',font:'"Zen Kaku Gothic New",sans-serif',jfont:'"Shippori Mincho B1","Cormorant Garamond",serif',stretch:'normal',
+  bg:['#f3eee3','#ece5d6'],side:null,field:'255,253,247',lane:{b:'rgba(31,27,22,.045)',s:'rgba(178,58,42,.06)'},sep:'rgba(31,27,22,.12)',
+  base:'#e6ddcc',gapc:'#ece5d6',gapl:'rgba(31,27,22,.16)',glow:null,
+  note:{w:'#1f1b16',b:'#3e6a9c',s:'#b23a2a'},nr:3,beam:'62,106,156',jl:'#1f1b16',jg:'rgba(31,27,22,.07)',sud:'#e6ddcc',sudl:'#1f1b16',
+  kw:['#fdfbf6','#efe8da'],kwd:['#ddd3c1','#cec3ae'],kb:['#2b2520','#1f1b16'],kbd:['#4d443a','#3b332b'],kr:3,kl:['rgba(31,27,22,.07)','rgba(255,255,255,.08)'],
+  sc:['#e6ddcc','#d8cdb9','#b23a2a','#1f1b16'],klab:['#857b6d','#b3a999'],
+  jc:['#1f1b16','#3e6a9c','#6b6256','#94650f','#b23a2a'],pg:['#1f1b16','#94650f'],part:['#94650f','#3e6a9c'],fast:'#3e6a9c',slow:'#b23a2a',
+  tx:'#1f1b16',tx2:'#6b6256',toast:'rgba(243,238,227,.96)'},
+ lumen:{n:'LUMEN',v:'bms',font:'"Archivo","Zen Kaku Gothic New",sans-serif',jfont:'"Archivo",sans-serif',stretch:'condensed',
   bg:['#121110','#121110'],side:null,field:'0,0,0',lane:{b:'rgba(255,255,255,.025)',s:'rgba(226,96,74,.06)'},sep:'rgba(234,230,220,.07)',
   base:'#0b0a09',gapc:'#121110',gapl:'rgba(234,230,220,.12)',glow:null,
   note:{w:'#eae6dc',b:'#7fa7db',s:'#e2604a'},nr:0,beam:'234,230,220',jl:'#eae6dc',jg:'rgba(234,230,220,.10)',sud:'#1a1917',sudl:'#eae6dc',
@@ -464,7 +556,7 @@ const SKINS={
   sc:['#1a1917','#24221f','#e2604a','#eae6dc'],klab:['#8a857b','#8a857b'],
   jc:['#eae6dc','#eae6dc','#9c978c','#8a857b','#6f6b63'],pg:['#e8c547','#eae6dc'],part:['#e8c547','#eae6dc'],fast:'#7fa7db',slow:'#e2604a',
   tx:'#eae6dc',tx2:'#9c978c',toast:'rgba(18,17,16,.94)'},
- classic:{n:'CLASSIC',font:'"Zen Kaku Gothic New",sans-serif',jfont:'"Shippori Mincho B1",serif',stretch:'normal',
+ classic:{n:'CLASSIC',v:'bms',font:'"Zen Kaku Gothic New",sans-serif',jfont:'"Shippori Mincho B1",serif',stretch:'normal',
   bg:['#12030a','#43101f'],side:'curtain',field:'0,0,0',lane:{b:'rgba(0,0,0,.22)',s:'rgba(90,8,28,.37)'},sep:'rgba(246,238,219,.08)',
   base:'#120308',gapc:'#1a060c',gapl:'rgba(246,238,219,.1)',glow:'255,214,200',
   note:{w:'#f6eedb',b:'#ff5c7a',s:'#c9184a'},nr:4,beam:'255,92,122',jl:'#ff5c7a',jg:'rgba(255,92,122,.22)',sud:'#24070f',sudl:'#ff5c7a',
@@ -473,8 +565,14 @@ const SKINS={
   jc:['#ff5c7a','#f6eedb','#d2bcb4','#b0909a','#8d7a80'],pg:['#ff5c7a','#ffd1da'],part:['#ff5c7a','#f6eedb'],fast:'#7fc8ff',slow:'#ff9db0',
   tx:'#f6eedb',tx2:'#d2bcb4',toast:'rgba(20,4,10,.85)'}
 };
-let SK=SKINS[S.skin]||SKINS.lumen;
-function applySkin(){SK=SKINS[S.skin]||SKINS.lumen;document.documentElement.dataset.skin=SKINS[S.skin]?S.skin:'lumen'}
+let SK=SKINS[S.skin]||SKINS.score;
+function applySkin(){
+ const k=SKINS[S.skin]?S.skin:'score';SK=SKINS[k];document.documentElement.dataset.skin=k;
+ V=VOCAB[SK.v];DC=V.diff.map((n,i)=>({n,s:V.ds[i],r:V.read[i]}));
+ // 画面に書いてある言葉 (data-v="キー") を差し替える
+ for(const e of document.querySelectorAll('[data-v]'))e.textContent=V.t[e.dataset.v];
+ if(typeof renderHelp=='function')renderHelp();
+}
 applySkin();
 
 /* ================= BMS パーサ ================= */
@@ -571,6 +669,80 @@ function snd(v,when){
 }
 function hush(){if(!ac)return;for(const k in liveSrc){try{liveSrc[k].s.stop()}catch(e){}delete liveSrc[k]}}
 
+/* ================= 選曲画面の BGM と操作の効果音 =================
+   BGM: サティ「ジムノペディ 第1番」を、収録曲と同じピアノのキー音で鳴らす (音符は bms/bgm.json、作り方は tools/make_bgm.py)。
+   選曲画面にいるあいだだけ流し、演奏を始めるとフェードアウトする。ブラウザの決まりで、最初に画面に触れてから鳴る。
+   効果音: その場で合成する短いベルの音。BGM と同じ D dur の五音音階なので、選曲を動かすと旋律のように鳴る。 */
+let bgmBus=null,sfxBus=null,BG=null,bgmOn=false,bgmT0=0,bgmI=0,bgmTimer=null;const bgmSrc=new Set();
+function buses(){
+ if(!ac||bgmBus)return;
+ bgmBus=ac.createGain();bgmBus.gain.value=0;bgmBus.connect(mst);
+ sfxBus=ac.createGain();sfxBus.gain.value=.55;sfxBus.connect(mst);
+}
+async function bgmLoad(){
+ if(BG)return BG;
+ const d=await (await fetch('bms/bgm.json')).json();
+ d.bufs=await Promise.all(d.samples.map(n=>getBuf('b:'+n,()=>fetch('bms/'+n).then(r=>r.ok?r.arrayBuffer():null))));
+ return BG=d;
+}
+const wantBgm=()=>S.bgm&&G.mode=='menu'&&!document.hidden&&$('load').hidden;
+let bgmBusy=false;
+async function bgmUpdate(){
+ if(!ac||bgmBusy)return;buses();
+ const now=ac.currentTime,gn=bgmBus.gain;
+ if(wantBgm()&&!bgmOn){
+  bgmBusy=true;const d=await bgmLoad().catch(()=>null);bgmBusy=false;
+  if(!d||!wantBgm()||bgmOn)return;
+  bgmOn=true;const t=ac.currentTime;
+  gn.cancelScheduledValues(t);gn.setValueAtTime(0,t);gn.linearRampToValueAtTime(.5,t+2);
+  bgmT0=t+.2;bgmI=0;clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,150);bgmTick();
+ }else if(!wantBgm()&&bgmOn){
+  bgmOn=false;clearInterval(bgmTimer);
+  gn.cancelScheduledValues(now);gn.setValueAtTime(gn.value,now);gn.linearRampToValueAtTime(0,now+.7);
+  const old=[...bgmSrc];bgmSrc.clear();setTimeout(()=>{for(const x of old)try{x.stop()}catch(e){}},800);
+ }
+}
+function bgmTick(){
+ const d=BG,spb=60/d.bpm,ahead=ac.currentTime+.6;
+ for(;;){
+  if(bgmI>=d.notes.length){bgmT0+=d.length*spb;bgmI=0}
+  const [beat,dur,vel,si,semi]=d.notes[bgmI],t=bgmT0+beat*spb;
+  if(t>ahead)break;
+  bgmI++;
+  const b=d.bufs[si];if(!b||t<ac.currentTime-.05)continue;
+  const src=ac.createBufferSource(),g=ac.createGain(),len=dur*spb+.5;
+  src.buffer=b;src.playbackRate.value=Math.pow(2,semi/12);
+  g.gain.setValueAtTime(vel,t);g.gain.setTargetAtTime(0,t+len,.3);
+  src.connect(g);g.connect(bgmBus);src.start(t);src.stop(t+len+1.5);
+  bgmSrc.add(src);src.onended=()=>bgmSrc.delete(src);
+ }
+}
+// 効果音: ベル (基音 + 倍音少し)。m は MIDI ノート番号
+function bell(m,t,vol,len){
+ const f=440*Math.pow(2,(m-69)/12);
+ for(const [mul,v,l,type] of [[1,1,1,'sine'],[2,.22,.5,'sine'],[3,.06,.3,'triangle']]){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f*mul;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len*l);
+  o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+len*l+.05);
+ }
+}
+const PENTA=[0,2,4,7,9];   // D dur の五音音階 (D E F# A B)
+const scale=i=>74+12*Math.floor(i/5)+PENTA[((i%5)+5)%5];
+const SFX={
+ move:i=>bell(scale(i%10),ac.currentTime,.09,.45),
+ diff:d=>{const t=ac.currentTime;bell(scale(d+2),t,.08,.35);bell(scale(d+4),t+.05,.06,.4)},
+ tap:(i=0)=>bell(scale(7+i%3),ac.currentTime,.06,.18),
+ open:()=>{const t=ac.currentTime;bell(scale(4),t,.07,.3);bell(scale(6),t+.06,.06,.4)},
+ close:()=>{const t=ac.currentTime;bell(scale(6),t,.06,.25);bell(scale(4),t+.06,.05,.35)},
+ play:()=>{const t=ac.currentTime;[0,2,3,5].forEach((k,i)=>bell(scale(k)-12,t+i*.06,.1,1.1))},
+ back:()=>bell(scale(1)-12,ac.currentTime,.07,.5),
+};
+function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
+// 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
+function unlockAudio(){ensureAC();if(ac.state!='running')ac.resume();buses();bgmUpdate()}
+addEventListener('pointerdown',unlockAudio,{capture:true});
+addEventListener('keydown',unlockAudio,{capture:true});
+
 /* ================= 譜面一覧 ================= */
 const CH=[],files=new Map();
 function findFile(dir,name){
@@ -612,19 +784,20 @@ const lvl=c=>(c.H.diff==5?'★':'☆')+(c.H.level||'?');
 /* ================= 選曲画面 =================
    1 曲 = 1 行。行の右に難易度ごとのレベルを列で並べ、列の見出しで難易度を切り替える。
    広い画面では左に選んだ譜面の情報と、キャンバスのデモ (プレビュー) を出す。 */
-const DC=[{s:'?',n:'UNKNOWN'},{s:'B',n:'BEGINNER'},{s:'N',n:'NORMAL'},{s:'H',n:'HYPER'},{s:'A',n:'ANOTHER'},{s:'I',n:'INSANE'}];
+// 難易度の名前 (DC) はスキンの言葉づかい (VOCAB) から applySkin で作る
 const dOf=c=>c.H.diff>0&&DC[c.H.diff]?c.H.diff:0;
 const lvN=c=>(c.H.diff==5?'★':'')+(c.H.level||'?');
+const lvH=c=>`<span>${c.H.diff==5?'<i class="st">★</i>':''}${esc(c.H.level||'?')}</span>`;
 // 譜面ごとのキー数 (5K / 7K / 7K+S)。同じ曲でも難易度によって違う
-const kOf=c=>c.keys+'K'+(c.scr?'+S':''),kName=c=>c.keys+'KEYS'+(c.scr?' + SCRATCH':'');
-const LSH=['NO PLAY','FAILED','ASSIST','EASY','CLEAR','HARD','EX-HARD','F-COMBO'];
-const LCOL=['var(--dim)','#d87272','#b5a6e6','#8dbf7a','#7fa7db','var(--fg)','#e8c547','#e8c547'];
-const JUDGE=['VERY HARD','HARD','NORMAL','EASY'];
+const kOf=c=>c.keys+V.k+(c.scr?'+S':''),kName=c=>c.keys+V.kName+(c.scr?V.scr:'');
+// BMS のサブタイトルが「[5KEY NORMAL]」のような付け札だけなら、楽譜スキンではそのスキンの呼び方で出す
+const subOf=c=>!V.grade&&/^\[\d+KEYS?[^\]]*\]$/i.test(c.H.sub||'')?`${kOf(c)} ${DC[dOf(c)].n}`:(c.H.sub||'');
+const LCOL=['var(--dim)','var(--l1)','var(--l2)','var(--l3)','var(--l4)','var(--l5)','var(--l6)','var(--l7)'];
 const maxEx=c=>2*c.notes.filter(n=>n.l!=0||(c.scr&&!S.asc)).length;
 const djOf=r=>['F','E','D','C','B','A','AA','AAA'][Math.max(0,Math.min(7,Math.floor(r*9)-1))];
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const rate=b=>b&&b.ex?(b.r*100).toFixed(2)+'%':'—';
-function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(1,maxEx(c));return {lamp:b.lamp,ex:b.ex,r,dj:b.ex?djOf(r):'—'}}
+function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(1,maxEx(c));return {lamp:b.lamp,ex:b.ex,r,dj:b.ex?(V.grade?djOf(r):(r*100).toFixed(1)+'%'):'—'}}
 // 同じ難易度の列には 7K → 5K → 9K → 4K の順で出す (ALL のとき 4K/9K が 5K/7K を隠さないように)
 const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
@@ -654,15 +827,20 @@ function stats(c){
  return c._st={n,end,bins,bmax:Math.max(1,...bins),peak:pk,avg:n/end,ln:ns.filter(x=>x.e!=null).length,
   bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
 }
-const CRED=`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ 弦・オルガン FluidR3_GM（Frank Wen, MIT）<br>高速クラシックの楽譜データ <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（月光・四季・カプリースの譜面は CC BY-SA）<br><button data-act="bms">手持ちの BMS を読み込む</button></p>`;
+const CRED=`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ 弦・オルガン FluidR3_GM（Frank Wen, MIT）<br>高速クラシックの楽譜データ <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（月光・四季・カプリースの譜面は CC BY-SA）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">手持ちの BMS を読み込む</button></p>`;
 let loadMsg='',curSongs=[];
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
-function select(c,keepDp){if(!c)return;S.sel=c.key;if(!keepDp)S.dp=dOf(c);saveS();renderMenu(true);attract()}
+function select(c,keepDp){
+ if(!c)return;const p=cur(),same=p&&p.H.title==c.H.title&&p.H.artist==c.H.artist;
+ if(c!=p)same?sfx('diff',dOf(c)):sfx('move',Math.max(0,curSongs.findIndex(s=>s.charts.includes(c))));
+ S.sel=c.key;if(!keepDp)S.dp=dOf(c);saveS();renderMenu(true);attract();
+}
+let lastSelKey='';
 function renderMenu(scroll){
  const kl=[...new Set(CH.map(c=>c.keys))].sort((a,b)=>b-a);
  if(S.kf!='all'&&!kl.includes(S.kf))S.kf='all';
  $('kf').hidden=kl.length<2;$('menu').dataset.kf=S.kf;
- $('kf').innerHTML=`<button class="all" data-kf="all" aria-pressed="${S.kf=='all'}">ALL</button><div class="kn"><span class="lb" aria-hidden="true">KEYS</span>`
+ $('kf').innerHTML=`<button class="all" data-kf="all" aria-pressed="${S.kf=='all'}">${V.t.all}</button><div class="kn"><span class="lb" aria-hidden="true">${V.t.keys}</span>`
   +kl.map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}" aria-label="${k}KEY">${k}</button>`).join('')+'</div>';
  const groups=groupsOf();let sel=cur();
  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
@@ -671,7 +849,7 @@ function renderMenu(scroll){
   sel=s?nearest(s,S.dp):null;if(sel){S.sel=sel.key;saveS();attract()}
  }
  $('play').disabled=$('autob').disabled=!sel;
- $('o-rand').textContent=RN[S.rand];$('o-gauge').textContent=GT[S.gauge].n;
+ $('o-rand').textContent=V.rand[S.rand];$('o-gauge').textContent=V.gauge[S.gauge];
  $('o-hs').innerHTML=`${S.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;$('o-sud').textContent=S.sud?S.sud+'%':'OFF';
  if(!sel){
   $('songs').innerHTML=`<p class="msg">${esc(loadMsg||'譜面を読み込み中…')}</p>`+CRED;
@@ -686,33 +864,36 @@ function renderMenu(scroll){
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
  const arw=S.sdir>0?'↑':'↓';
  $('cnt').disabled=S.sd<0;
- $('cnt').innerHTML=g.songs.length+' SONGS'+(S.sd>=0?`<i>${DC[S.sd].s} LV ${arw}</i><b aria-hidden="true">×</b>`:'');
- $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].n} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと収録順に戻す`:`${g.songs.length} 曲（収録順）`);
- $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].n}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
+ $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:'');
+ $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと収録順に戻す`:`${g.songs.length} 曲（収録順）`);
+ $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
   for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc||by[d]!=rc&&kPref(c)>kPref(by[d]))by[d]=c}
   let h=`<div class="sr${on?' on':''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on?' aria-current="true"':''}><span class="tt"><b>${esc(s.t||'（無題）')}</b><small>${esc(s.a)}</small>`;
-  if(on){const st=stats(rc);h+=`<span class="meta">${LSH[lamp]}${b&&b.ex?`<em>${b.dj}</em><i>${rate(b)}</i>`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} NOTES</i></span>`}
-  h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${LSH[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}<small>${rate(b)}</small>`:''}</span></button>`;
-  return h+cols.map(d=>{const c=by[d];return c?`<button class="cl${c==rc?' a':''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].n} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${esc(lvN(c))}</button>`:'<span class="cl x" aria-hidden="true">–</span>'}).join('')+'</div>';
+  if(on){const st=stats(rc);h+=`<span class="meta">${V.lampS[lamp]}${b&&b.ex?`<em>${b.dj}</em>${V.grade?`<i>${rate(b)}</i>`:''}`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} ${V.t.notes}</i></span>`}
+  h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${V.lampS[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}${V.grade?`<small>${rate(b)}</small>`:''}`:''}</span></button>`;
+  return h+cols.map(d=>{const c=by[d];return c?`<button class="cl${c==rc?' a':''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`:'<span class="cl x" aria-hidden="true">–</span>'}).join('')+'</div>';
  }).join('')+CRED;
  const row=$('songs').querySelector('.sr.on');
  if(row){if(scroll)row.scrollIntoView({block:'nearest'});if(focused)row.querySelector('.rm').focus({preventScroll:true})}
+ // 選んだ譜面が変わったときだけ、行と左の情報を動かす (オプションを変えただけでは動かさない)
+ const chg=sel.key!=lastSelKey;lastSelKey=sel.key;
+ if(chg){if(row)row.classList.add('in');const dt=$('dt');dt.classList.remove('chg');void dt.offsetWidth;dt.classList.add('chg')}
  // 広い画面の左側: 選んだ譜面の情報
  const st=stats(sel),b=bestOf(sel),lamp=b?b.lamp:0,si=g.songs.findIndex(s=>s.charts.includes(sel));
  $('dt').style.setProperty('--dc',`var(--d${sd})`);
  $('dgen').textContent=g.name;$('dpos').textContent=String(si+1).padStart(2,'0')+' / '+String(g.songs.length).padStart(2,'0');
- $('dtt').textContent=sel.H.title||'（無題）';$('dar').textContent=sel.H.artist||'';$('dsub').textContent=sel.H.sub||'';
- $('dnm').textContent=DC[sd].n;$('dlv').innerHTML=(sel.H.diff==5?'<i>★</i>':'')+esc(sel.H.level||'?');$('dkey').textContent=kName(sel);
- $('dtbl').innerHTML=[['BPM',st.bpm],['NOTES',st.n],['TOTAL',Math.round(st.total)],['JUDGE',JUDGE[sel.H.rank]??'NORMAL'],['LENGTH',mmss(st.end)],['AVG n/s',st.avg.toFixed(1)],['PEAK n/s',st.peak],['LN',st.ln||'—']].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
- $('dsel').innerHTML=g.songs[si].charts.map(c=>`<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c==sel}"><span>${DC[dOf(c)].n}</span><b>${esc(lvN(c))}<i>${kOf(c)}</i></b></button>`).join('');
+ $('dtt').textContent=sel.H.title||'（無題）';$('dar').textContent=sel.H.artist||'';$('dsub').textContent=subOf(sel);
+ $('dnm').innerHTML=DC[sd].n==DC[sd].r?esc(DC[sd].n):`<span class="dyn">${esc(DC[sd].n)}</span>　${esc(DC[sd].r)}`;$('dlv').innerHTML=(sel.H.diff==5?'<i>★</i>':'')+esc(sel.H.level||'?');$('dkey').textContent=kName(sel);
+ $('dtbl').innerHTML=[st.bpm,st.n,Math.round(st.total),V.rank[sel.H.rank]??V.rank[2],mmss(st.end),st.avg.toFixed(1),st.peak,st.ln||'—'].map((v,i)=>[V.tbl[i],v]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+ $('dsel').innerHTML=g.songs[si].charts.map(c=>`<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c==sel}"><span>${DC[dOf(c)].n}</span><b>${lvH(c)}<i>${kOf(c)}</i></b></button>`).join('');
  $('dlen').textContent=mmss(st.end);
- $('dhist').innerHTML=st.bins.map(v=>`<i${v/st.bmax>.8?' class="pk"':''} style="height:${(v/st.bmax*100).toFixed(1)}%"></i>`).join('');
- $('dpb').innerHTML='<span class="lb">PERSONAL BEST</span>'+[
-  ['クリアランプ',`<dd class="ln" style="color:${LCOL[lamp]}"><i class="lp l${lamp}"></i>${lamp?LAMPN[lamp]:'NO PLAY'}</dd>`],
-  ['DJ LEVEL',`<dd>${b?b.dj:'—'}</dd>`],['EX SCORE',`<dd>${b?b.ex:0}<small>/ ${maxEx(sel)}</small></dd>`],['スコアレート',`<dd>${rate(b)}</dd>`]
+ $('dhist').innerHTML=st.bins.map((v,i)=>`<i${v/st.bmax>.8?' class="pk"':''} style="height:${(v/st.bmax*100).toFixed(1)}%;animation-delay:${i*7}ms"></i>`).join('');
+ $('dpb').innerHTML=`<span class="lb">${V.t.pb}</span>`+[
+  [V.t.lampT,`<dd class="ln" style="color:${LCOL[lamp]}"><i class="lp l${lamp}"></i>${V.lamp[lamp]}</dd>`],
+  ...(V.grade?[[V.t.dj,`<dd>${b?b.dj:'—'}</dd>`]]:[]),[V.t.ex,`<dd>${b?b.ex:0}<small>/ ${maxEx(sel)}</small></dd>`],[V.t.rateT,`<dd>${rate(b)}</dd>`]
  ].map(([k,v])=>`<div><dt>${k}</dt>${v}</div>`).join('');
  $('pdn').innerHTML=`<span>${kOf(sel)}</span><span>${DC[sd].n}</span>`;$('plv').textContent=lvN(sel);
  placeCanvas();
@@ -721,7 +902,7 @@ function renderMenu(scroll){
 const wideMQ=matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
 function placeCanvas(){const pv=wideMQ.matches&&!$('menu').hidden&&G.mode=='menu',host=pv?$('pv'):$('app');if(cv.parentNode!==host)host.insertBefore(cv,host.firstChild)}
 wideMQ.addEventListener('change',placeCanvas);
-$('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;saveS();renderMenu(true)});
+$('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;sfx('tap',[...$('kf').querySelectorAll('button')].indexOf(b));saveS();renderMenu(true)});
 $('songs').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.act=='bms'){openSet('bms');return}
@@ -730,14 +911,14 @@ $('songs').addEventListener('click',e=>{
 // 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
 $('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
  if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
- S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur()));select(s?nearest(s,S.dp):cur(),true)});
-$('cnt').addEventListener('click',()=>{if(S.sd<0)return;S.sd=-1;saveS();renderMenu(true)});
+ S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
+$('cnt').addEventListener('click',()=>{if(S.sd<0)return;S.sd=-1;sfx('tap');saveS();renderMenu(true)});
 $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
 $('fold').onclick=()=>{const gs=groupsOf();if(gs.length<2)return;const i=gs.findIndex(g=>g.songs.some(s=>s.charts.includes(cur())));select(nearest(gs[(i+1)%gs.length].songs[0],S.dp),true)};
 document.querySelector('.opts').addEventListener('click',e=>{
  const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
- if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT);S[o]=ks[(ks.indexOf(S[o])+1)%ks.length];applyOpt(o);return}
- openAdj(ADJ.indexOf(o),'menu');
+ if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}
+ sfx('open');openAdj(ADJ.indexOf(o),'menu');
 });
 function moveSong(k){const i=curSongs.findIndex(s=>s.charts.includes(cur()));if(i<0)return;select(nearest(curSongs[(i+k+curSongs.length)%curSongs.length],S.dp),true)}
 function moveDiff(k){const s=curSongs.find(s=>s.charts.includes(cur()));if(!s)return;const c=s.charts[s.charts.indexOf(cur())+k];if(c)select(c)}
@@ -747,12 +928,14 @@ const RN={off:'OFF',mirror:'MIRROR',random:'RANDOM',rran:'R-RANDOM',sran:'S-RAND
 const GT={aeasy:{n:'ASSIST EASY',init:20,clear:60,g:1.2,d:.6,lamp:2},easy:{n:'EASY',init:20,clear:80,g:1,d:.8,lamp:3},normal:{n:'NORMAL',init:20,clear:80,g:1,d:1,lamp:4},hard:{n:'HARD',init:100,hard:1,lamp:5},exhard:{n:'EX-HARD',init:100,hard:2,lamp:6}};
 const vis=()=>(1-S.sud/100)*2.4/S.hs;
 const OPTS=[
- {t:'play',id:'rand',n:'配置オプション',seg:Object.entries(RN)},
- {t:'play',id:'gauge',n:'ゲージ',seg:Object.entries(GT).map(([k,v])=>[k,v.n])},
- {t:'play',id:'hs',n:'ハイスピード',min:.5,max:10,step:.25,f:v=>`${v.toFixed(2)}（見える時間 ${vis().toFixed(2)} 秒）`},
+ {t:'play',id:'rand',get n(){return V.t.randN},get seg(){return Object.keys(RN).map(k=>[k,V.rand[k]])}},
+ {t:'play',id:'gauge',get n(){return V.t.gaugeN},get seg(){return Object.keys(GT).map(k=>[k,V.gauge[k]])}},
+ {t:'play',id:'hs',get n(){return V.t.hsN},min:.5,max:10,step:.25,f:v=>`${v.toFixed(2)}（見える時間 ${vis().toFixed(2)} 秒）`},
  {t:'play',id:'scroll',n:'スクロール',seg:[['bpm','BPM に合わせる'],['const','一定の速さ']]},
  {t:'play',id:'off',n:'判定タイミング',min:-200,max:200,step:1,f:v=>(v>0?'+':'')+v+' ms',note:'叩くのが遅れて SLOW が多いときは ＋ に'},
  {t:'play',id:'asc',n:'オートスクラッチ',tog:1},
+ {t:'play',id:'bgm',n:'選曲画面の BGM（ジムノペディ）',tog:1},
+ {t:'play',id:'sfx',n:'操作の効果音',tog:1},
  {t:'view',id:'pos',n:'レーンの横位置',min:0,max:100,step:1,f:v=>v<34?'左寄り '+v:v>66?'右寄り '+v:'中央 '+v},
  {t:'view',id:'side',n:'スクラッチの位置',seg:[['L','左（1P）'],['R','右（2P）']]},
  {t:'view',id:'ww',n:'白鍵の幅',min:20,max:200,step:1,f:v=>v+' px'},
@@ -761,7 +944,7 @@ const OPTS=[
  {t:'view',id:'gap',n:'レーンの間隔',min:0,max:16,step:1,f:v=>v+' px'},
  {t:'view',id:'kh',n:'鍵盤の高さ',min:5,max:40,step:1,f:v=>v+' %'},
  {t:'view',id:'lift',n:'LIFT（判定ラインを上げる）',min:0,max:50,step:1,f:v=>v+' %'},
- {t:'view',id:'sud',n:'SUDDEN+（上を隠す）',min:0,max:80,step:1,f:v=>v+' %'},
+ {t:'view',id:'sud',get n(){return V.t.sudN},min:0,max:80,step:1,f:v=>v+' %'},
  {t:'view',id:'nh',n:'ノーツの太さ',min:4,max:40,step:1,f:v=>v+' px'},
  {t:'view',id:'jy',n:'判定表示の高さ',min:10,max:95,step:1,f:v=>v+' %'},
  {t:'view',id:'dim',n:'レーンの暗さ',min:0,max:100,step:1,f:v=>v+' %'},
@@ -786,14 +969,14 @@ function renderSet(){
  $('sbody').innerHTML=h;
 }
 const NOTES_OPT=['rand','asc','side'];
-function applyOpt(id){saveS();if(id=='skin')applySkin();if(NOTES_OPT.includes(id))attract();else layout();renderMenu();if(id=='sud'||id=='hs'){const e=$('v-hs');if(e)e.textContent=OPTS[2].f(S.hs)}renderPause()}
+function applyOpt(id){saveS();if(id=='skin')applySkin();if(id=='bgm')bgmUpdate();if(NOTES_OPT.includes(id))attract();else layout();renderMenu();if(id=='sud'||id=='hs'){const e=$('v-hs');if(e)e.textContent=OPTS[2].f(S.hs)}renderPause()}
 $('sbody').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;S[id]=+e.target.value;const o=OPTS.find(x=>x.id==id);$('v-'+id).textContent=o.f(S[id]);applyOpt(id)});
 $('sbody').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const id=b.dataset.id,act=b.dataset.act;
  if(b.dataset.adj){openAdj(+b.dataset.adj);return}
  if(act=='adj'){openAdj(0);return}
- if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;renderSet();applyOpt(id);return}
+ if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
  if(act=='clr'){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg='';if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
  if(act=='reset'){Object.assign(S,VIEW);renderSet();applyOpt('view')}
@@ -801,8 +984,8 @@ $('sbody').addEventListener('click',e=>{
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;renderSet()}});
 for(const id of['fi','fd'])$(id).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
-function openSet(t){if(t)tab=t;$('menu').hidden=true;$('set').hidden=false;placeCanvas();renderSet();$('setx').focus()}
-function closeSet(){$('set').hidden=true;$('menu').hidden=false;renderMenu()}
+function openSet(t){if(t)tab=t;sfx('open');$('menu').hidden=true;$('set').hidden=false;placeCanvas();renderSet();$('setx').focus()}
+function closeSet(){sfx('close');$('set').hidden=true;$('menu').hidden=false;renderMenu()}
 /* 画面を見ながら調整: 設定画面を閉じ、小さな浮きパネルで 1 項目ずつ変える */
 const ADJ=['hs','sud','lift','kh','ww','bw','sw','gap','pos','side','nh','jy','dim','beam','fs','klab'];
 // パネルを置く場所 (変える部分を隠さない位置)
@@ -846,9 +1029,19 @@ $('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf
 $('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
 $('aok').onclick=closeAdj;
 $('setb').onclick=()=>openSet();$('setx').onclick=closeSet;
-// 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)
-function openHelp(){$('help').hidden=false;$('help').querySelector('.card').scrollTop=0;$('helpx').focus()}
-function closeHelp(){$('help').hidden=true;$('helpb').focus()}
+// 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)。呼び方はスキンの言葉づかいに合わせて作る
+function renderHelp(){
+ const ds=[2,3,4,5].map(d=>V.ds[d]).join(' / '),row=([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,J=V.judge,g=V.gauge;
+ $('hsteps').innerHTML=`<li><b>キー数を選ぶ</b><span>4 / 5 / 7 / 9（右上の ${V.t.keys}）</span></li>`
+  +`<li><b>難易度を選ぶ</b><span>${V.grade?ds:`<span class="dyn">${ds}</span>（右ほど難しい）`}　列の見出しか数字</span></li>`
+  +`<li><b>${V.t.play} でスタート</b><span>${V.t.step3}</span></li>`;
+ $('hplay').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> ${V.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${V.t.sud}　<kbd>ESC</kbd> 一時停止`;
+ $('hsel').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> ${V.t.autoJ}`;
+ $('hp1').innerHTML=[[J[0],'2 点'],[J[1],'1 点'],[J[2],'0 点、コンボは続く'],[J[3]+' / '+J[4],'コンボが切れる'],[V.t.ex,V.t.exNote],[V.fast+' / '+V.slow,'早すぎ / 遅すぎ']].map(row).join('');
+ $('hp2').innerHTML=[[g.aeasy,'終了時 60% 以上でクリア'],[g.easy+' / '+g.normal,'終了時 80% 以上でクリア'],[g.hard+' / '+g.exhard,'0% でその場で終了'],[V.t.lampT,V.lamp.slice(1).join(' ＜ ')]].map(row).join('');
+}
+function openHelp(){sfx('open');$('help').hidden=false;$('help').querySelector('.card').scrollTop=0;$('helpx').focus()}
+function closeHelp(){sfx('close');$('help').hidden=true;$('helpb').focus()}
 $('helpb').onclick=openHelp;$('helpx').onclick=closeHelp;
 $('help').addEventListener('click',e=>{if(e.target.id=='help')closeHelp()});
 $('htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;for(const t of $('htabs').children)t.setAttribute('aria-selected',t==b);for(const d of $('help').querySelectorAll('[data-hp]'))d.hidden=d.dataset.hp!=b.dataset.ht});
@@ -856,7 +1049,6 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 
 /* ================= ゲーム ================= */
-const JN=['PGREAT','GREAT','GOOD','BAD','POOR'];
 const WIN=[.035,.075,.13,.2],RANKS=[.6,.8,1,1.25];
 const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'];
 const CODES={9:{KeyA:1,KeyS:2,KeyD:3,KeyF:4,Space:5,KeyJ:6,KeyK:7,KeyL:8,Semicolon:9},4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
@@ -905,7 +1097,7 @@ function setup(c,mode){
  G.start=mode=='menu'?performance.now()/1000-Math.max(0,(G.notes[0]?.t||0)-1.2):ac.currentTime+G.lead;
  G.lat=mode=='menu'?0:(ac.outputLatency||0)+(ac.baseLatency||0);
  $('hud').hidden=mode=='menu';
- $('ht').textContent=(c.H.title||'')+' '+(c.H.sub||'')+(mode=='auto'?'（オート）':S.rand!='off'?'  '+RN[S.rand]:'');
+ $('ht').textContent=(c.H.title||'')+' '+subOf(c)+(mode=='auto'?`（${V.t.autoJ}）`:S.rand!='off'?'  '+V.rand[S.rand]:'');
  $('gm').hidden=!!G.gt.hard;$('gm').style.left=(G.gt.clear||0)+'%';
  layout();
 }
@@ -981,12 +1173,12 @@ function finish(){
  let nb=false;
  if(!demo){const b=bests[c.key]||{ex:0,lamp:0};if(G.ex>b.ex||lamp>b.lamp){bests[c.key]={ex:Math.max(G.ex,b.ex),lamp:Math.max(lamp,b.lamp)};nb=G.ex>b.ex;store.set('best3',bests)}}
  G.mode='result';
- $('rt').textContent=`${c.H.title} ${c.H.sub}${demo?'（オート）':''}`;
- $('rk').textContent=lv;$('rl').textContent=LAMPN[lamp]+(G.failed?'（途中で終了）':'');
- $('rs').textContent=G.ex;$('rr').textContent=`EX SCORE / ${n*2}（${(rate*100).toFixed(1)}%）`;$('rn').hidden=!nb;
- $('bars').innerHTML=JN.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${SK.jc[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
- $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　FAST <b>${G.fast}</b>　SLOW <b>${G.slow}</b>　${G.gt.n} <b>${Math.floor(G.gauge)}%</b>${S.rand!='off'?'　'+RN[S.rand]:''}`;
- $('hud').hidden=true;$('res').hidden=false;
+ $('rt').textContent=`${c.H.title} ${subOf(c)}${demo?`（${V.t.autoJ}）`:''}`;
+ $('rk').textContent=V.grade?lv:(rate*100).toFixed(1)+'%';$('rl').textContent=V.lamp[lamp]+(G.failed?'（途中で終了）':'');
+ $('rs').textContent=G.ex;$('rr').textContent=`${V.t.ex} / ${n*2}`+(V.grade?`（${(rate*100).toFixed(1)}%）`:'');$('rn').hidden=!nb;
+ $('bars').innerHTML=V.judge.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${SK.jc[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
+ $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
+ $('hud').hidden=true;$('res').hidden=false;bgmUpdate();
 }
 
 /* ================= 描画 ================= */
@@ -1077,13 +1269,13 @@ function draw(){
   cx.globalAlpha=Math.min(1,(.7-age)*4);const j=G.jd.j;
   cx.fillStyle=j==0?SK.pg[(performance.now()/60|0)%2]:SK.jc[j];
   font(800,Math.max(16,Math.min(30,AW*.085))*(SK.stretch=='condensed'?1.25:1),1);
-  cx.fillText(JN[j]+(j<=2&&G.jd.c>1?'  '+G.jd.c:''),mx,jy);
-  if(G.jd.f&&S.fs){font(700,14);cx.fillStyle=G.jd.f=='FAST'?SK.fast:SK.slow;cx.fillText(G.jd.f,mx,jy+28)}
+  cx.fillText(V.judge[j]+(j<=2&&G.jd.c>1?'  '+G.jd.c:''),mx,jy);
+  if(G.jd.f&&S.fs){font(700,14);cx.fillStyle=G.jd.f=='FAST'?SK.fast:SK.slow;cx.fillText(G.jd.f=='FAST'?V.fast:V.slow,mx,jy+28)}
   cx.globalAlpha=1}}
  if(G.toast&&performance.now()-G.toast.t<1200){cx.fillStyle=SK.toast;rr(mx-110,HY*.3-22,220,44,SK.nr?22:0);cx.fill();cx.fillStyle=SK.tx;font(700,15);cx.fillText(G.toast.s,mx,HY*.3)}
  if(G.mode!='menu'&&G.mode!='result'&&sv<(G.notes[0]?.t??0)-.4){
   cx.fillStyle=SK.tx;font(800,Math.max(18,Math.min(30,AW*.075)),1);cx.fillText(G.ch.H.title,mx,HY*.4);
-  cx.fillStyle=SK.tx2;font(700,15);cx.fillText(G.ch.H.sub+'  '+(G.mode=='auto'?'オート':lvl(G.ch)),mx,HY*.4+34);
+  cx.fillStyle=SK.tx2;font(700,15);cx.fillText(subOf(G.ch)+'  '+(G.mode=='auto'?V.t.autoJ:lvl(G.ch)),mx,HY*.4+34);
  }
 }
 let lastEx=-1,lastG=-1;
@@ -1093,7 +1285,7 @@ function frame(){
  if(!G.paused&&G.mode!='result')tick();
  if(G.mode=='play'||G.mode=='auto'){
   if(G.ex!=lastEx){lastEx=G.ex;$('ex').textContent=G.ex}
-  const g=Math.floor(G.gauge);if(g!=lastG){lastG=g;$('gp').textContent=`${G.gt.n} ${g}%`;$('gv').style.width=g+'%';$('gv').className=G.gt.hard||g>=G.gt.clear?'ok':''}
+  const g=Math.floor(G.gauge);if(g!=lastG){lastG=g;$('gp').textContent=`${V.gauge[S.gauge]} ${g}%`;$('gv').style.width=g+'%';$('gv').className=G.gt.hard||g>=G.gt.clear?'ok':''}
  }
  // 縦画面の選曲中はキャンバスが画面の後ろに隠れるので描かない
  if(!(G.mode=='menu'&&!$('menu').hidden&&cv.parentNode===$('app')))draw();
@@ -1104,8 +1296,8 @@ let lastMode='play';
 function attract(){const c=cur();if(c&&G.mode=='menu')setup(c,'menu')}
 async function start(mode){
  const c=cur();if(!c)return;
- ensureAC();ac.resume();lastMode=mode;hush();
- $('menu').hidden=$('res').hidden=$('pause').hidden=$('set').hidden=true;$('load').hidden=false;placeCanvas();
+ ensureAC();ac.resume();lastMode=mode;hush();if(G.mode=='menu')sfx('play');
+ $('menu').hidden=$('res').hidden=$('pause').hidden=$('set').hidden=true;$('load').hidden=false;placeCanvas();bgmUpdate();
  const ids=[...new Set([...c.notes,...c.bgm].map(n=>n.v))].filter(v=>c.H.wav[v]);
  let done=0,miss=0;const buf={};
  const show=()=>{$('lb').style.width=(ids.length?done/ids.length*100:100)+'%';$('lt').textContent=`${done} / ${ids.length}`};show();
@@ -1115,7 +1307,7 @@ async function start(mode){
  lastEx=lastG=-1;setup(c,mode);
  if(miss)$('ht').textContent+=`（音声 ${miss} 個なし）`;
 }
-function toMenu(){hush();$('res').hidden=$('pause').hidden=$('hud').hidden=$('load').hidden=true;$('menu').hidden=false;if(ac&&ac.state!='running')ac.resume();G.mode='menu';renderMenu();attract()}
+function toMenu(){hush();$('res').hidden=$('pause').hidden=$('hud').hidden=$('load').hidden=true;$('menu').hidden=false;if(ac&&ac.state!='running')ac.resume();G.mode='menu';sfx('back');const m=$('menu');m.classList.remove('back');void m.offsetWidth;m.classList.add('back');renderMenu();attract();bgmUpdate()}
 function renderPause(){
  $('pq').innerHTML=[['hs','ハイスピード',.25,.5,10,v=>v.toFixed(2)],['sud','SUDDEN+',5,0,80,v=>v+'%'],['lift','LIFT',5,0,50,v=>v+'%']].map(([id,n,st,lo,hi,f])=>`<div class="o t"><span>${n}　<b>${f(S[id])}</b></span><div class="btns"><button class="btn sm" data-p="${id}" data-d="${-st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を下げる">−</button><button class="btn sm" data-p="${id}" data-d="${st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を上げる">＋</button></div></div>`).join('');
 }
@@ -1163,7 +1355,7 @@ addEventListener('keydown',e=>{
  const l=keyLane(e);if(l==null)return;e.preventDefault();if(!e.repeat)press(l,tapTime(e));
 });
 addEventListener('keyup',e=>{const l=keyLane(e);if(l!=null&&G.mode=='play')release(l,tapTime(e))});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();bgmUpdate()});
 const ro=new ResizeObserver(()=>layout());ro.observe(cv);
 
 /* ================= 起動 ================= */
