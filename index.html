@@ -67,7 +67,8 @@ a{color:var(--fg)}
 .tt small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta{display:none}
 .lm,.dj{display:none}
-.cl{width:44px;flex:none;display:flex;align-items:center;justify-content:center;border-left:1px solid var(--line3);border-radius:0;font-size:22px;font-weight:800;font-stretch:var(--num);color:var(--dim)}
+.cl{width:44px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid var(--line3);border-radius:0;font-size:22px;line-height:1;font-weight:800;font-stretch:var(--num);color:var(--dim)}
+.cl small{margin-bottom:4px;font-size:9px;font-weight:700;font-stretch:100%;letter-spacing:.02em;white-space:nowrap}
 .cl.a{color:var(--dc)}
 .cl.x{color:var(--faint);font-size:16px}
 .sr.on{background:var(--fg);color:var(--bg);min-height:120px}
@@ -92,17 +93,23 @@ a{color:var(--fg)}
 .acts{display:grid;grid-template-columns:96px minmax(0,1fr)}
 .auto{height:64px;border-top:1px solid var(--line);border-radius:0;font-size:13px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
 .play{height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--acc);color:var(--accfg);border-radius:0}
-.play>b:first-of-type{font-size:18px;font-weight:800;font-stretch:var(--wide);letter-spacing:.08em}
+.play>b:first-of-type{flex:none;font-size:18px;font-weight:800;font-stretch:var(--wide);letter-spacing:.08em}
 .play .sp{flex:1}
-.play .lb{color:inherit;font-size:11px}
-.play .lv{font-size:30px;font-weight:800;font-stretch:var(--num)}
+.play .lb{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:inherit;font-size:11px;white-space:nowrap}
+.play .lv{flex:none;font-size:30px;font-weight:800;font-stretch:var(--num);white-space:nowrap}
 .play:disabled,.auto:disabled{opacity:.4}
+/* 幅の狭いスマホ (iPhone SE など): 下段の文字を詰めて折り返さないように */
+@media (max-width:379px){
+ .opt{padding:0 8px}.opt .lb{letter-spacing:.04em;font-stretch:100%}.opt b{font-size:12px}.opt b small{display:none}
+ .acts{grid-template-columns:76px minmax(0,1fr)}
+ .play{gap:8px;padding:0 14px}.play>b:first-of-type{font-size:15px;letter-spacing:.04em}.play .lb{letter-spacing:.04em;font-stretch:100%}
+}
 
 /* スマホの横持ちなど、背の低い画面: オプションと PLAY を 1 段にまとめてリストを広く */
 @media (max-height:520px) and (max-width:899px), (max-height:520px) and (max-aspect-ratio:1/1){
  .mh{height:44px}.colh{height:36px}.sr{min-height:48px}.sr.on{min-height:88px}
  .mf{flex-direction:row}.opts{flex:1}.opt{height:52px}
- .acts{grid-template-columns:80px minmax(150px,200px)}.auto,.play{height:52px}.play .lb{display:none}.auto{border-top:0;border-left:1px solid var(--line)}
+ .acts{grid-template-columns:80px minmax(170px,210px)}.auto,.play{height:52px}.play .lb{display:none}.play{gap:8px;padding:0 16px}.play>b:first-of-type{font-size:15px}.auto{border-top:0;border-left:1px solid var(--line)}
 }
 /* ---------- 選曲画面 (横・広い画面): 余った幅に譜面の情報とプレビュー ---------- */
 @media (min-width:900px) and (min-aspect-ratio:1/1){
@@ -126,16 +133,18 @@ a{color:var(--fg)}
  .dtt p{margin:10px 0 0;font-size:clamp(15px,1.9vh,20px);font-weight:500;display:flex;gap:14px;align-items:baseline}
  .dtt p small{font-size:13px;color:var(--mut)}
  .hero{display:flex;align-items:flex-end;gap:clamp(24px,3vw,56px)}
- .big{flex:none;min-width:clamp(150px,15vw,280px);color:var(--dc)}
- .big .lb{color:inherit;font-size:13px;letter-spacing:.18em}
- .big b{display:block;margin:8px 0 6px;font-size:clamp(96px,16vh,180px);line-height:.8;font-weight:800;font-stretch:var(--num);letter-spacing:-.03em}
- .tbl{flex:1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(18px,2vw,36px);border-top:1px solid var(--line)}
- .tbl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:clamp(5px,.9vh,9px) 0;border-bottom:1px solid var(--line)}
- .tbl dt{font-size:11px;font-weight:600;font-stretch:var(--wide);letter-spacing:.14em;color:var(--mut)}
- .tbl dd{margin:0;font-size:clamp(18px,2.4vh,24px);font-weight:700;font-stretch:70%;white-space:nowrap}
+ .big{flex:none;min-width:clamp(120px,11vw,280px);max-width:clamp(150px,15vw,300px);color:var(--dc)}
+ .big .lb{display:block;color:inherit;font-size:12px;letter-spacing:.14em}
+ .big b{display:block;margin:8px 0 6px;font-size:clamp(96px,16vh,180px);line-height:.8;font-weight:800;font-stretch:var(--num);letter-spacing:-.03em;white-space:nowrap}
+ .big b i{font-style:normal;font-size:.6em;vertical-align:.3em}
+ .tbl{flex:1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,1.6vw,36px);border-top:1px solid var(--line)}
+ .tbl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:clamp(5px,.9vh,9px) 0;border-bottom:1px solid var(--line)}
+ .tbl dt{font-size:11px;font-weight:600;font-stretch:112%;letter-spacing:.1em;color:var(--mut);white-space:nowrap}
+ .tbl dd{margin:0;font-size:clamp(17px,min(2.4vh,1.5vw),24px);font-weight:700;font-stretch:70%;white-space:nowrap}
  .dsel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-left:0}
  .dsel button{height:clamp(48px,6.4vh,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px;text-align:left;border-left:1px solid var(--line);border-radius:0;color:var(--dc)}
- .dsel button span{font-size:11px;font-weight:700;font-stretch:var(--wide);letter-spacing:.12em}
+ .dsel button span{font-size:11px;font-weight:700;font-stretch:var(--wide);letter-spacing:.12em;white-space:nowrap}
+ .dsel button b i{font-style:normal;font-size:10px;font-weight:700;font-stretch:100%;letter-spacing:.02em;margin-left:6px;vertical-align:.2em}
  .dsel button b{font-size:clamp(22px,3vh,28px);line-height:.9;font-weight:800;font-stretch:var(--num)}
  .dsel button[aria-pressed=true]{background:var(--dc);color:var(--bg)}
  .low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
@@ -177,7 +186,7 @@ a{color:var(--fg)}
  .opt b{font-size:15px}
  .acts{display:flex}
  .auto{height:auto;border-top:0;border-left:1px solid var(--line);padding:0 24px}
- .play{width:clamp(240px,18vw,320px);height:auto;padding:0 24px}
+ .play{width:clamp(290px,20vw,340px);height:auto;padding:0 22px}
 }
 
 @media (min-width:900px) and (max-width:1499px) and (min-aspect-ratio:1/1){.lm{display:none!important}}
@@ -517,6 +526,8 @@ const lvl=c=>(c.H.diff==5?'★':'☆')+(c.H.level||'?');
 const DC=[{s:'?',n:'UNKNOWN'},{s:'B',n:'BEGINNER'},{s:'N',n:'NORMAL'},{s:'H',n:'HYPER'},{s:'A',n:'ANOTHER'},{s:'I',n:'INSANE'}];
 const dOf=c=>c.H.diff>0&&DC[c.H.diff]?c.H.diff:0;
 const lvN=c=>(c.H.diff==5?'★':'')+(c.H.level||'?');
+// 譜面ごとのキー数 (5K / 7K / 7K+S)。同じ曲でも難易度によって違う
+const kOf=c=>c.keys+'K'+(c.scr?'+S':''),kName=c=>c.keys+'KEYS'+(c.scr?' + SCRATCH':'');
 const LSH=['NO PLAY','FAILED','ASSIST','EASY','CLEAR','HARD','EX-HARD','F-COMBO'];
 const LCOL=['var(--dim)','#d87272','#b5a6e6','#8dbf7a','#7fa7db','var(--fg)','#e8c547','#e8c547'];
 const JUDGE=['VERY HARD','HARD','NORMAL','EASY'];
@@ -568,9 +579,9 @@ function renderMenu(scroll){
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
   for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc)by[d]=c}
   let h=`<div class="sr${on?' on':''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on?' aria-current="true"':''}><span class="tt"><b>${esc(s.t||'（無題）')}</b><small>${esc(s.a)}</small>`;
-  if(on){const st=stats(rc);h+=`<span class="meta">${LSH[lamp]}${b&&b.ex?`<em>${b.dj}</em><i>${rate(b)}</i>`:''}<i>${rc.keys}K${rc.scr?'+S':''} · BPM ${st.bpm} · ${st.n} NOTES</i></span>`}
+  if(on){const st=stats(rc);h+=`<span class="meta">${LSH[lamp]}${b&&b.ex?`<em>${b.dj}</em><i>${rate(b)}</i>`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} NOTES</i></span>`}
   h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${LSH[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}<small>${rate(b)}</small>`:''}</span></button>`;
-  return h+cols.map(d=>{const c=by[d];return c?`<button class="cl${c==rc?' a':''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].n} ${esc(lvl(c))}">${esc(lvN(c))}</button>`:'<span class="cl x" aria-hidden="true">–</span>'}).join('')+'</div>';
+  return h+cols.map(d=>{const c=by[d];return c?`<button class="cl${c==rc?' a':''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].n} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${esc(lvN(c))}</button>`:'<span class="cl x" aria-hidden="true">–</span>'}).join('')+'</div>';
  }).join('')+CRED;
  const row=$('songs').querySelector('.sr.on');
  if(row){if(scroll)row.scrollIntoView({block:'nearest'});if(focused)row.querySelector('.rm').focus({preventScroll:true})}
@@ -579,16 +590,16 @@ function renderMenu(scroll){
  $('dt').style.setProperty('--dc',`var(--d${sd})`);
  $('dgen').textContent=g.name;$('dpos').textContent=String(si+1).padStart(2,'0')+' / '+String(g.songs.length).padStart(2,'0');
  $('dtt').textContent=sel.H.title||'（無題）';$('dar').textContent=sel.H.artist||'';$('dsub').textContent=sel.H.sub||'';
- $('dnm').textContent=DC[sd].n;$('dlv').textContent=lvN(sel);$('dkey').textContent=sel.keys+'KEYS'+(sel.scr?' + SCRATCH':'');
+ $('dnm').textContent=DC[sd].n;$('dlv').innerHTML=(sel.H.diff==5?'<i>★</i>':'')+esc(sel.H.level||'?');$('dkey').textContent=kName(sel);
  $('dtbl').innerHTML=[['BPM',st.bpm],['NOTES',st.n],['TOTAL',Math.round(st.total)],['JUDGE',JUDGE[sel.H.rank]??'NORMAL'],['LENGTH',mmss(st.end)],['AVG n/s',st.avg.toFixed(1)],['PEAK n/s',st.peak],['LN',st.ln||'—']].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
- $('dsel').innerHTML=g.songs[si].charts.map(c=>`<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c==sel}"><span>${DC[dOf(c)].n}</span><b>${esc(lvN(c))}</b></button>`).join('');
+ $('dsel').innerHTML=g.songs[si].charts.map(c=>`<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c==sel}"><span>${DC[dOf(c)].n}</span><b>${esc(lvN(c))}<i>${kOf(c)}</i></b></button>`).join('');
  $('dlen').textContent=mmss(st.end);
  $('dhist').innerHTML=st.bins.map(v=>`<i${v/st.bmax>.8?' class="pk"':''} style="height:${(v/st.bmax*100).toFixed(1)}%"></i>`).join('');
  $('dpb').innerHTML='<span class="lb">PERSONAL BEST</span>'+[
   ['クリアランプ',`<dd class="ln" style="color:${LCOL[lamp]}"><i class="lp l${lamp}"></i>${lamp?LAMPN[lamp]:'NO PLAY'}</dd>`],
   ['DJ LEVEL',`<dd>${b?b.dj:'—'}</dd>`],['EX SCORE',`<dd>${b?b.ex:0}<small>/ ${maxEx(sel)}</small></dd>`],['スコアレート',`<dd>${rate(b)}</dd>`]
  ].map(([k,v])=>`<div><dt>${k}</dt>${v}</div>`).join('');
- $('pdn').textContent=DC[sd].n;$('plv').textContent=lvN(sel);
+ $('pdn').innerHTML=`<span>${kOf(sel)}</span><span>${DC[sd].n}</span>`;$('plv').textContent=lvN(sel);
  placeCanvas();
 }
 // 広い画面の選曲中だけ、キャンバスを左のプレビュー枠に入れる (レーンは枠の幅に収まるよう layout が縮める)
