@@ -185,12 +185,12 @@ a{color:var(--fg)}
 /* ---------- 設定 ---------- */
 #set{position:absolute;left:0;right:0;bottom:0;max-height:62%;display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line2);border-radius:var(--r) var(--r) 0 0;padding:12px max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 @media (min-aspect-ratio:1/1) and (min-width:700px){#set{left:auto;top:0;width:min(420px,46vw);max-height:none;border-radius:var(--r) 0 0 var(--r);border-top:0;border-left:1px solid var(--line2);padding-top:max(14px,env(safe-area-inset-top))}}
-.sh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sh{flex:none;display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sh h2{flex:1;margin:0 0 0 4px;font:800 22px/1.1 var(--disp);font-stretch:var(--cond)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-left:0;border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-left:0;border-radius:var(--r);overflow:hidden;margin-bottom:10px}
 .tabs button{min-height:42px;border-left:1px solid var(--line);border-radius:0;color:var(--mut);font-weight:700;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
-.sbody{overflow-y:auto;display:grid;gap:0;padding:0 0 8px;-webkit-overflow-scrolling:touch}
+.sbody{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:0;padding:0 0 8px;-webkit-overflow-scrolling:touch}
 .o{display:grid;gap:8px;padding:12px 2px;border-bottom:1px solid var(--line)}
 .o>div:not(.seg){display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
 .o b{font-size:15px;font-weight:700}
@@ -225,7 +225,7 @@ a{color:var(--fg)}
 .ar .ib{width:52px;height:44px;border-radius:var(--r)}
 .ar b{font-size:17px;line-height:1.25;font-weight:800;font-stretch:70%}
 .af{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.af .btn{min-height:40px;padding:0 8px;font-size:13px}
+.af .btn{min-height:40px;padding:0 8px;font-size:13px;white-space:nowrap}
 /* HUD */
 #hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line);pointer-events:none}
 html[data-skin=classic] #hud{background:linear-gradient(rgba(14,3,7,.92),rgba(14,3,7,0));border-bottom:0}
@@ -322,7 +322,7 @@ html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
 <section id="adj" hidden aria-label="画面を見ながら調整" data-at="top">
   <div class="ah"><button class="ib" id="aprev" aria-label="前の項目">‹</button><div><b id="aname"></b><small id="aidx"></small></div><button class="ib" id="anext" aria-label="次の項目">›</button></div>
   <div id="actl"></div>
-  <div class="af"><button class="btn sm" id="amove">パネル移動 ↕</button><button class="btn sm" id="adef">初期値</button><button class="btn sm pri" id="aok">完了</button></div>
+  <div class="af"><button class="btn sm" id="amove" aria-label="パネルを移動">移動 ↕</button><button class="btn sm" id="adef">初期値</button><button class="btn sm pri" id="aok">完了</button></div>
 </section>
 
 <section id="load" class="ov ctr" hidden>
