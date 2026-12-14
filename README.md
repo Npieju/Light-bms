@@ -1,6 +1,6 @@
-# ピアノ・フォール
+# LightKeys
 
-キー音つき BMS プレイヤー型のピアノ音楽ゲーム。ブラウザ（スマホ・タブレット可）で動きます。
+キー音つき BMS プレイヤー型の音楽ゲーム。ブラウザ（スマホ・タブレット可）で動きます。
 落ちてくるノーツを叩くと、ノーツごとのピアノのキー音が鳴り、クラシックの名曲を自分で弾けます。
 
 公開ページ: https://npieju.github.io/Light-bms/
@@ -87,7 +87,6 @@ python3 -m http.server 8000
 - `tools/midi_songs.py` — 高速クラシックの曲定義（使う区間・テンポ・トラックの役割と楽器）。MIDI は `tools/midi/`
 - `tools/make_samples.py` — キー音 wav の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
 - `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
-- `tools/build_dist.sh` — 譜面の拡張子やファイル数に制限がある環境向けに、全譜面を `bms/charts.json` 1 つにまとめた `dist/` を作る（GitHub Pages では不要）
 
 キー音の名前は `f<MIDI>.wav`（メロディ）、`h<MIDI>.wav`（ハモり）、`m<MIDI>.wav`（バス）、`a<MIDI>.wav`（伴奏）。
 ピアノ以外は `<楽器><MIDI><長さ>.wav`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。

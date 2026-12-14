@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>ピアノ・フォール</title>
+<title>LightKeys</title>
 <meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,8 +49,9 @@ a{color:var(--fg)}
 /* キー数の絞り込み: [ALL] と、見出し KEYS の下に数字だけ [7][5]… (幅を節約)。
    数字のボタンはヘッダーの高さいっぱいで、見出しはその上に重ねる (押せる範囲は狭めない) */
 .kf{display:flex;align-items:stretch;border-left:1px solid var(--line)}
+/* ALL は縦書きにして幅を詰める (広い画面では横書きに戻す) */
 .kf button{min-width:42px;padding:0 8px;border-radius:0;font-weight:800;color:var(--mut)}
-.kf .all{font-size:11px;font-stretch:var(--wide);letter-spacing:.04em}
+.kf .all{font-size:11px;font-stretch:var(--wide);letter-spacing:.04em;writing-mode:vertical-rl;transform:rotate(180deg);min-width:28px;padding:0}
 .kf .kn{position:relative;display:flex;border-left:1px solid var(--line3)}
 .kf .kn .lb{position:absolute;left:0;right:0;top:7px;z-index:1;text-align:center;font-size:9px;pointer-events:none}
 .kf .kn button{min-width:34px;padding:13px 6px 0;font-size:18px;font-stretch:var(--num)}
@@ -116,9 +117,7 @@ a{color:var(--fg)}
 .play:disabled,.auto:disabled{opacity:.4}
 /* 幅の狭いスマホ (iPhone SE など): 下段の文字を詰めて折り返さないように */
 @media (max-width:379px){
- .fold{padding:0 12px}.hb{min-width:44px;padding:0 10px}.kf .all{min-width:38px;padding:0 6px}.kf .kn button{min-width:30px}
- /* ヘッダーに入りきらないので BMS 読み込みは隠す (設定の BMS タブとリスト末尾から開ける) */
- #bmsl{display:none}
+ .fold{padding:0 12px}.hb{min-width:44px;padding:0 10px}.kf .all{min-width:26px}.kf .kn button{min-width:30px}
  .opt{padding:0 8px}.opt .lb{letter-spacing:.04em;font-stretch:100%}.opt b{font-size:12px}.opt b small{display:none}
  .acts{grid-template-columns:76px minmax(0,1fr)}
  .play{gap:8px;padding:0 14px}.play>b:first-of-type{font-size:15px;letter-spacing:.04em}.play .lb{letter-spacing:.04em;font-stretch:100%}
@@ -140,7 +139,7 @@ a{color:var(--fg)}
  .mh::after{content:"";flex:1;order:1}
  .hb{order:2;padding:0 22px}
  .hb span{display:inline}
- .kf{order:2}.kf .all{min-width:56px}.kf .kn button{min-width:44px;padding-top:15px;font-size:20px}
+ .kf{order:2}.kf .all{min-width:56px;writing-mode:horizontal-tb;transform:none;padding:0 8px}.kf .kn button{min-width:44px;padding-top:15px;font-size:20px}
  .mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(540px,44%)}
  .dt{display:grid;grid-template-columns:minmax(180px,24%) minmax(0,1fr);border-right:1px solid var(--line);min-height:0}
  .pvw{position:relative;border-right:1px solid var(--line);min-height:0}
@@ -318,9 +317,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 
 <section id="menu" aria-label="選曲">
   <header class="mh">
-    <h1 class="brand">ピアノ・フォール<small>KEYSOUND BMS PLAYER</small></h1>
+    <h1 class="brand">LightKeys<small>KEYSOUND BMS PLAYER</small></h1>
     <button class="fold" id="fold"><span class="lb">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b></button>
-    <button class="hb" id="bmsl" aria-label="手持ちの BMS を読み込む"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3.5h5l1.5 1.5H17v9.5H1z"/><path d="M9 7.5v5M6.8 10.2L9 12.5l2.2-2.3"/></svg><span>BMS を読み込む</span></button>
     <div class="kf" id="kf" role="group" aria-label="キー数で絞り込む" hidden></div>
     <button class="hb" id="helpb" aria-label="遊び方" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.6"/><path d="M6.7 7a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1 .9-1 1.7"/><circle cx="9" cy="13.3" r=".5" fill="currentColor"/></svg><span>遊び方</span></button>
     <button class="hb" id="setb" aria-label="設定"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h10M14.5 3H17M1 13h3M7.5 13H17"/><circle cx="12.7" cy="3" r="1.8"/><circle cx="5.7" cy="13" r="1.8"/></svg><span>設定</span></button>
@@ -591,7 +589,7 @@ function findFile(dir,name){
  return null;
 }
 function addChart(text,key,group,getter){
- const c=parseBMS(text,/\.pms(\.txt)?$/i.test(key));if(!c.notes.length)return null;
+ const c=parseBMS(text,/\.pms$/i.test(key));if(!c.notes.length)return null;
  c.key=key;c.group=group;c.get=getter;
  const i=CH.findIndex(x=>x.key==key);if(i>=0)CH[i]=c;else CH.push(c);
  return c;
@@ -599,11 +597,8 @@ function addChart(text,key,group,getter){
 async function loadBuiltin(){
  try{
   const idx=await (await fetch('bms/index.json')).json();
-  let list,texts;
-  // 公開用 (dist) は全譜面を 1 つの JSON にまとめてある: {"bundle":"charts.json"} → {ファイル名: 本文}
-  if(idx.bundle){const bd=await (await fetch('bms/'+idx.bundle)).json();list=Object.keys(bd);texts=list.map(n=>bd[n])}
-  else{list=idx;texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)))}
-  list.forEach((n,i)=>addChart(texts[i],n.replace(/\.txt$/,''),'収録曲',name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null))));
+  const list=idx,texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)));
+  list.forEach((n,i)=>addChart(texts[i],n,'収録曲',name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null))));
  }catch(e){loadMsg='収録曲を読み込めませんでした。手持ちの BMS は「設定 → BMS」から読み込めます。'}
 }
 let bmsMsg='';
@@ -859,7 +854,7 @@ $('anext').onclick=()=>{ai=(ai+1)%ADJ.length;aAt=null;renderAdj()};
 $('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf($('adj').dataset.at)+1)%3];$('adj').dataset.at=aAt};
 $('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
 $('aok').onclick=closeAdj;
-$('setb').onclick=()=>openSet();$('bmsl').onclick=()=>openSet('bms');$('setx').onclick=closeSet;
+$('setb').onclick=()=>openSet();$('setx').onclick=closeSet;
 // 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)
 function openHelp(){$('help').hidden=false;$('help').querySelector('.card').scrollTop=0;$('helpx').focus()}
 function closeHelp(){$('help').hidden=true;$('helpb').focus()}
