@@ -41,15 +41,20 @@ a{color:var(--fg)}
 .mh{height:52px;flex:none;display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .brand{display:none}
 .fold{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:0 16px;text-align:left;border-radius:0}
-.fold b{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.fold b{display:flex;align-items:center;gap:6px;max-width:100%;font-size:16px;font-weight:700}
+.fold b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fold:disabled svg{display:none}
 .hb{min-width:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-left:1px solid var(--line);border-radius:0;padding:0 14px}
 .hb span{display:none;font-size:12px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
-/* キー数の絞り込み (設定ボタンの左) */
+/* キー数の絞り込み: [ALL] と、見出し KEYS の下に数字だけ [7][5]… (幅を節約)。
+   数字のボタンはヘッダーの高さいっぱいで、見出しはその上に重ねる (押せる範囲は狭めない) */
 .kf{display:flex;align-items:stretch;border-left:1px solid var(--line)}
-.kf .lb{display:none}
-.kf button{min-width:44px;padding:0 8px;border-radius:0;font-size:12px;font-weight:800;font-stretch:var(--wide);letter-spacing:.04em;color:var(--mut)}
-.kf button+button{border-left:1px solid var(--line3)}
+.kf button{min-width:42px;padding:0 8px;border-radius:0;font-weight:800;color:var(--mut)}
+.kf .all{font-size:11px;font-stretch:var(--wide);letter-spacing:.04em}
+.kf .kn{position:relative;display:flex;border-left:1px solid var(--line3)}
+.kf .kn .lb{position:absolute;left:0;right:0;top:7px;z-index:1;text-align:center;font-size:9px;pointer-events:none}
+.kf .kn button{min-width:34px;padding:13px 6px 0;font-size:18px;font-stretch:var(--num)}
+.kf .kn button+button{border-left:1px solid var(--line3)}
 .kf button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
 .mb{flex:1;min-height:0;display:flex}
 .dt{display:none}
@@ -108,6 +113,7 @@ a{color:var(--fg)}
 .play:disabled,.auto:disabled{opacity:.4}
 /* 幅の狭いスマホ (iPhone SE など): 下段の文字を詰めて折り返さないように */
 @media (max-width:379px){
+ .fold{padding:0 12px}.hb{min-width:44px;padding:0 10px}.kf .all{min-width:38px;padding:0 6px}.kf .kn button{min-width:30px}
  .opt{padding:0 8px}.opt .lb{letter-spacing:.04em;font-stretch:100%}.opt b{font-size:12px}.opt b small{display:none}
  .acts{grid-template-columns:76px minmax(0,1fr)}
  .play{gap:8px;padding:0 14px}.play>b:first-of-type{font-size:15px;letter-spacing:.04em}.play .lb{letter-spacing:.04em;font-stretch:100%}
@@ -129,7 +135,7 @@ a{color:var(--fg)}
  .mh::after{content:"";flex:1;order:1}
  .hb{order:2;padding:0 22px}
  .hb span{display:inline}
- .kf{order:2}.kf .lb{display:flex;align-items:center;padding:0 14px 0 20px}.kf button{min-width:56px}
+ .kf{order:2}.kf .all{min-width:56px}.kf .kn button{min-width:44px;padding-top:15px;font-size:20px}
  .mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(540px,44%)}
  .dt{display:grid;grid-template-columns:minmax(180px,24%) minmax(0,1fr);border-right:1px solid var(--line);min-height:0}
  .pvw{position:relative;border-right:1px solid var(--line);min-height:0}
@@ -278,6 +284,19 @@ html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
 .bar b{text-align:right;font-size:18px;font-stretch:70%;letter-spacing:0}
 .mc{margin:0;text-align:center;color:var(--mut);font-size:13px}.mc b{color:var(--fg)}
 .pq{display:grid;gap:0}
+/* 遊び方 */
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;margin:1px 2px;padding:0 5px;border:1px solid var(--line2);border-radius:var(--r);font:700 10px/1 var(--font);font-stretch:var(--wide);color:var(--fg);vertical-align:1px}
+.help{width:min(100%,580px);gap:22px;align-content:start}
+.help .sh{margin:0}
+.help .sh h2{text-align:left;font-size:26px}
+.help h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+.help p{margin:0;font-size:14px;line-height:1.75}
+.help p.sub{margin-top:10px;font-size:13px;color:var(--mut)}
+.help dl{margin:0}
+.help dl div{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr;gap:4px 14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line3);font-size:13px;line-height:1.6}
+.help dt{color:var(--mut);white-space:nowrap}
+.help dd{margin:0}
+@media (max-width:379px){.help dl div{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.sw::after{transition:none}}
 </style>
 </head>
@@ -297,6 +316,7 @@ html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
     <button class="fold" id="fold"><span class="lb">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b></button>
     <button class="hb" id="bmsl" aria-label="手持ちの BMS を読み込む"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 3.5h5l1.5 1.5H17v9.5H1z"/><path d="M9 7.5v5M6.8 10.2L9 12.5l2.2-2.3"/></svg><span>BMS を読み込む</span></button>
     <div class="kf" id="kf" role="group" aria-label="キー数で絞り込む" hidden></div>
+    <button class="hb" id="helpb" aria-label="遊び方" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.6"/><path d="M6.7 7a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1 .9-1 1.7"/><circle cx="9" cy="13.3" r=".5" fill="currentColor"/></svg><span>遊び方</span></button>
     <button class="hb" id="setb" aria-label="設定"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h10M14.5 3H17M1 13h3M7.5 13H17"/><circle cx="12.7" cy="3" r="1.8"/><circle cx="5.7" cy="13" r="1.8"/></svg><span>設定</span></button>
   </header>
   <div class="mb">
@@ -342,6 +362,58 @@ html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
   <div class="ah"><button class="ib" id="aprev" aria-label="前の項目">‹</button><div><b id="aname"></b><small id="aidx"></small></div><button class="ib" id="anext" aria-label="次の項目">›</button></div>
   <div id="actl"></div>
   <div class="af"><button class="btn sm" id="amove" aria-label="パネルを移動">移動 ↕</button><button class="btn sm" id="adef">初期値</button><button class="btn sm pri" id="aok">完了</button></div>
+</section>
+
+<section id="help" class="ov ctr" hidden role="dialog" aria-modal="true" aria-labelledby="helpt">
+  <div class="card help">
+    <div class="sh"><h2 id="helpt">遊び方</h2><button class="btn sm" id="helpx">閉じる</button></div>
+    <section>
+      <h3 class="lb">基本</h3>
+      <p>落ちてくるノーツが、鍵盤のすぐ上の判定ラインに重なったときに叩きます。ノーツごとにピアノのキー音が鳴るので、正確に叩くほど曲がきれいに弾けます。空振りしても、その列の次のノーツの音が鳴ります。長いノーツ（ロングノーツ）は押したままにして、終わりで離します。</p>
+    </section>
+    <section>
+      <h3 class="lb">操作</h3>
+      <dl>
+        <div><dt>タッチ</dt><dd>列をタップ</dd></div>
+        <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
+        <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
+        <div><dt>スクラッチ</dt><dd><kbd>A</kbd> か <kbd>SHIFT</kbd>（設定でオートスクラッチを OFF にしたとき）</dd></div>
+        <div><dt>ハイスピード</dt><dd>プレイ中に <kbd>↑</kbd><kbd>↓</kbd></dd></div>
+        <div><dt>SUDDEN+</dt><dd>プレイ中に <kbd>←</kbd><kbd>→</kbd></dd></div>
+        <div><dt>一時停止</dt><dd><kbd>ESC</kbd> か <kbd>P</kbd>、左上のボタン</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h3 class="lb">選曲</h3>
+      <dl>
+        <div><dt>キーボード</dt><dd><kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> オート</dd></div>
+        <div><dt>難易度</dt><dd>列の見出し（N H A I）で切り替え、数字を押すとその譜面を選びます</dd></div>
+        <div><dt>キー数</dt><dd>数字の上がその譜面のキー数（7K+S はスクラッチ付き）。上の KEYS で絞り込めます</dd></div>
+        <div><dt>オプション</dt><dd>RANDOM と GAUGE は押すたびに切り替え、HI-SPEED と SUDDEN+ は画面を見ながら調整します</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h3 class="lb">判定とスコア</h3>
+      <p>PGREAT が 2 点、GREAT が 1 点で、その合計が EX SCORE です。GOOD まではコンボが続き、BAD と POOR（見逃し）で切れます。GREAT・GOOD・BAD には、早すぎ（FAST）か遅すぎ（SLOW）かが出ます。DJ LEVEL は EX SCORE の割合で決まり、8/9 以上で AAA です。</p>
+    </section>
+    <section>
+      <h3 class="lb">ゲージとクリア</h3>
+      <dl>
+        <div><dt>ASSIST EASY</dt><dd>曲の終わりにゲージ 60% 以上でクリア</dd></div>
+        <div><dt>EASY / NORMAL</dt><dd>曲の終わりにゲージ 80% 以上でクリア</dd></div>
+        <div><dt>HARD / EX-HARD</dt><dd>100% から始まり、0% になるとその場で終了</dd></div>
+      </dl>
+      <p class="sub">記録されるクリアランプは FAILED ＜ ASSIST ＜ EASY ＜ CLEAR ＜ HARD ＜ EX-HARD ＜ FULL COMBO のうち、いちばん良いものです。</p>
+    </section>
+    <section>
+      <h3 class="lb">うまく叩けないとき</h3>
+      <dl>
+        <div><dt>音と判定がずれる</dt><dd>設定 → プレイ → 判定タイミング（SLOW が多いときは ＋ に）</dd></div>
+        <div><dt>ノーツが速い・遅い</dt><dd>HI-SPEED（「見える時間」が目安）</dd></div>
+        <div><dt>レーンの幅や位置</dt><dd>設定 → 表示 → 画面を見ながら調整する</dd></div>
+      </dl>
+    </section>
+  </div>
 </section>
 
 <section id="load" class="ov ctr" hidden>
@@ -575,7 +647,8 @@ function renderMenu(scroll){
  const kl=[...new Set(CH.map(c=>c.keys))].sort((a,b)=>b-a);
  if(S.kf!='all'&&!kl.includes(S.kf))S.kf='all';
  $('kf').hidden=kl.length<2;$('menu').dataset.kf=S.kf;
- $('kf').innerHTML='<span class="lb">KEYS</span>'+['all',...kl].map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}">${k=='all'?'ALL':k+'K'}</button>`).join('');
+ $('kf').innerHTML=`<button class="all" data-kf="all" aria-pressed="${S.kf=='all'}">ALL</button><div class="kn"><span class="lb" aria-hidden="true">KEYS</span>`
+  +kl.map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}" aria-label="${k}KEY">${k}</button>`).join('')+'</div>';
  const groups=groupsOf();let sel=cur();
  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
  if(sel&&!inKf(sel)){
@@ -749,6 +822,11 @@ $('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf
 $('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
 $('aok').onclick=closeAdj;
 $('setb').onclick=()=>openSet();$('bmsl').onclick=()=>openSet('bms');$('setx').onclick=closeSet;
+// 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)
+function openHelp(){$('help').hidden=false;$('help').querySelector('.card').scrollTop=0;$('helpx').focus()}
+function closeHelp(){$('help').hidden=true;$('helpb').focus()}
+$('helpb').onclick=openHelp;$('helpx').onclick=closeHelp;
+$('help').addEventListener('click',e=>{if(e.target.id=='help')closeHelp()});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 
@@ -1038,6 +1116,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,up);
 const keyLane=e=>{if(!G.ch)return null;const l=CODES[G.ch.keys][e.code];return l!=null&&G.lanes.includes(l)?l:null};
 const nudge=(id,d,lo,hi)=>{S[id]=Math.min(hi,Math.max(lo,Math.round((S[id]+d)*100)/100));saveS();layout();G.toast={s:id=='hs'?`HS ${S.hs.toFixed(2)}　${vis().toFixed(2)} 秒`:`SUDDEN+ ${S.sud}%`,t:performance.now()}};
 addEventListener('keydown',e=>{
+ if(!$('help').hidden){if(e.code=='Escape'){e.preventDefault();closeHelp()}return}
  if((e.code=='Escape'||e.code=='KeyP')&&(G.mode=='play'||G.mode=='auto')){G.paused?resume():pause();return}
  if(G.mode=='menu'&&e.code=='Escape'&&!$('adj').hidden){closeAdj();return}
  if(G.mode=='menu'&&e.code=='Escape'&&!$('set').hidden){closeSet();return}
