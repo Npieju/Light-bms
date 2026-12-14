@@ -291,12 +291,14 @@ html[data-skin=classic] .ctr{background:rgba(14,3,7,.82)}
 .pq{display:grid;gap:0}
 /* 遊び方 */
 kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;margin:1px 2px;padding:0 5px;border:1px solid var(--line2);border-radius:var(--r);font:700 10px/1 var(--font);font-stretch:var(--wide);color:var(--fg);vertical-align:1px}
-.help{width:min(100%,580px);gap:22px;align-content:start}
+.help{width:min(100%,580px);gap:16px;align-content:start}
+.help .steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:8px}
+.help .steps li{counter-increment:st;display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:baseline}
+.help .steps li::before{content:counter(st);grid-row:span 2;font:800 24px/1 var(--disp)}
+.help .steps b{font-size:16px}.help .steps span{color:var(--mut);font-size:13px}
+.help .ht{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
 .help .sh{margin:0}
 .help .sh h2{text-align:left;font-size:26px}
-.help h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
-.help p{margin:0;font-size:14px;line-height:1.75}
-.help p.sub{margin-top:10px;font-size:13px;color:var(--mut)}
 .help dl{margin:0}
 .help dl div{display:grid;grid-template-columns:minmax(6.5em,auto) 1fr;gap:4px 14px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line3);font-size:13px;line-height:1.6}
 .help dt{color:var(--mut);white-space:nowrap}
@@ -371,54 +373,43 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
 <section id="help" class="ov ctr" hidden role="dialog" aria-modal="true" aria-labelledby="helpt">
   <div class="card help">
     <div class="sh"><h2 id="helpt">遊び方</h2><button class="btn sm" id="helpx">閉じる</button></div>
-    <section>
-      <h3 class="lb">基本</h3>
-      <p>落ちてくるノーツが、鍵盤のすぐ上の判定ラインに重なったときに叩きます。ノーツごとにピアノのキー音が鳴るので、正確に叩くほど曲がきれいに弾けます。空振りしても、その列の次のノーツの音が鳴ります。長いノーツ（ロングノーツ）は押したままにして、終わりで離します。</p>
-    </section>
-    <section>
-      <h3 class="lb">操作</h3>
-      <dl>
-        <div><dt>タッチ</dt><dd>列をタップ</dd></div>
-        <div><dt>9KEY</dt><dd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></dd></div>
-        <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
-        <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
-        <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
-        <div><dt>スクラッチ</dt><dd><kbd>A</kbd> か <kbd>SHIFT</kbd>（設定でオートスクラッチを OFF にしたとき）</dd></div>
-        <div><dt>ハイスピード</dt><dd>プレイ中に <kbd>↑</kbd><kbd>↓</kbd></dd></div>
-        <div><dt>SUDDEN+</dt><dd>プレイ中に <kbd>←</kbd><kbd>→</kbd></dd></div>
-        <div><dt>一時停止</dt><dd><kbd>ESC</kbd> か <kbd>P</kbd>、左上のボタン</dd></div>
-      </dl>
-    </section>
-    <section>
-      <h3 class="lb">選曲</h3>
-      <dl>
-        <div><dt>キーボード</dt><dd><kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> オート</dd></div>
-        <div><dt>難易度</dt><dd>列の見出し（N H A I）で切り替え、数字を押すとその譜面を選びます</dd></div>
-        <div><dt>キー数</dt><dd>数字の上がその譜面のキー数（7K+S はスクラッチ付き）。上の KEYS で絞り込めます</dd></div>
-        <div><dt>オプション</dt><dd>RANDOM と GAUGE は押すたびに切り替え、HI-SPEED と SUDDEN+ は画面を見ながら調整します</dd></div>
-      </dl>
-    </section>
-    <section>
-      <h3 class="lb">判定とスコア</h3>
-      <p>PGREAT が 2 点、GREAT が 1 点で、その合計が EX SCORE です。GOOD まではコンボが続き、BAD と POOR（見逃し）で切れます。GREAT・GOOD・BAD には、早すぎ（FAST）か遅すぎ（SLOW）かが出ます。DJ LEVEL は EX SCORE の割合で決まり、8/9 以上で AAA です。</p>
-    </section>
-    <section>
-      <h3 class="lb">ゲージとクリア</h3>
-      <dl>
-        <div><dt>ASSIST EASY</dt><dd>曲の終わりにゲージ 60% 以上でクリア</dd></div>
-        <div><dt>EASY / NORMAL</dt><dd>曲の終わりにゲージ 80% 以上でクリア</dd></div>
-        <div><dt>HARD / EX-HARD</dt><dd>100% から始まり、0% になるとその場で終了</dd></div>
-      </dl>
-      <p class="sub">記録されるクリアランプは FAILED ＜ ASSIST ＜ EASY ＜ CLEAR ＜ HARD ＜ EX-HARD ＜ FULL COMBO のうち、いちばん良いものです。</p>
-    </section>
-    <section>
-      <h3 class="lb">うまく叩けないとき</h3>
-      <dl>
-        <div><dt>音と判定がずれる</dt><dd>設定 → プレイ → 判定タイミング（SLOW が多いときは ＋ に）</dd></div>
-        <div><dt>ノーツが速い・遅い</dt><dd>HI-SPEED（「見える時間」が目安）</dd></div>
-        <div><dt>レーンの幅や位置</dt><dd>設定 → 表示 → 画面を見ながら調整する</dd></div>
-      </dl>
-    </section>
+    <ol class="steps">
+      <li><b>キー数を選ぶ</b><span>4 / 5 / 7 / 9（右上の KEYS）</span></li>
+      <li><b>難易度を選ぶ</b><span>N / H / A / I（列の見出しか数字）</span></li>
+      <li><b>PLAY でスタート</b><span>ノーツが線に重なったら叩く</span></li>
+    </ol>
+    <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
+    <dl data-hp="0">
+      <div><dt>タッチ</dt><dd>列をタップ</dd></div>
+      <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
+      <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
+      <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
+      <div><dt>9KEY</dt><dd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></dd></div>
+      <div><dt>スクラッチ</dt><dd><kbd>A</kbd> / <kbd>SHIFT</kbd>（オートスクラッチ OFF 時）</dd></div>
+      <div><dt>ロングノーツ</dt><dd>押したまま、終わりで離す</dd></div>
+      <div><dt>プレイ中</dt><dd><kbd>↑</kbd><kbd>↓</kbd> HI-SPEED　<kbd>←</kbd><kbd>→</kbd> SUDDEN+　<kbd>ESC</kbd> 一時停止</dd></div>
+      <div><dt>選曲</dt><dd><kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> オート</dd></div>
+    </dl>
+    <dl data-hp="1" hidden>
+      <div><dt>PGREAT</dt><dd>2 点</dd></div>
+      <div><dt>GREAT</dt><dd>1 点</dd></div>
+      <div><dt>GOOD</dt><dd>0 点、コンボは続く</dd></div>
+      <div><dt>BAD / POOR</dt><dd>コンボが切れる</dd></div>
+      <div><dt>EX SCORE</dt><dd>点の合計。8/9 以上で AAA</dd></div>
+      <div><dt>FAST / SLOW</dt><dd>早すぎ / 遅すぎ</dd></div>
+    </dl>
+    <dl data-hp="2" hidden>
+      <div><dt>ASSIST EASY</dt><dd>終了時 60% 以上でクリア</dd></div>
+      <div><dt>EASY / NORMAL</dt><dd>終了時 80% 以上でクリア</dd></div>
+      <div><dt>HARD / EX-HARD</dt><dd>0% でその場で終了</dd></div>
+      <div><dt>ランプ</dt><dd>FAILED ＜ ASSIST ＜ EASY ＜ CLEAR ＜ HARD ＜ EX-HARD ＜ FULL COMBO</dd></div>
+    </dl>
+    <dl data-hp="3" hidden>
+      <div><dt>音と判定がずれる</dt><dd>設定 → プレイ → 判定タイミング（SLOW が多いなら ＋）</dd></div>
+      <div><dt>ノーツが速い・遅い</dt><dd>HI-SPEED</dd></div>
+      <div><dt>レーンの幅・位置</dt><dd>設定 → 表示 → 画面を見ながら調整する</dd></div>
+      <div><dt>手持ちの BMS</dt><dd>設定 → BMS</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -860,6 +851,7 @@ function openHelp(){$('help').hidden=false;$('help').querySelector('.card').scro
 function closeHelp(){$('help').hidden=true;$('helpb').focus()}
 $('helpb').onclick=openHelp;$('helpx').onclick=closeHelp;
 $('help').addEventListener('click',e=>{if(e.target.id=='help')closeHelp()});
+$('htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;for(const t of $('htabs').children)t.setAttribute('aria-selected',t==b);for(const d of $('help').querySelectorAll('[data-hp]'))d.hidden=d.dataset.hp!=b.dataset.ht});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
 
