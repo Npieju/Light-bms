@@ -60,9 +60,12 @@ a{color:var(--fg)}
 .dt{display:none}
 .ls{flex:1;min-height:0;display:flex;flex-direction:column}
 .colh{height:44px;flex:none;display:flex;align-items:stretch;border-bottom:1px solid var(--line2)}
-.colh .lb{flex:1;display:flex;align-items:center;padding-left:16px}
+.colh .lb{flex:1;display:flex;align-items:center;gap:10px;padding-left:16px;border-radius:0;text-align:left;white-space:nowrap;overflow:hidden}
+.colh .lb i{font-style:normal;color:var(--fg)}
+.colh .lb b{margin-left:auto;padding:0 12px;font-size:14px;color:var(--mut)}
 .ch{display:flex}
 .hc{width:44px;border-left:1px solid var(--line);border-radius:0;font-size:14px;font-weight:800;font-stretch:var(--wide);color:var(--dc)}
+.hc small{margin-left:1px;font-size:11px;font-stretch:100%}
 .hc.on{background:var(--fg);color:var(--bg)}
 .songs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .msg{margin:0;padding:24px 16px;color:var(--mut);font-size:14px}
@@ -334,7 +337,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
       </div>
     </section>
     <section class="ls" aria-label="楽曲リスト">
-      <div class="colh"><span class="lb" id="cnt"></span><div class="ch" id="colh"></div></div>
+      <div class="colh"><button class="lb" id="cnt" disabled></button><div class="ch" id="colh"></div></div>
       <div class="songs" id="songs"><p class="msg">譜面を読み込み中…</p></div>
     </section>
   </div>
@@ -455,7 +458,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'lumen',dp:2,kf:'all'},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'lumen',dp:2,kf:'all',sd:-1,sdir:1},VIEW,store.get('set',{}));
 const bests=store.get('best3',{});
 const saveS=()=>store.set('set',S);
 
@@ -631,6 +634,13 @@ function groupsOf(){
  for(const c of CH){if(!inKf(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
   let s=g.songs.find(x=>x.t==c.H.title&&x.a==c.H.artist);if(!s)g.songs.push(s={t:c.H.title,a:c.H.artist,charts:[]});s.charts.push(c)}
  for(const g of groups)for(const s of g.songs)s.charts.sort((a,b)=>dOf(a)-dOf(b)||a.keys-b.keys||(+a.H.level||0)-(+b.H.level||0));
+ // 難易度の列の見出しを押したときは、その難易度のレベル順 (S.sd: 難易度, S.sdir: 1 低い順 / -1 高い順)。
+ // その難易度がない曲は後ろ、同じレベルは収録順のまま。レベルは列に出している譜面 (同じ難易度ならキー数の多い方) で見る
+ if(S.sd>=0)for(const g of groups){
+  const lv=s=>{let b=null;for(const c of s.charts)if(dOf(c)==S.sd&&(!b||c.keys>b.keys))b=c;return b?parseFloat(b.H.level):NaN};
+  const k=new Map(g.songs.map((s,i)=>[s,[lv(s),i]]));
+  g.songs.sort((a,b)=>{const [x,i]=k.get(a),[y,j]=k.get(b),nx=isNaN(x),ny=isNaN(y);return nx-ny||(nx?0:(x-y)*S.sdir)||i-j});
+ }
  return groups;
 }
 // 譜面の数字 (ノーツ数・長さ・密度など) は初回だけ数えて覚えておく
@@ -671,8 +681,13 @@ function renderMenu(scroll){
  const g=groups.find(x=>x.songs.some(s=>s.charts.includes(sel)))||groups[0];curSongs=g.songs;
  $('foldn').textContent=g.name;$('fold').disabled=groups.length<2;
  const cols=[...new Set(g.songs.flatMap(s=>s.charts.map(dOf)))].sort((a,b)=>a-b),sd=dOf(sel);
- $('cnt').textContent=g.songs.length+' SONGS';
- $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].n}" aria-pressed="${d==sd}">${DC[d].s}</button>`).join('');
+ // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
+ if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
+ const arw=S.sdir>0?'↑':'↓';
+ $('cnt').disabled=S.sd<0;
+ $('cnt').innerHTML=g.songs.length+' SONGS'+(S.sd>=0?`<i>${DC[S.sd].s} LV ${arw}</i><b aria-hidden="true">×</b>`:'');
+ $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].n} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと収録順に戻す`:`${g.songs.length} 曲（収録順）`);
+ $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].n}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
@@ -711,7 +726,11 @@ $('songs').addEventListener('click',e=>{
  if(b.dataset.act=='bms'){openSet('bms');return}
  const c=CH.find(x=>x.key==b.dataset.k);if(c)select(c,b.classList.contains('rm'));
 });
-$('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.dp=+b.dataset.d;const s=curSongs.find(s=>s.charts.includes(cur()));select(s?nearest(s,S.dp):cur(),true)});
+// 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
+$('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
+ if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
+ S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur()));select(s?nearest(s,S.dp):cur(),true)});
+$('cnt').addEventListener('click',()=>{if(S.sd<0)return;S.sd=-1;saveS();renderMenu(true)});
 $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
 $('fold').onclick=()=>{const gs=groupsOf();if(gs.length<2)return;const i=gs.findIndex(g=>g.songs.some(s=>s.charts.includes(cur())));select(nearest(gs[(i+1)%gs.length].songs[0],S.dp),true)};
 document.querySelector('.opts').addEventListener('click',e=>{
