@@ -114,6 +114,8 @@ a{color:var(--fg)}
 /* 幅の狭いスマホ (iPhone SE など): 下段の文字を詰めて折り返さないように */
 @media (max-width:379px){
  .fold{padding:0 12px}.hb{min-width:44px;padding:0 10px}.kf .all{min-width:38px;padding:0 6px}.kf .kn button{min-width:30px}
+ /* ヘッダーに入りきらないので BMS 読み込みは隠す (設定の BMS タブとリスト末尾から開ける) */
+ #bmsl{display:none}
  .opt{padding:0 8px}.opt .lb{letter-spacing:.04em;font-stretch:100%}.opt b{font-size:12px}.opt b small{display:none}
  .acts{grid-template-columns:76px minmax(0,1fr)}
  .play{gap:8px;padding:0 14px}.play>b:first-of-type{font-size:15px;letter-spacing:.04em}.play .lb{letter-spacing:.04em;font-stretch:100%}
@@ -156,8 +158,9 @@ a{color:var(--fg)}
  .tbl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:clamp(5px,.9vh,9px) 0;border-bottom:1px solid var(--line)}
  .tbl dt{font-size:11px;font-weight:600;font-stretch:112%;letter-spacing:.1em;color:var(--mut);white-space:nowrap}
  .tbl dd{margin:0;font-size:clamp(17px,min(2.4vh,1.5vw),24px);font-weight:700;font-stretch:70%;white-space:nowrap}
- .dsel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-left:0}
- .dsel button{height:clamp(48px,6.4vh,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px;text-align:left;border-left:1px solid var(--line);border-radius:0;color:var(--dc)}
+ /* 譜面が多い曲 (4K/5K/7K で最大 6 譜面) は 2 段に折り返す */
+ .dsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+ .dsel button{min-width:0;height:clamp(48px,6.4vh,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px;text-align:left;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;color:var(--dc)}
  .dsel button span{font-size:11px;font-weight:700;font-stretch:var(--wide);letter-spacing:.12em;white-space:nowrap}
  .dsel button b i{font-style:normal;font-size:10px;font-weight:700;font-stretch:100%;letter-spacing:.02em;margin-left:6px;vertical-align:.2em}
  .dsel button b{font-size:clamp(22px,3vh,28px);line-height:.9;font-weight:800;font-stretch:var(--num)}
@@ -377,6 +380,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px
         <div><dt>タッチ</dt><dd>列をタップ</dd></div>
         <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
         <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
+        <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
         <div><dt>スクラッチ</dt><dd><kbd>A</kbd> か <kbd>SHIFT</kbd>（設定でオートスクラッチを OFF にしたとき）</dd></div>
         <div><dt>ハイスピード</dt><dd>プレイ中に <kbd>↑</kbd><kbd>↓</kbd></dd></div>
         <div><dt>SUDDEN+</dt><dd>プレイ中に <kbd>←</kbd><kbd>→</kbd></dd></div>
