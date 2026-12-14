@@ -389,6 +389,10 @@ DIFFS = {
               rng={'mel': (3, 7), 'bass': (1, 2)}),
     'A': dict(keys=7, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
               rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (1, 7), 'acc': (1, 7)}),
+    # 4KEY (スマホ向け): メロディを 4 列に。HYPER は拍の頭のバスも叩く
+    'n': dict(keys=4, name='NORMAL', diff=2, rank=3, take={'mel': 0.25}, rng={'mel': (1, 4), 'bass': (1, 4)}),
+    'h': dict(keys=4, name='HYPER', diff=3, rank=3, take={'mel': 0.12, 'bass': (0.4, 1)},
+              rng={'mel': (1, 4), 'bass': (1, 4)}),
     'I': dict(keys=7, name='INSANE', diff=5, rank=2, take={'mel': 0.05, 'mel2': 0.05, 'bass': 0.1, 'acc': 0.05},
               rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (0, 0), 'acc': (1, 7)}),
 }
@@ -492,7 +496,7 @@ LNCH = {k: '5' + v[1] for k, v in KEYCH.items()}
 B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 b36 = lambda i: B36[i // 36] + B36[i % 36]
 lcm = lambda a, b: a * b // gcd(a, b)
-FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme'}
+FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme', 'n': '_4.bms', 'h': '_4h.bms'}
 
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
@@ -622,7 +626,7 @@ def main():
         f.unlink()
     index, need = [], set()
     for s in SONGS:
-        for dk in s.charts:
+        for dk in s.charts + 'nh':
             name, samples = build(s, dk)
             index.append(name)
             need |= set(samples)

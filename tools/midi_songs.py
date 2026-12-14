@@ -108,7 +108,7 @@ SONGS = [
     MidiSong('minute', '子犬のワルツ', 'F.ショパン', 'ワルツ 第6番 変ニ長調 Op.64-1',
              'minute.mid', segs=[(0, 420)], tempo=[(0, 236)], meas=3,
              tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             take={'H': {'mel': 0.12, 'bass': (0.3, 3)}},
+             take={'H': {'mel': 0.12, 'bass': (0.3, 3)}, 'h': {'mel': 0.12, 'bass': (0.4, 3)}},
              source='Mutopia #483 (Magnus Lewis-Smith) Public Domain'),
     # 冒頭 1〜40 小節 → コーダ 119〜138 小節 (115〜118 小節は 37〜40 小節と同じなので自然につながる)
     MidiSong('fantaisie', '幻想即興曲', 'F.ショパン', '即興曲 第4番 嬰ハ短調 Op.66（中間部を省略）',
@@ -118,7 +118,8 @@ SONGS = [
     MidiSong('revolution', '革命のエチュード', 'F.ショパン', '練習曲 ハ短調 Op.10-12',
              'revolutionary.mid', segs=[(0, 336)], tempo=[(0, 150)], meas=4,
              tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             take={'N': {'mel': 0.25, 'bass': (0.3, 1)}, 'H': {'mel': 0.12, 'bass': (0.15, F(1, 2))}},
+             take={'N': {'mel': 0.25, 'bass': (0.3, 1)}, 'H': {'mel': 0.12, 'bass': (0.15, F(1, 2))},
+                   'n': {'mel': 0.3, 'bass': (0.4, 1)}, 'h': {'mel': 0.12, 'bass': (0.15, F(1, 2))}},
              source='Mutopia #743 (Roland Goretzki) Public Domain'),
     # 提示部 1〜64 小節 → 終結部 186〜201 小節
     MidiSong('moonlight', '月光 第3楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第14番 嬰ハ短調 Op.27-2 第3楽章（展開部・再現部を省略）',

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ピアノ・フォール</title>
-<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。5KEY・7KEY・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
+<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。4KEY・5KEY・7KEY・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -465,7 +465,7 @@ function parseBMS(text){
  for(const n of notes){n.t=b2t(n.b);n.et=n.e!=null&&n.e>n.b?b2t(n.e):null;if(n.et==null)n.e=null}
  for(const n of bgm)n.t=b2t(n.b);
  notes.sort((a,c)=>a.t-c.t);bgm.sort((a,c)=>a.t-c.t);
- return {H,notes,bgm,segs,keys:notes.some(n=>n.l>=6)?7:5,scr:notes.some(n=>n.l==0)};
+ return {H,notes,bgm,segs,keys:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
 }
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 
@@ -684,7 +684,7 @@ function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
  if(tab=='view')h=optHTML(SKIN_OPT)+`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
- if(tab=='bms')h=`<p class="note">手持ちの BMS / BME / BML を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 5KEY / 7KEY / スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。PMS とダブルプレイは未対応です。</p>`;
+ if(tab=='bms')h=`<p class="note">手持ちの BMS / BME / BML を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。PMS とダブルプレイは未対応です。</p>`;
  $('sbody').innerHTML=h;
 }
 const NOTES_OPT=['rand','asc','side'];
@@ -699,7 +699,7 @@ $('sbody').addEventListener('click',e=>{
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
  if(act=='clr'){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg='';if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
  if(act=='reset'){Object.assign(S,VIEW);renderSet();applyOpt('view')}
- if(act=='fit'){const tot=G.lanes.reduce((s,l)=>s+(l==0?S.sw:l%2?S.ww:S.bw),0),k=(W-S.gap*(G.lanes.length-1)-4)/tot;for(const p of['ww','bw','sw'])S[p]=Math.max(20,Math.round(S[p]*k));renderSet();applyOpt('view')}
+ if(act=='fit'){const tot=G.lanes.reduce((s,l)=>s+wOf(l),0),k=(W-S.gap*(G.lanes.length-1)-4)/tot;for(const p of['ww','bw','sw'])S[p]=Math.max(20,Math.round(S[p]*k));renderSet();applyOpt('view')}
 });
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;renderSet()}});
 for(const id of['fi','fd'])$(id).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
@@ -755,8 +755,8 @@ addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer
 const JN=['PGREAT','GREAT','GOOD','BAD','POOR'];
 const WIN=[.035,.075,.13,.2],RANKS=[.6,.8,1,1.25];
 const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'];
-const CODES={7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
-const KLAB={7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
+const CODES={4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
+const KLAB={4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
 let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 const G={mode:'menu',ch:null,notes:[],bgm:[],lanes:[],lx:{},lw:{},q:{},qi:{},held:{},holdN:{},fl:{},lastV:{},buf:{},parts:[],jd:null,toast:null,
  start:0,lat:0,bi:0,ai:0,endT:0,cnt:[0,0,0,0,0],fast:0,slow:0,ex:0,combo:0,max:0,gauge:20,inc:1,win:WIN,paused:false,auto:true,silent:true,dh:0,gt:GT.normal,failed:false};
@@ -887,8 +887,10 @@ function finish(){
 
 /* ================= 描画 ================= */
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
-const ltype=l=>l==0?'s':l%2?'w':'b';
-const wOf=l=>l==0?S.sw:l%2?S.ww:S.bw;
+// 4KEY は外側 2 列を白鍵、内側 2 列を黒鍵として扱う (左右対称)
+const isW=l=>G.ch&&G.ch.keys==4?l==1||l==4:l%2;
+const ltype=l=>l==0?'s':isW(l)?'w':'b';
+const wOf=l=>l==0?S.sw:isW(l)?S.ww:S.bw;
 let GAP=0;
 function layout(){
  W=cv.clientWidth;H=cv.clientHeight;if(!W||!H||!G.ch)return;
