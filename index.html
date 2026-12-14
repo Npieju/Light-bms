@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>ピアノ・フォール</title>
-<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。4KEY・5KEY・7KEY・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
+<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、熊蜂の飛行などクラシックの名曲を弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -489,9 +489,11 @@ applySkin();
 
 /* ================= BMS パーサ ================= */
 const KEYMAP={'16':0,'11':1,'12':2,'13':3,'14':4,'15':5,'18':6,'19':7};
+// PMS (9KEY): 1〜5 列 = 11〜15、6〜9 列 = 22〜25。ロングノーツは 51〜55, 62〜65
+const PMSMAP={'11':1,'12':2,'13':3,'14':4,'15':5,'22':6,'23':7,'24':8,'25':9};
 const DIFN=['','BEGINNER','NORMAL','HYPER','ANOTHER','INSANE'];
 function decodeText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('shift_jis').decode(buf)}}
-function parseBMS(text){
+function parseBMS(text,pms){
  const H={wav:{},bpmx:{},stopx:{},title:'',sub:'',artist:'',bpm:130,level:'',rank:2,total:0,lnobj:'',diff:0};
  const raw=[],rnd=[],ifs=[];
  for(let line of text.split(/\r?\n/)){
@@ -531,7 +533,15 @@ function parseBMS(text){
  const b2t=b=>{let s=segs[0];for(const g of segs){if(g.b>b)break;if(g.b<b||s.b<b)s=g}return s.bpm?s.t+(b-s.b)*60/s.bpm:s.t};
  const notes=[],bgm=[],lnOpen={},last={};
  for(const o of objs){
-  const c=o.ch,l1=KEYMAP['1'+c[1]];
+  const c=o.ch;
+  if(pms){
+   if(c=='01'){bgm.push({b:o.b,v:o.v});continue}
+   const l=PMSMAP[c[0]=='5'?'1'+c[1]:c[0]=='6'?'2'+c[1]:c];if(l==null)continue;
+   if(c[0]=='1'||c[0]=='2'){if(H.lnobj&&o.v==H.lnobj){const p=last[l];if(p&&p.e==null)p.e=o.b;continue}const n={b:o.b,l,v:o.v};notes.push(n);last[l]=n}
+   else if(lnOpen[l]){lnOpen[l].e=o.b;lnOpen[l]=null}else{const n={b:o.b,l,v:o.v,e:null};notes.push(n);lnOpen[l]=n}
+   continue;
+  }
+  const l1=KEYMAP['1'+c[1]];
   if(c=='01'||(c[0]=='2'&&l1!=null)){bgm.push({b:o.b,v:o.v});continue}
   if(c[0]=='1'&&l1!=null){
    if(H.lnobj&&o.v==H.lnobj){const p=last[l1];if(p&&p.e==null)p.e=o.b;continue}
@@ -544,7 +554,7 @@ function parseBMS(text){
  for(const n of notes){n.t=b2t(n.b);n.et=n.e!=null&&n.e>n.b?b2t(n.e):null;if(n.et==null)n.e=null}
  for(const n of bgm)n.t=b2t(n.b);
  notes.sort((a,c)=>a.t-c.t);bgm.sort((a,c)=>a.t-c.t);
- return {H,notes,bgm,segs,keys:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
+ return {H,notes,bgm,segs,keys:pms?9:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
 }
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 
@@ -580,30 +590,33 @@ function findFile(dir,name){
  return null;
 }
 function addChart(text,key,group,getter){
- const c=parseBMS(text);if(!c.notes.length)return null;
+ const c=parseBMS(text,/\.pms(\.txt)?$/i.test(key));if(!c.notes.length)return null;
  c.key=key;c.group=group;c.get=getter;
  const i=CH.findIndex(x=>x.key==key);if(i>=0)CH[i]=c;else CH.push(c);
  return c;
 }
 async function loadBuiltin(){
  try{
-  const list=await (await fetch('bms/index.json')).json();
-  const texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)));
+  const idx=await (await fetch('bms/index.json')).json();
+  let list,texts;
+  // 公開用 (dist) は全譜面を 1 つの JSON にまとめてある: {"bundle":"charts.json"} → {ファイル名: 本文}
+  if(idx.bundle){const bd=await (await fetch('bms/'+idx.bundle)).json();list=Object.keys(bd);texts=list.map(n=>bd[n])}
+  else{list=idx;texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)))}
   list.forEach((n,i)=>addChart(texts[i],n.replace(/\.txt$/,''),'収録曲',name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null))));
  }catch(e){loadMsg='収録曲を読み込めませんでした。手持ちの BMS は「設定 → BMS」から読み込めます。'}
 }
 let bmsMsg='';
 async function importFiles(list){
  const bms=[];
- for(const f of list){const p=(f.webkitRelativePath||f.name).replace(/\\/g,'/');files.set(p.toLowerCase(),f);if(/\.(bms|bme|bml)$/i.test(p))bms.push({f,p})}
+ for(const f of list){const p=(f.webkitRelativePath||f.name).replace(/\\/g,'/');files.set(p.toLowerCase(),f);if(/\.(bms|bme|bml|pms)$/i.test(p))bms.push({f,p})}
  let first=null,ok=0;
  for(const {f,p} of bms){
   const text=decodeText(await f.arrayBuffer()),dir=p.includes('/')?p.slice(0,p.lastIndexOf('/')+1).toLowerCase():'';
-  const c=addChart(text,'u:'+hash(text),'読み込んだ曲',name=>getBuf('u:'+dir+name.toLowerCase(),()=>{const f=findFile(dir,name);return f?f.arrayBuffer():Promise.resolve(null)}));
+  const c=addChart(text,'u:'+hash(text)+(/\.pms$/i.test(p)?'.pms':''),'読み込んだ曲',name=>getBuf('u:'+dir+name.toLowerCase(),()=>{const f=findFile(dir,name);return f?f.arrayBuffer():Promise.resolve(null)}));
   if(c){ok++;first=first||c}
  }
  if(first){S.sel=first.key;saveS()}
- bmsMsg=bms.length?`${ok} 譜面を読み込みました。`:'BMS / BME / BML ファイルが見つかりませんでした。';
+ bmsMsg=bms.length?`${ok} 譜面を読み込みました。`:'BMS / BME / BML / PMS ファイルが見つかりませんでした。';
  renderMenu();renderSet();attract();
 }
 const cur=()=>CH.find(c=>c.key==S.sel)||CH[0];
@@ -625,8 +638,9 @@ const djOf=r=>['F','E','D','C','B','A','AA','AAA'][Math.max(0,Math.min(7,Math.fl
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const rate=b=>b&&b.ex?(b.r*100).toFixed(2)+'%':'—';
 function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(1,maxEx(c));return {lamp:b.lamp,ex:b.ex,r,dj:b.ex?djOf(r):'—'}}
-// 同じ難易度ならキー数の多い譜面を選ぶ (ALL のとき 4K が 5K/7K を隠さないように)
-function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&c.keys>best.keys){bd=x;best=c}}return best}
+// 同じ難易度の列には 7K → 5K → 9K → 4K の順で出す (ALL のとき 4K/9K が 5K/7K を隠さないように)
+const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
+function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
 function groupsOf(){
@@ -691,7 +705,7 @@ function renderMenu(scroll){
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
-  for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc||by[d]!=rc&&c.keys>by[d].keys)by[d]=c}
+  for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc||by[d]!=rc&&kPref(c)>kPref(by[d]))by[d]=c}
   let h=`<div class="sr${on?' on':''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on?' aria-current="true"':''}><span class="tt"><b>${esc(s.t||'（無題）')}</b><small>${esc(s.a)}</small>`;
   if(on){const st=stats(rc);h+=`<span class="meta">${LSH[lamp]}${b&&b.ex?`<em>${b.dj}</em><i>${rate(b)}</i>`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} NOTES</i></span>`}
   h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${LSH[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}<small>${rate(b)}</small>`:''}</span></button>`;
@@ -781,7 +795,7 @@ function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
  if(tab=='view')h=optHTML(SKIN_OPT)+`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
- if(tab=='bms')h=`<p class="note">手持ちの BMS / BME / BML を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。PMS とダブルプレイは未対応です。</p>`;
+ if(tab=='bms')h=`<p class="note">手持ちの BMS / BME / BML / PMS を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
  $('sbody').innerHTML=h;
 }
 const NOTES_OPT=['rand','asc','side'];
@@ -857,8 +871,8 @@ addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer
 const JN=['PGREAT','GREAT','GOOD','BAD','POOR'];
 const WIN=[.035,.075,.13,.2],RANKS=[.6,.8,1,1.25];
 const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'];
-const CODES={4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
-const KLAB={4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
+const CODES={9:{KeyA:1,KeyS:2,KeyD:3,KeyF:4,Space:5,KeyJ:6,KeyK:7,KeyL:8,Semicolon:9},4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
+const KLAB={9:['','A','S','D','F','SPC','J','K','L',';'],4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
 let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 const G={mode:'menu',ch:null,notes:[],bgm:[],lanes:[],lx:{},lw:{},q:{},qi:{},held:{},holdN:{},fl:{},lastV:{},buf:{},parts:[],jd:null,toast:null,
  start:0,lat:0,bi:0,ai:0,endT:0,cnt:[0,0,0,0,0],fast:0,slow:0,ex:0,combo:0,max:0,gauge:20,inc:1,win:WIN,paused:false,auto:true,silent:true,dh:0,gt:GT.normal,failed:false};

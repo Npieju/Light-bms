@@ -393,6 +393,11 @@ DIFFS = {
     'n': dict(keys=4, name='NORMAL', diff=2, rank=3, take={'mel': 0.25}, rng={'mel': (1, 4), 'bass': (1, 4)}),
     'h': dict(keys=4, name='HYPER', diff=3, rank=3, take={'mel': 0.12, 'bass': (0.4, 1)},
               rng={'mel': (1, 4), 'bass': (1, 4)}),
+    # 9KEY (PMS, ポップン型): 全部の音を音の高さ順に 9 列へ (鍵盤のように左が低く右が高い)
+    'p': dict(keys=9, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'bass': 0.21},
+              rng={'mel': (1, 9), 'bass': (1, 9)}),
+    'q': dict(keys=9, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
+              rng={'mel': (1, 9), 'mel2': (1, 9), 'bass': (1, 9), 'acc': (1, 9)}),
     'I': dict(keys=7, name='INSANE', diff=5, rank=2, take={'mel': 0.05, 'mel2': 0.05, 'bass': 0.1, 'acc': 0.05},
               rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (0, 0), 'acc': (1, 7)}),
 }
@@ -433,7 +438,7 @@ def assign(notes, rng, beam=48):
         lo, hi = ideal[n['v']]
         return a + min(1, max(0, (n['m'] - lo) / (hi - lo))) * (b - a)
     # 状態: (cost, 各レーン最終時刻, 各レーン最終音, LN 占有終了, 声部ごとの直前 (音,レーン,時刻), 履歴)
-    states = [(0.0, (-9.0,) * 8, (None,) * 8, (-9.0,) * 8, {}, None)]
+    states = [(0.0, (-9.0,) * 10, (None,) * 10, (-9.0,) * 10, {}, None)]
     for q in sorted(groups):
         g = sorted(groups[q], key=lambda n: (rng[n['v']][0], n['m']))
         t = g[0]['t']
@@ -496,7 +501,13 @@ LNCH = {k: '5' + v[1] for k, v in KEYCH.items()}
 B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 b36 = lambda i: B36[i // 36] + B36[i % 36]
 lcm = lambda a, b: a * b // gcd(a, b)
-FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme', 'n': '_4.bms', 'h': '_4h.bms'}
+FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme', 'n': '_4.bms', 'h': '_4h.bms',
+        'p': '_9.pms', 'q': '_9a.pms'}
+# 9KEY は 7KEY の HYPER / ANOTHER と同じ音を叩く (曲ごとの指定もそのまま使う)
+TAKE_ALIAS = {'p': 'H', 'q': 'A'}
+# PMS のチャンネル: 1〜5 列 = 11〜15、6〜9 列 = 22〜25 (ロングノーツは 51〜55, 62〜65)
+PMSCH = {1: '11', 2: '12', 3: '13', 4: '14', 5: '15', 6: '22', 7: '23', 8: '24', 9: '25'}
+PMSLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in PMSCH.items()}
 
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
@@ -524,7 +535,8 @@ def build(song, dk):
     ev = [dict(e, q=e['q'] + lead) for e in song.ev]
     tempo = [(b + lead if b > 0 else b, v) for b, v in song.tempo]
     b2t = tmap(tempo)
-    pick_playable(ev, b2t, song.take.get(dk, D['take']))
+    take = song.take.get(dk) or song.take.get(TAKE_ALIAS.get(dk)) or D['take']
+    pick_playable(ev, b2t, take)
     play = sorted((e for e in ev if e['play']), key=lambda e: e['t'])
     for e in play:
         e['ln'] = e['v'] in ('mel', 'mel2') and e['d'] >= 2
@@ -564,11 +576,12 @@ def build(song, dk):
             put(e['q'], '01', wid[e['samp']])
         else:
             notes += 1
+            kc, lc = (PMSCH, PMSLN) if D['keys'] == 9 else (KEYCH, LNCH)
             if e['ln']:
-                put(e['q'], LNCH[e['lane']], wid[e['samp']])
-                put(e['q'] + e['d'] - e['gap'], LNCH[e['lane']], wid[e['samp']])
+                put(e['q'], lc[e['lane']], wid[e['samp']])
+                put(e['q'] + e['d'] - e['gap'], lc[e['lane']], wid[e['samp']])
             else:
-                put(e['q'], KEYCH[e['lane']], wid[e['samp']])
+                put(e['q'], kc[e['lane']], wid[e['samp']])
     bpmdef = {}
     for b, v in tempo[1:]:
         put(b, '08', bpmdef.setdefault(v, b36(len(bpmdef) + 1)))
@@ -622,11 +635,11 @@ def build(song, dk):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    for f in list(OUT.glob('*.bms')) + list(OUT.glob('*.bme')):
+    for f in list(OUT.glob('*.bms')) + list(OUT.glob('*.bme')) + list(OUT.glob('*.pms')):
         f.unlink()
     index, need = [], set()
     for s in SONGS:
-        for dk in s.charts + 'nh':
+        for dk in s.charts + 'nhpq':
             name, samples = build(s, dk)
             index.append(name)
             need |= set(samples)
