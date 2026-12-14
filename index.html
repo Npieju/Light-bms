@@ -546,7 +546,8 @@ const djOf=r=>['F','E','D','C','B','A','AA','AAA'][Math.max(0,Math.min(7,Math.fl
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const rate=b=>b&&b.ex?(b.r*100).toFixed(2)+'%':'—';
 function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(1,maxEx(c));return {lamp:b.lamp,ex:b.ex,r,dj:b.ex?djOf(r):'—'}}
-function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd){bd=x;best=c}}return best}
+// 同じ難易度ならキー数の多い譜面を選ぶ (ALL のとき 4K が 5K/7K を隠さないように)
+function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&c.keys>best.keys){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
 function groupsOf(){
@@ -598,7 +599,7 @@ function renderMenu(scroll){
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
-  for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc)by[d]=c}
+  for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc||by[d]!=rc&&c.keys>by[d].keys)by[d]=c}
   let h=`<div class="sr${on?' on':''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on?' aria-current="true"':''}><span class="tt"><b>${esc(s.t||'（無題）')}</b><small>${esc(s.a)}</small>`;
   if(on){const st=stats(rc);h+=`<span class="meta">${LSH[lamp]}${b&&b.ex?`<em>${b.dj}</em><i>${rate(b)}</i>`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} NOTES</i></span>`}
   h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${LSH[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}<small>${rate(b)}</small>`:''}</span></button>`;
