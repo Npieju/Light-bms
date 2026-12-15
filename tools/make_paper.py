@@ -6,6 +6,7 @@
   edge-l.webp  左ページの枠に重ねる: 縁の焼けと、角の折れ・しわ (透過。ページ全体に引き伸ばす)
   crease-br    曲のリストの紙の終わり (右下) の角の折れ (透過)。始まりの角は曲名にかかるので折らない
   deckle-t/b   曲のリストの上端・下端のちぎれた縁の形 (svg。CSS の mask に使う)
+  deckle-rim-* その縁に描く、白く毛羽立った紙の断面 (svg)
   stains.webp  しみと点、左右の縁の焼け (透過)。縦に継ぎ目なく並べられるので、リストと一緒にスクロールさせる
   cover.webp   本の表紙の革。継ぎ目なく並べられるタイル。見開きの外側に見える
   marker.webp  選んだ行に引く蛍光ペンの筆跡 (透過)
@@ -261,14 +262,21 @@ def deckle_masks(seed=7):
         ys += rng.uniform(1.2, 2.8) * np.exp(-((xs - c) / wdt) ** 2)
     ys = np.clip(ys, 1.5, 10)
     pts = list(zip(xs.tolist(), ys.tolist()))
-    edge = ''.join(f'L{x:.1f} {y:.1f}' for x, y in pts)
-    for name, flip in (('deckle-t.svg', False), ('deckle-b.svg', True)):
+    line = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts)
+    for suf, flip in (('t', False), ('b', True)):
         tr = ' transform="matrix(1 0 0 -1 0 16)"' if flip else ''
         d = f'M0 0H600V{pts[-1][1]:.1f}' + ''.join(f'L{x:.1f} {y:.1f}' for x, y in reversed(pts)) + 'Z'
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 16" preserveAspectRatio="none">'
-               f'<path d="{d}"{tr}/></svg>\n')
-        open(os.path.join(OUT, name), 'w').write(svg)
-        print(name)
+        head = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 16" preserveAspectRatio="none">'
+        # 形: 紙の外 + 縁の線の太さぶん (縁のほつれを紙の側にも描けるように)
+        mask = (head + f'<g{tr}><path d="{d}"/><path d="{line}" fill="none" stroke="#000" stroke-width="2.6" '
+                'stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>\n')
+        # 縁: ちぎれて白く毛羽立った紙の断面
+        rim = (head + f'<g{tr} fill="none" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path d="{line}" stroke="#fbf4e2" '
+               'stroke-width="1.8" vector-effect="non-scaling-stroke"/><path d="{line}" stroke="#b39466" stroke-opacity=".5" '
+               'stroke-width=".6" transform="translate(0 -1.1)" vector-effect="non-scaling-stroke"/></g></svg>\n')
+        open(os.path.join(OUT, f'deckle-{suf}.svg'), 'w').write(mask)
+        open(os.path.join(OUT, f'deckle-rim-{suf}.svg'), 'w').write(rim)
+        print(f'deckle-{suf}.svg, deckle-rim-{suf}.svg')
 
 
 def cover(n=512, seed=3, cell=8):

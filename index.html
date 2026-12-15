@@ -346,14 +346,16 @@ html[data-skin=score]{--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--frame
 html[data-skin=score] #menu,html[data-skin=score] #set,html[data-skin=score] #hud{background-image:var(--parch)}
 /* ページ: 羊皮紙に、縁の焼け・しみ・角の折れを重ねる。右下の角は折ってある */
 html[data-skin=score] .mb{background:var(--cover)}
-html[data-skin=score] .ls{position:relative;background:var(--parch)}
+/* 見出しの行 (曲数・難易度) はページに刷ってあり、曲のリストはその上に置いた 1 枚の紙。--ch は見出しの行の高さで、ページの紙の模様をそろえるのに使う */
+html[data-skin=score] .ls{position:relative;background:var(--parch);--ch:44px}
+html[data-skin=score] .colh{border-bottom:0}
 /* しみ・点・紙の目は曲と一緒にスクロールする。縁の焼けと角の折れはページの枠なので動かない (上に重ねる) */
 /* 曲のリストは 1 枚の長い紙。しみ・左右の焼け・終わりの角の折れは紙と一緒にスクロールし、上端と下端はちぎれた縁。
-   端より先へ引っぱると (iOS のバウンス)、紙の外にある表紙の革が見える。曲が少なくて紙が短いときは、下の縁から先も革 */
-html[data-skin=score] .songs{display:flex;flex-direction:column;background:url(img/crease-br.webp) 100% calc(100% - 16px)/160px no-repeat local,linear-gradient(rgba(122,82,38,.4),rgba(122,82,38,0) 40px) 0 0/100% 60px no-repeat local,linear-gradient(to top,rgba(122,82,38,.4),rgba(122,82,38,0) 40px) 0 100%/100% 60px no-repeat local,url(img/stains.webp) 0 0/100% auto repeat-y local,var(--parch) local,var(--cover) scroll #3a1d16}
+   端より先へ引っぱると (iOS のバウンス)、紙の下のページが見える。曲が少なくて紙が短いときは、下の縁から先もページ */
+html[data-skin=score] .songs{display:flex;flex-direction:column;background:url(img/crease-br.webp) 100% 100%/160px no-repeat local,url(img/stains.webp) 0 0/100% auto repeat-y local,var(--parch) local,var(--parch) 0 calc(-1 * var(--ch)) scroll}
 html[data-skin=score] .songs>*{flex:none}
-html[data-skin=score] .songs::before{content:"";flex:none;height:12px;pointer-events:none;background:linear-gradient(transparent 20%,rgba(0,0,0,.55)),var(--cover);-webkit-mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat;mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat}
-html[data-skin=score] .songs::after{content:"";flex:1 0 16px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.5),transparent 12px) 0 0/100% 16px no-repeat,var(--cover);-webkit-mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat;mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat}
+html[data-skin=score] .songs::before{content:"";flex:none;height:12px;pointer-events:none;background:url(img/deckle-rim-t.svg) 0 0/100% 12px no-repeat,linear-gradient(rgba(60,38,12,0) 15%,rgba(60,38,12,.42)),var(--parch) 0 calc(-1 * var(--ch));-webkit-mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat;mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat}
+html[data-skin=score] .songs::after{content:"";flex:1 0 16px;pointer-events:none;background:url(img/deckle-rim-b.svg) 0 0/100% 16px no-repeat,linear-gradient(rgba(60,38,12,.42),rgba(60,38,12,0) 12px) 0 0/100% 16px no-repeat,var(--parch);-webkit-mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat;mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat}
 /* 選んだ行: 蛍光ペンを引く */
 html[data-skin=score] .sr.on{background:url(img/marker.webp) 0 0/100% 100% no-repeat}
 /* 見開きの左のプレビューは紙に刷ったように見せる (白は紙の色になる) */
@@ -443,6 +445,7 @@ html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 1
  html[data-skin=score] .dsel button[aria-pressed=true]{background:none;color:var(--fg)}
  html[data-skin=score] .dsel button[aria-pressed=true]::after{height:12px;bottom:-2px;background:var(--dc);-webkit-mask-image:url(img/uline2.svg);mask-image:url(img/uline2.svg)}
  html[data-skin=score] .mf{height:62px}
+ html[data-skin=score] .ls{--ch:52px}
  html[data-skin=score] .opts{padding:0 12px 10px;gap:12px}
  html[data-skin=score] .opt{min-width:104px;column-gap:10px;padding:9px 14px 2px}
  html[data-skin=score] .opt::before{width:15px;height:23px}
@@ -453,6 +456,7 @@ html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 1
  html[data-skin=score] .keys kbd{border-color:rgba(233,223,200,.4);color:#e9dfc8}
 }
 
+@media (max-height:520px) and (max-width:899px), (max-height:520px) and (max-aspect-ratio:1/1){html[data-skin=score] .ls{--ch:36px}}
 @media (max-height:520px) and (max-width:899px), (max-height:520px) and (max-aspect-ratio:1/1){html[data-skin=score] .opt{padding:9px 4px 3px}html[data-skin=score] .opt::before{width:12px;height:18px}html[data-skin=score] .opts{padding-bottom:0}html[data-skin=score] .play{--kh:16px;height:58px}html[data-skin=score] .play>b:first-of-type{font-size:16px}html[data-skin=score] .auto{margin:6px 0 6px 8px}}
 
 /* ---------- 動き (軽め。OS で「視差効果を減らす」にしていれば止める) ---------- */
