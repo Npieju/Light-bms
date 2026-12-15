@@ -544,6 +544,8 @@ html[data-skin=score] #hud .ic:active,html[data-skin=score] #pause .btn:active,h
 /* 曲の進み具合: 上の帯の下の細い線 */
 #hprog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--fg);transform:scaleX(0);transform-origin:left;pointer-events:none}
 html[data-skin=score] #hprog{background:#e0bd68}
+/* 選んだ曲の備考: 項目の途中では折り返さない (点は前の項目の後ろに付ける) */
+.meta .mi{white-space:nowrap}
 /* キーの印: ボタンの右上に小さく。キーボードのある画面 (マウスで操作する画面) だけ出す */
 .kh,.keyh{display:none}
 @media (hover:hover) and (pointer:fine){
@@ -1144,7 +1146,7 @@ function renderMenu(scroll){
   const on=s.charts.includes(sel),rc=on?sel:nearest(s,S.dp),b=bestOf(rc),lamp=b?b.lamp:0,by={};
   for(const c of s.charts){const d=dOf(c);if(!by[d]||c==rc||by[d]!=rc&&kPref(c)>kPref(by[d]))by[d]=c}
   let h=`<div class="sr${on?' on':''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on?' aria-current="true"':''}><span class="tt"><b>${esc(s.t||'（無題）')}</b><small>${esc(s.a)}</small>`;
-  if(on){const st=stats(rc);h+=`<span class="meta">${V.lampS[lamp]}${b&&b.ex?`<em>${b.dj}</em>${V.grade?`<i>${rate(b)}</i>`:''}`:''}<i>${kOf(rc)} · BPM ${st.bpm} · ${st.n} ${V.t.notes}</i></span>`}
+  if(on){const st=stats(rc);h+=`<span class="meta">${V.lampS[lamp]}${b&&b.ex?`<em>${b.dj}</em>${V.grade?`<i>${rate(b)}</i>`:''}`:''}<i>${[kOf(rc),mmss(st.end),'BPM '+st.bpm,st.n+' '+V.t.notes].map((x,i,a)=>`<span class="mi">${x}${i<a.length-1?' ·':''}</span>`).join(' ')}</i></span>`}
   h+=`</span><span class="lm" style="color:${LCOL[lamp]}">${V.lampS[lamp]}</span><span class="dj">${b&&b.ex?`${b.dj}${V.grade?`<small>${rate(b)}</small>`:''}`:''}</span></button>`;
   return h+cols.map(d=>{const c=by[d];return c?`<button class="cl${c==rc?' a':''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`:'<span class="cl x" aria-hidden="true">–</span>'}).join('')+'</div>';
  }).join('')+credH();
