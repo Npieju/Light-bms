@@ -352,8 +352,16 @@ html[data-skin=score] .mb{background:var(--cover)}
 html[data-skin=score] .ls{position:relative;--ch:44px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-top:var(--ch);background:url(img/crease-br.webp) 100% 100%/160px no-repeat local,url(img/stains.webp) 0 0/100% auto repeat-y local,var(--parch) local,var(--parch) scroll}
 html[data-skin=score] .ls>*{flex:none}
 html[data-skin=score] .songs{overflow:visible;flex:none;min-height:0}
-/* 見出しの行: 貼り付いている間も、下を流れる紙と同じ模様が見えるように、紙の上の位置 (--cy) を JS で渡す */
-html[data-skin=score] .colh{position:sticky;top:0;z-index:2;border-bottom:0;background:url(img/stains.webp) 0 calc(var(--cy,12px) * -1)/100% auto repeat-y,var(--parch) 0 calc(var(--cy,12px) * -1)}
+/* 見出しの行は紙の上を滑らせる黒いリーディングルーラー。上に貼り付いたまま紙が下を流れる。
+   下の縁に目盛り、紙に落ちる影。曲数と難易度の見出しはルーラーに白で刷り、選んだ見出しは金 */
+html[data-skin=score] .colh{position:sticky;top:0;z-index:2;align-items:stretch;border-bottom:0;color:#e6dcc6;background:repeating-linear-gradient(to right,rgba(230,220,198,.55) 0 1px,transparent 1px 8px) 0 100%/100% 5px no-repeat,repeating-linear-gradient(to right,rgba(230,220,198,.7) 0 1px,transparent 1px 40px) 0 100%/100% 9px no-repeat,linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,0) 40%),#16120f;box-shadow:0 3px 6px -2px rgba(30,18,6,.5)}
+html[data-skin=score] .colh .lb{color:#bdb19a}
+html[data-skin=score] .colh .lb i,html[data-skin=score] .colh .lb b{color:#e6dcc6}
+html[data-skin=score] .ch{align-self:stretch;align-items:stretch}
+html[data-skin=score] .hc{height:auto;border:0;background:none;color:#e6dcc6;position:relative;padding-bottom:6px}
+html[data-skin=score] .hc.on{background:none;color:#e0bd68}
+html[data-skin=score] .hc.on::after{content:"";position:absolute;left:22%;right:22%;bottom:11px;height:2px;background:#e0bd68}
+html[data-skin=score] .hc:hover:not(.on){background-color:transparent;color:#fff6dc}
 html[data-skin=score] .ls::before{content:"";display:block;flex:none;height:12px;pointer-events:none;background:url(img/deckle-rim-t.svg) 0 0/100% 12px no-repeat,linear-gradient(rgba(60,38,12,0) 15%,rgba(60,38,12,.42)),var(--parch);-webkit-mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat;mask:url(img/deckle-t.svg) 0 0/100% 12px no-repeat}
 html[data-skin=score] .ls::after{content:"";flex:1 0 16px;pointer-events:none;background:url(img/deckle-rim-b.svg) 0 0/100% 16px no-repeat,linear-gradient(rgba(60,38,12,.42),rgba(60,38,12,0) 12px) 0 0/100% 16px no-repeat,var(--parch);-webkit-mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat;mask:url(img/deckle-b.svg) 0 0/100% 16px no-repeat,linear-gradient(#000,#000) 0 16px/100% 100% no-repeat}
 /* 選んだ行: 蛍光ペンを引く */
@@ -376,11 +384,6 @@ html[data-skin=score] .lm{order:2}html[data-skin=score] .dj{order:3}
 /* 選んだ行: 付箋色の帯、選んだ譜面のレベルは鉛筆の丸で囲む */
 html[data-skin=score] .sr.on .cl.a{background:var(--pencil) center/92% 76% no-repeat;color:var(--fg)}
 html[data-skin=score] .sr.on .cl{color:var(--mut)}
-/* 難易度の見出し: ページの上に貼ったインデックスの付箋 */
-html[data-skin=score] .colh{align-items:flex-end}
-html[data-skin=score] .ch{align-self:stretch;align-items:flex-end}
-html[data-skin=score] .hc{height:34px;border-left:2px solid transparent;border-right:2px solid transparent;background:var(--fib) padding-box,color-mix(in srgb,var(--dc) 20%,#fbf8f0) padding-box;background-blend-mode:multiply;color:var(--fg);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--dc) 55%,transparent)}
-html[data-skin=score] .hc.on{height:44px;background:var(--fib) padding-box,color-mix(in srgb,var(--dc) 42%,#fbf8f0) padding-box;background-blend-mode:multiply;color:var(--fg)}
 /* 下段のオプション: 貼った付箋。少しずつ傾ける */
 /* 下段: ピアノの下の部分。黒い塗りの上に、オプションは真鍮のペダル、弾くは鍵盤 */
 /* 上端はペダルの箱: 濃い帯と金の細線。ペダルはそこから下がる */
@@ -1060,8 +1063,6 @@ document.querySelector('.opts').addEventListener('click',e=>{
  if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}
  sfx('open');openAdj(ADJ.indexOf(o),'menu');
 });
-// 楽譜スキン: 右のページ全体がスクロールする。貼り付いた見出しの行に、下を流れる紙と同じ位置の模様を出す
-{const ls=document.querySelector('.ls'),ch=ls.querySelector('.colh');ls.addEventListener('scroll',()=>ch.style.setProperty('--cy',Math.max(12,ls.scrollTop)+'px'),{passive:true})}
 function moveSong(k){const i=curSongs.findIndex(s=>s.charts.includes(cur()));if(i<0)return;select(nearest(curSongs[(i+k+curSongs.length)%curSongs.length],S.dp),true)}
 function moveDiff(k){const s=curSongs.find(s=>s.charts.includes(cur()));if(!s)return;const c=s.charts[s.charts.indexOf(cur())+k];if(c)select(c)}
 
