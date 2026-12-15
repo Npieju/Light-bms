@@ -33,7 +33,7 @@
 from fractions import Fraction as F
 from pathlib import Path
 from statistics import median
-import bisect, math
+import bisect, math, re
 
 import mido
 
@@ -494,8 +494,6 @@ def auto_segs(raw, meas, pick, tpts, target=120):
             a = i
         if x + 1 == len(keep) or keep[x + 1] != i + 1:
             segs.append((bars[a], bars[i + 1])); a = None
-    if sec(keep) < 50:  # 短すぎる曲は 2 回
-        segs = segs * 2
     return segs
 
 
@@ -556,8 +554,8 @@ SONGS = [
       tempo=[(368, 96), (0, 100), (36, 100), (576, 150)], meas=2,
       tracks={k: ('R' if k % 2 else 'L', 'pf') for k in range(1, 27)}, pedal='none',
       source='Mutopia #2236 (Jeffrey Olson, ギター二重奏版) Public Domain'),
-    S('joy', '歓喜の歌', 'L.v.ベートーヴェン', '交響曲第9番 第4楽章の主題（4 声の賛美歌版、2 節）',
-      segs=[(0, 64), (0, 64)], tempo=[(0, 96)], meas=4, tracks=PIANO, pedal='harm',
+    S('joy', '歓喜の歌', 'L.v.ベートーヴェン', '交響曲第9番 第4楽章の主題（4 声の賛美歌版）',
+      segs=[(0, 64)], tempo=[(0, 96)], meas=4, tracks=PIANO, pedal='harm',
       source='Mutopia #528 (Peter Chubb) Public Domain'),
     S('canon', 'カノン', 'J.パッヘルベル', '3 つのヴァイオリンと通奏低音のためのカノン ニ長調（後半を省略）',
       segs=[(0, 104), (216, 228)], tempo=[(0, 58)], meas=4,
@@ -619,7 +617,7 @@ SONGS = [
       source='Mutopia #1777 (Keith OHara) Public Domain'),
     S('invention', 'インヴェンション 第1番', 'J.S.バッハ', 'ハ長調 BWV 772', segs=None, tempo=[(0, 76)], meas=4,
       tracks=PIANO, pedal='none', source='Mutopia #40 (jeff covey) CC BY-SA 3.0'),
-    S('danube', '美しく青きドナウ', 'J.シュトラウス2世', 'Op.314 より 主題（ピアノ版、2 回）', segs=[(0, 99), (0, 99)],
+    S('danube', '美しく青きドナウ', 'J.シュトラウス2世', 'Op.314 より 主題（ピアノ版）', segs=[(0, 99)],
       tempo=[(0, 152)], meas=3, tracks=PIANO, pedal='auto',
       source='Mutopia #519 (Nikos Kouremenos) CC BY-SA 4.0'),
     S('nachtmusik', 'アイネ・クライネ・ナハトムジーク', 'W.A.モーツァルト', 'K.525 第1楽章（展開部・再現部を省略）',
@@ -724,10 +722,23 @@ AUTO = [
     A('baldmountain', '禿山の一夜', 'M.ムソルグスキー', '（ピアノ版）', tempo='midi', source='Mutopia #1892 (Robert Clausecker) CC BY 3.0'),
 ]
 SONGS += AUTO
-# 選曲画面の並び: 穏やかな曲から激しい曲へ
-ORDER = ['gymnopedie', 'clairdelune', 'air', 'avemaria', 'nocturne', 'moonlight1', 'prelude', 'canon', 'elise',
-         'twinkle', 'joy', 'menuet', 'arabesque', 'invention', 'danube', 'nachtmusik', 'entertainer', 'mapleleaf',
-         'spring', 'wedding', 'turkish', 'toccata', 'mountain', 'minute', 'fantaisie', 'winter', 'summer',
-         'moonlight', 'revolution', 'caprice24', 'blackkey', 'prelude2', 'fate', 'newworld']
-ORDER += [s.id for s in AUTO if s.id not in ORDER]
-SONGS.sort(key=lambda s: ORDER.index(s.id))
+# 選曲画面の並び (標準): 曲名のよみの順。番号は数の順 (第2番 < 第10番)、四季は春・夏・秋・冬の順
+YOMI = {'air': 'じーせんじょうのありあ', 'clairdelune': 'つきのひかり', 'january': 'いちがつろばたにて'}  # よみを自動で作れない曲名
+
+
+def sort_key(song):
+    t = song.title
+    for i, w in enumerate('春夏秋冬'):
+        t = t.replace(f'「{w}」', f'「{i}」')
+    try:
+        import pykakasi
+        y = YOMI.get(song.id) or ''.join(x['hira'] for x in pykakasi.kakasi().convert(t))
+    except ImportError:  # pykakasi が無いときは曲名のまま
+        y = t
+    y = re.sub(r'\d+', lambda m: m.group(0).zfill(4), y)
+    import unicodedata  # 濁点・半濁点は無視して比べる (か・が を同じ並びに)
+    base = ''.join(c for c in unicodedata.normalize('NFD', y) if not unicodedata.combining(c))
+    return base, y, song.artist
+
+
+SONGS.sort(key=sort_key)
