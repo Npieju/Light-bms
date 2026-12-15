@@ -516,26 +516,26 @@ html[data-skin=score] .sc b{color:#e8c878}
 html[data-skin=score] #hud .ic,html[data-skin=score] #pause .btn.pri,html[data-skin=score] #res .btn.pri{border:1px solid #000;border-image:none;background:linear-gradient(#36302a,#120f0d 70%,#1d1916);color:#e8c878;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #000;transition:transform .08s,box-shadow .08s}
 html[data-skin=score] #pause .btn:not(.pri),html[data-skin=score] #res .btn:not(.pri){border:1px solid #b9aa8a;border-image:none;background:linear-gradient(#fffdf6,#f1e8d4 75%,#e2d5b6);color:var(--fg);box-shadow:inset 0 -5px 0 rgba(170,150,110,.28),0 3px 0 #a8916a;transition:transform .08s,box-shadow .08s}
 html[data-skin=score] #hud .ic:active,html[data-skin=score] #pause .btn:active,html[data-skin=score] #res .btn:active{transform:translateY(3px);box-shadow:0 0 0 #000}
-/* ---------- 結果: クリアは Bravo!、ノーミスは Bravissimo!、失敗は FAILED...。数字の数え上げと判定の棒の動き ---------- */
-.stamp{width:fit-content;margin:2px auto 0;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1;color:var(--mut);transform:rotate(-6deg)}
-.stamp b{position:relative;font:italic 600 48px/1.05 "Cormorant Garamond","Shippori Mincho B1",serif;letter-spacing:.01em;white-space:nowrap}
+/* ---------- 結果: CLEAR / NO MISS / FAILED を斜めの文字で、下に手書きの線。数字の数え上げと判定の棒の動き ---------- */
+.stamp{width:fit-content;margin:2px auto 0;display:flex;flex-direction:column;align-items:center;line-height:1;color:var(--mut);transform:rotate(-5deg)}
+.stamp b{font:italic 600 46px/1.05 "Cormorant Garamond","Shippori Mincho B1",serif;letter-spacing:.06em;padding:0 .1em;white-space:nowrap}
 .stamp b span{display:inline-block}
-.stamp small{margin-top:2px;font:600 12px/1.2 var(--hand,var(--font));letter-spacing:.12em;opacity:.85}
-.stamp.ok{color:#9e2b25}.stamp.fc{color:#a8781a}
-.stamp.ng b{font:500 30px/1.3 "Cormorant Garamond","Shippori Mincho B1",serif;letter-spacing:.24em;padding-left:.24em}
-/* Bravo!: 書くように左から現れる */
-.stamp.in.ok b,.stamp.in.fc b{animation:write .55s cubic-bezier(.3,.7,.2,1) both}
-@keyframes write{from{clip-path:inset(0 100% 0 0);transform:translateX(-6px)}to{clip-path:inset(0 -10% 0 0)}}
-/* Bravissimo!: 金の文字に光が 1 度だけ通る */
+.stamp .ul{display:block;width:calc(100% + 16px);height:13px;margin-top:-3px;overflow:visible}
+.stamp .ul path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.stamp .ul .ul2{stroke-width:1.4;opacity:.55}
+.stamp small{margin-top:4px;font:600 11px/1.2 var(--font);letter-spacing:.2em;opacity:.85}
+.stamp.ok{color:#9e2b25}.stamp.fc{color:#a8781a}.stamp.ng b{font-weight:500}
+/* 文字は書くように左から現れ、そのあと下線を一筆で引く */
+.stamp.in b{animation:write .5s cubic-bezier(.3,.7,.2,1) both}
+.stamp.in .ul path{animation:draw .45s .42s cubic-bezier(.5,.1,.3,1) both}
+.stamp.in .ul .ul2{animation-delay:.7s}
+@keyframes write{from{clip-path:inset(0 100% 0 0);transform:translateX(-6px)}to{clip-path:inset(-20% -10% -20% 0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+/* NO MISS: 金の文字に光が 1 度だけ通る */
 .stamp.fc b{background:linear-gradient(100deg,#a8781a 40%,#f4d98c 50%,#a8781a 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.stamp.in.fc b{animation:write .55s cubic-bezier(.3,.7,.2,1) both,glint 1.1s .55s ease both}
+.stamp.in.fc b{animation:write .5s cubic-bezier(.3,.7,.2,1) both,glint 1.1s .55s ease both}
 @keyframes glint{from{background-position:100% 0}to{background-position:0 0}}
-/* FAILED...: 文字は静かに落ち着き、点は 1 つずつ */
-.stamp.in.ng b span{animation:settle .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 35ms)}
-.stamp.in.ng b span:nth-last-child(-n+3){animation:dot .25s both;animation-delay:calc(.5s + (var(--i) - 6) * 220ms)}
-@keyframes settle{from{opacity:0;transform:translateY(-8px)}}
-@keyframes dot{from{opacity:0}}
-.stamp.in small{animation:fade .5s .6s both}
+.stamp.in small{animation:fade .5s .7s both}
 #res[data-kind=ng] .rk>b{color:var(--mut)}
 #res:not([hidden]) .bar i span{transform-origin:left;animation:barIn .55s cubic-bezier(.2,.7,.2,1) both}
 #res:not([hidden]) .bar:nth-child(1) i span{animation-delay:.2s}#res:not([hidden]) .bar:nth-child(2) i span{animation-delay:.3s}#res:not([hidden]) .bar:nth-child(3) i span{animation-delay:.4s}#res:not([hidden]) .bar:nth-child(4) i span{animation-delay:.5s}#res:not([hidden]) .bar:nth-child(5) i span{animation-delay:.6s}
@@ -711,11 +711,11 @@ html[data-skin=score] #hprog{background:#e0bd68}
 <section id="res" class="ov ctr" hidden>
   <div class="card">
     <p class="rt" id="rt"></p>
-    <div class="stamp" id="rstamp" hidden><b id="rst"></b><small id="rss"></small></div>
-    <div class="rk"><b id="rk">AAA</b><div><span class="lamp" id="rl"></span><strong id="rs">0</strong><small id="rr"></small><em id="rn" hidden>自己ベスト更新</em></div></div>
+    <div class="stamp" id="rstamp" hidden><b id="rst"></b><svg class="ul" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 11C38 7 82 12 120 9S170 5 197 8"/><path class="ul2" pathLength="1" d="M28 14C70 12 118 15 160 12.5"/></svg><small id="rss"></small></div>
+    <div class="rk"><b id="rk">AAA</b><div><span class="lamp" id="rl"></span><strong id="rs">0</strong><small id="rr"></small><em id="rn" hidden>NEW BEST</em></div></div>
     <div class="bars" id="bars"></div>
     <p class="mc" id="mc"></p>
-    <div class="row"><button class="btn pri" id="again">もう一度<i class="kh" aria-hidden="true">ENTER</i></button><button class="btn" id="back">曲選択<i class="kh" aria-hidden="true">ESC</i></button></div>
+    <div class="row"><button class="btn pri" id="again">RETRY<i class="kh" aria-hidden="true">ENTER</i></button><button class="btn" id="back">SONG SELECT<i class="kh" aria-hidden="true">ESC</i></button></div>
   </div>
 </section>
 </div>
@@ -765,7 +765,8 @@ const VOCAB={
   gauge:{aeasy:'ASSIST EASY',easy:'EASY',normal:'NORMAL',hard:'HARD',exhard:'EX-HARD'},
   rank:['VERY HARD','HARD','NORMAL','EASY'],grade:true,k:'K',kName:'KEYS',scr:' + SCRATCH',
   tbl:['BPM','NOTES','TOTAL','JUDGE','LENGTH','AVG n/s','PEAK n/s','LN'],
-  stamp:{fc:'Bravissimo!',ok:'Bravo!',ng:'FAILED...',fail:'FAILED...'},
+  stamp:{fc:'FULL COMBO',ok:'CLEAR',ng:'FAILED',fail:'FAILED'},
+  r:{},
   t:{brand:'KEYSOUND BMS PLAYER',bmsTab:'BMS',myFiles:'手持ちの BMS',fileKinds:'BMS / BME / BML / PMS ファイル',pickFiles:'手持ちの BMS / BME / BML / PMS',folder:'FOLDER',keys:'KEYS',all:'ALL',songs:n=>n+' SONGS',sortBy:d=>d+' LV',random:'RANDOM',gauge:'GAUGE',hs:'HI-SPEED',sud:'SUDDEN+',
    auto:'AUTO',autoJ:'オート',play:'PLAY',ex:'EX SCORE',dj:'DJ LEVEL',pb:'PERSONAL BEST',dens:'NOTES DENSITY',preview:'PREVIEW',lampT:'クリアランプ',rateT:'スコアレート',notes:'NOTES',gaugeTab:'ゲージ',step3:'ノーツが線に重なったら叩く',randN:'配置オプション',gaugeN:'ゲージ',hsN:'ハイスピード',sudN:'SUDDEN+（上を隠す）',exNote:'点の合計。8/9 以上で AAA'}},
  score:{diff:['?','pp','p','mf','f','ff'],read:['?','ピアニッシモ','ピアノ','メゾフォルテ','フォルテ','フォルティッシモ'],ds:['?','pp','p','mf','f','ff'],
@@ -776,7 +777,9 @@ const VOCAB={
   gauge:{aeasy:'甘々',easy:'甘め',normal:'普通',hard:'辛口',exhard:'激辛'},
   rank:['とてもせまい','せまい','ふつう','ひろい'],grade:false,k:'鍵',kName:'鍵',scr:' ＋ スクラッチ',
   tbl:['テンポ','音の数','回復量','判定','長さ','平均 音/秒','最大 音/秒','長押し'],
-  stamp:{fc:'Bravissimo!',ok:'Bravo!',ng:'FAILED...',fail:'FAILED...'},
+  stamp:{fc:'NO MISS',ok:'CLEAR',ng:'FAILED',fail:'FAILED'},
+  // 結果画面の見出しと数字の名前は判定名 (JUST など) に合わせて英語。クリア条件や並びの名前は決めた呼び方のまま
+  r:{en:true},
   t:{brand:'',bmsTab:'読み込み',myFiles:'手持ちの譜面',fileKinds:'譜面ファイル（.bms / .bme / .bml / .pms）',pickFiles:'手持ちの譜面ファイル（.bms / .bme / .bml / .pms）',folder:'フォルダ',keys:'鍵盤',all:'すべて',songs:n=>n+' 曲',sortBy:d=>d+' 順',random:'並び',gauge:'クリア条件',hs:'速さ',sud:'上を隠す',
    auto:'おてほん',autoJ:'おてほん',play:'プレイ',ex:'スコア',dj:'正確さ',pb:'自己ベスト',dens:'音の密度',preview:'プレビュー',lampT:'記録',rateT:'正確さ',notes:'音',gaugeTab:'クリア条件',step3:'落ちてくる音が線に重なったら弾く',randN:'並び（鍵盤の入れ替え）',gaugeN:'クリア条件',hsN:'速さ',sudN:'上を隠す',exNote:'点の合計。満点に対する割合が「正確さ」'}}
 };
@@ -1468,18 +1471,18 @@ function finish(){
  let nb=false;
  if(!demo){const b=bests[c.key]||{ex:0,lamp:0};if(G.ex>b.ex||lamp>b.lamp){bests[c.key]={ex:Math.max(G.ex,b.ex),lamp:Math.max(lamp,b.lamp)};nb=G.ex>b.ex;store.set('best3',bests)}}
  G.mode='result';
- $('rt').textContent=`${c.H.title} ${subOf(c)}${demo?`（${V.t.autoJ}）`:''}`;
- $('rk').textContent=V.grade?lv:(rate*100).toFixed(1)+'%';$('rl').textContent=V.lamp[lamp]+(G.failed?'（途中で終了）':'');
- $('rs').textContent=G.ex;$('rr').textContent=`${V.t.ex} / ${n*2}`+(V.grade?`（${(rate*100).toFixed(1)}%）`:'');$('rn').hidden=!nb;
+ $('rt').textContent=V.r.en?`${c.H.title}　${c.keys} KEYS ${V.ds[dOf(c)]}${demo?'　DEMO':''}`:`${c.H.title} ${subOf(c)}${demo?`（${V.t.autoJ}）`:''}`;
+ $('rk').textContent=V.grade?lv:(rate*100).toFixed(1)+'%';$('rl').textContent=V.r.en?'':V.lamp[lamp]+(G.failed?'（途中で終了）':'');
+ $('rs').textContent=G.ex;$('rr').textContent=`${V.r.en?'SCORE':V.t.ex} / ${n*2}`+(V.grade?`（${(rate*100).toFixed(1)}%）`:'');$('rn').hidden=!nb;
  $('bars').innerHTML=V.judge.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${(SK.jbar||SK.jc)[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
- $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${S.gauge=='normal'?'':`${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>`}${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
+ $('mc').innerHTML=`MAX COMBO <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${S.gauge=='normal'?'':`${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>`}${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
  $('hud').hidden=true;$('res').hidden=false;bgmUpdate();
  // クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)
  const kind=demo?'demo':fc?'fc':clear?'ok':'ng',rs=$('res'),stp=$('rstamp'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const word=kind=='ng'&&G.failed?V.stamp.fail:V.stamp[kind]||'';
  // 文字を 1 字ずつの span にする (FAILED... の点を 1 つずつ出すため)
  $('rst').innerHTML=demo?'':[...word].map((ch,i)=>`<span style="--i:${i}">${esc(ch)}</span>`).join('');
- $('rss').textContent=demo||S.gauge=='normal'?'':V.gauge[S.gauge];
+ $('rss').textContent='';
  rs.dataset.kind=kind;stp.className='stamp '+kind;stp.hidden=true;$('rn').hidden=true;
  const rkT=$('rk').textContent,rsT=G.ex;
  if(!still){const t0=performance.now(),D=900,ease=x=>1-Math.pow(1-x,3);
