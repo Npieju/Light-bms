@@ -357,10 +357,10 @@ html[data-skin=score] .sr.on{background:url(img/marker.webp) 0 0/100% 100% no-re
 html[data-skin=score] .pv canvas{mix-blend-mode:multiply}
 /* 手書き風の書体 (付箋・注釈) */
 html[data-skin=score] .opt,html[data-skin=score] .meta,html[data-skin=score] .lm,html[data-skin=score] .pbt dd.ln,html[data-skin=score] .colh .lb,html[data-skin=score] #dsub,html[data-skin=score] .rk .lamp,html[data-skin=score] .cred{font-family:var(--hand)}
-html[data-skin=score] .opt .lb{font-family:var(--hand);font-size:10px;font-weight:600;letter-spacing:.04em;color:#a88d55}
+html[data-skin=score] .opt .lb{white-space:nowrap;font-family:var(--hand);font-size:10px;font-weight:600;letter-spacing:.04em;color:#a88d55}
 html[data-skin=score] .opt b{font-weight:600;font-size:14px}
 @media (max-width:899px),(max-aspect-ratio:1/1){html[data-skin=score] .opt b small{display:none}}
-@media (max-width:379px){html[data-skin=score] .opts{gap:2px;padding:0 4px}html[data-skin=score] .opt{column-gap:5px}html[data-skin=score] .opt::before{width:10px;height:16px}html[data-skin=score] .opt b{font-size:12px;letter-spacing:0}html[data-skin=score] .opt .lb{letter-spacing:0}html[data-skin=score] .auto{letter-spacing:.02em;font-size:12px;margin-left:8px}}
+@media (max-width:379px){html[data-skin=score] .opts{gap:2px;padding:0 4px}html[data-skin=score] .opt{column-gap:5px}html[data-skin=score] .opt::before{width:10px;height:16px}html[data-skin=score] .opt b{font-size:12px;letter-spacing:0}html[data-skin=score] .opt .lb{letter-spacing:0;font-size:9.5px}html[data-skin=score] .auto{letter-spacing:.02em;font-size:12px;margin-left:8px}}
 /* 目次: 行は罫線なし、曲名からレベルまで点線のリーダーでつなぐ */
 html[data-skin=score] .sr{border-bottom-color:transparent}
 html[data-skin=score] .lp{background:transparent}
@@ -640,15 +640,15 @@ const VOCAB={
   t:{brand:'KEYSOUND BMS PLAYER',folder:'FOLDER',keys:'KEYS',all:'ALL',songs:n=>n+' SONGS',sortBy:d=>d+' LV',random:'RANDOM',gauge:'GAUGE',hs:'HI-SPEED',sud:'SUDDEN+',
    auto:'AUTO',autoJ:'オート',play:'PLAY',ex:'EX SCORE',dj:'DJ LEVEL',pb:'PERSONAL BEST',dens:'NOTES DENSITY',preview:'PREVIEW',lampT:'クリアランプ',rateT:'スコアレート',notes:'NOTES',gaugeTab:'ゲージ',step3:'ノーツが線に重なったら叩く',randN:'配置オプション',gaugeN:'ゲージ',hsN:'ハイスピード',sudN:'SUDDEN+（上を隠す）',exNote:'点の合計。8/9 以上で AAA'}},
  score:{diff:['?','pp','p','mf','f','ff'],read:['?','ピアニッシモ','ピアノ','メゾフォルテ','フォルテ','フォルティッシモ'],ds:['?','pp','p','mf','f','ff'],
-  lamp:['未演奏','途中で終了','クリア（サポート）','クリア（甘口）','クリア','クリア（辛口）','クリア（激辛）','ノーミス'],
+  lamp:['未演奏','途中で終了','クリア（サポート）','クリア（甘め）','クリア','クリア（辛口）','クリア（激辛）','ノーミス'],
   lampS:['未演奏','未クリア','クリア','クリア','クリア','クリア','クリア','ノーミス'],
   judge:['♢JUST','JUST','GOOD','NEAR','MISS'],judgeDraw:['JUST','JUST','GOOD','NEAR','MISS'],fast:'FAST',slow:'SLOW',
   rand:{off:'そのまま',mirror:'左右反転',random:'ランダム',rran:'ずらす',sran:'ばらばら'},
-  gauge:{aeasy:'サポート',easy:'甘口',normal:'普通',hard:'辛口',exhard:'激辛'},
+  gauge:{aeasy:'サポート',easy:'甘め',normal:'普通',hard:'辛口',exhard:'激辛'},
   rank:['とてもせまい','せまい','ふつう','ひろい'],grade:false,k:'鍵',kName:'鍵',scr:' ＋ スクラッチ',
   tbl:['テンポ','音の数','回復量','判定','長さ','平均 音/秒','最大 音/秒','長押し'],
-  t:{brand:'ピアノで弾く BMS',folder:'フォルダ',keys:'鍵盤',all:'すべて',songs:n=>n+' 曲',sortBy:d=>d+' 順',random:'並び',gauge:'辛さ',hs:'速さ',sud:'上を隠す',
-   auto:'おてほん',autoJ:'おてほん',play:'プレイ',ex:'スコア',dj:'正確さ',pb:'自己ベスト',dens:'音の密度',preview:'プレビュー',lampT:'記録',rateT:'正確さ',notes:'音',gaugeTab:'辛さ',step3:'落ちてくる音が線に重なったら弾く',randN:'並び（鍵盤の入れ替え）',gaugeN:'辛さ（クリア条件）',hsN:'速さ',sudN:'上を隠す',exNote:'点の合計。満点に対する割合が「正確さ」'}}
+  t:{brand:'ピアノで弾く BMS',folder:'フォルダ',keys:'鍵盤',all:'すべて',songs:n=>n+' 曲',sortBy:d=>d+' 順',random:'並び',gauge:'クリア条件',hs:'速さ',sud:'上を隠す',
+   auto:'おてほん',autoJ:'おてほん',play:'プレイ',ex:'スコア',dj:'正確さ',pb:'自己ベスト',dens:'音の密度',preview:'プレビュー',lampT:'記録',rateT:'正確さ',notes:'音',gaugeTab:'クリア条件',step3:'落ちてくる音が線に重なったら弾く',randN:'並び（鍵盤の入れ替え）',gaugeN:'クリア条件',hsN:'速さ',sudN:'上を隠す',exNote:'点の合計。満点に対する割合が「正確さ」'}}
 };
 let V=VOCAB.bms,DC=[];
 const SKINS={
