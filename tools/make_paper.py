@@ -3,8 +3,9 @@
 
   parch.webp   羊皮紙。継ぎ目なく並べられるタイル。ページ・ヘッダー・パネルの地
   fiber.webp   ほぼ白の紙の繊維。乗算で重ね、付箋やボタンの色の上に紙の質感を足す
-  aged-l.webp  左ページに重ねる経年: 縁の焼け、しみ、折り目 (透過。ページ全体に引き伸ばす)
-  aged-r.webp  右ページ用。しみと折り目の位置を変えてある
+  edge-l.webp  左ページの枠に重ねる: 縁の焼けと、角の折れ・しわ (透過。ページ全体に引き伸ばす)
+  edge-r.webp  右ページ用。右下は CSS で角を折ってあるので、折れは右上の角だけ
+  stains.webp  しみと点 (透過)。縦に継ぎ目なく並べられるので、リストと一緒にスクロールさせる
   cover.webp   本の表紙の革。継ぎ目なく並べられるタイル。見開きの外側に見える
   marker.webp  選んだ行に引く蛍光ペンの筆跡 (透過)
 
@@ -123,71 +124,60 @@ def fiber_tile(n=512, seed=5):
     save('fiber.webp', rgb, q=78)
 
 
-def crease(h, w, rng, along, pos, wob, strength, dark_side=1):
-    """折り目: 細い影と、その横の白い光、片側のゆるい陰。along='x' なら横向きの線"""
-    L = w if along == 'x' else h
-    t = np.arange(L, dtype=float)
-    path = pos + wob * (np.interp(t, np.linspace(0, L, 9), rng.normal(0, 1, 9)))
-    path += np.convolve(rng.normal(0, .5, L), np.ones(9) / 9, 'same')
-    gap = np.clip(.55 + .6 * np.interp(t, np.linspace(0, L, 14), rng.random(14)), 0, 1)
+def crease(h, w, rng, p0, p1, strength=1.0, side=1):
+    """折り目: p0→p1 (x,y) の線。細い影と、その横の白い光、片側のゆるい陰"""
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    if along == 'x':
-        dist = yy - path[None, :]
-        g = gap[None, :]
-    else:
-        dist = xx - path[:, None]
-        g = gap[:, None]
+    (x0, y0), (x1, y1) = p0, p1
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    t = ((xx - x0) * ux + (yy - y0) * uy) / L                # 線にそった位置 0..1
+    knots = rng.normal(0, 1, 7)
+    wob = np.interp(np.clip(t, 0, 1), np.linspace(0, 1, 7), knots) * L * .012
+    dist = (xx - x0) * -uy + (yy - y0) * ux - wob            # 線からの符号つき距離
+    gk = rng.random(10)
+    g = np.clip(.55 + .6 * np.interp(np.clip(t, 0, 1), np.linspace(0, 1, 10), gk), 0, 1)
+    g = g * smooth(t, -.02, .06) * smooth(1 - t, -.02, .06)  # 線の両端は消えていく
     dark = np.exp(-(dist / .9) ** 2) * .42 * g * strength
-    light = np.exp(-((dist - 1.8 * dark_side) / 1.3) ** 2) * .55 * g * strength
-    shade = np.where(dist * -dark_side > 0, np.exp(-np.abs(dist) / 46) * .09 * strength, 0)
+    light = np.exp(-((dist - 1.8 * side) / 1.3) ** 2) * .55 * g * strength
+    shade = np.where(dist * -side > 0, np.exp(-np.abs(dist) / 30) * .1 * strength, 0) * g
     return dark, light, shade
 
 
-def aged(name, w=1000, h=1200, seed=1, folds=(('x', .37), ('y', .58)), stains=3, mirror=False):
+def edges(name, w=1000, h=1200, seed=1, corners=(('bl', 150),), mirror=False):
+    """ページの枠に固定する層: 縁の焼けと、角の折れ・しわ (しみは入れない。しみは stains.webp)"""
     rng = np.random.default_rng(seed)
     rgb = np.zeros((h, w, 3))
     a = np.zeros((h, w))
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    # 縁の焼け: 端からの距離をノイズで揺らす
     n1 = spectral(h, w, 1.7, rng, 3, 40)
     d = np.minimum.reduce([xx, yy, w - 1 - xx, h - 1 - yy]) + (n1 - .5) * 44
     d = np.maximum(d, 0)
     burn = .55 * np.exp(-d / 70) + .35 * np.exp(-d / 10)
     rgb, a = over(rgb, a, hexrgb('#7a5226'), burn * .62)
-    # 大きな変色
-    blot = smooth(spectral(h, w, 2.2, rng, 1, 20), .55, 1)
-    rgb, a = over(rgb, a, hexrgb('#b08540'), blot * .13)
-    # しみ (輪じみ)
-    for _ in range(stains):
-        cx, cy = rng.uniform(.12, .88) * w, rng.uniform(.1, .9) * h
-        R = rng.uniform(40, 120)
-        ang = np.arctan2(yy - cy, xx - cx)
-        wob = sum(rng.normal(0, .045 / k) * np.cos(k * ang + rng.uniform(0, 6.3)) for k in range(1, 6))
-        vary = .35 + .65 * (.5 + .5 * np.cos(ang - rng.uniform(0, 6.3)))  # 輪の濃さを場所で変える
-        r = np.hypot(xx - cx, yy - cy) / (R * (1 + wob))
-        fill = smooth(1 - r, 0, .4) * rng.uniform(.04, .08)
-        rim = np.exp(-((r - 1) / .03) ** 2) * rng.uniform(.12, .2) * vary
-        rim += np.exp(-((r - .93) / .08) ** 2) * .04 * vary
-        rgb, a = over(rgb, a, hexrgb('#9a6a2c'), fill + rim)
-    # 小さな点
-    spots = Image.new('L', (w, h), 0)
-    dr = ImageDraw.Draw(spots)
-    for _ in range(90):
-        x, y, rr = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(.8, 3.2)
-        dr.ellipse([x - rr, y - rr, x + rr, y + rr], fill=int(rng.uniform(50, 160)))
-    sp = np.asarray(spots.filter(ImageFilter.GaussianBlur(1.1)), float) / 255
-    rgb, a = over(rgb, a, hexrgb('#8a5a28'), sp * .55)
-    # 折り目 (ページを畳んだ跡) と細かなしわ
-    for along, p in folds:
-        dk, lt, sh = crease(h, w, rng, along, p * (h if along == 'x' else w), 6, 1, rng.choice([-1, 1]))
-        rgb, a = over(rgb, a, hexrgb('#4a3418'), sh)
-        rgb, a = over(rgb, a, hexrgb('#4a3418'), dk)
-        rgb, a = over(rgb, a, hexrgb('#fffaf0'), lt)
+    # 角の折れ: 角を斜めに折って戻した跡。大きい折れの内側に小さい折れをもう 1 本
+    for c, size in corners:
+        for k, sz in enumerate((size, size * rng.uniform(.45, .6))):
+            sz = sz * rng.uniform(.9, 1.1)
+            ex, ey = sz * rng.uniform(.85, 1.15), sz * rng.uniform(.85, 1.15)
+            cx = 0 if c[1] == 'l' else w
+            cy = 0 if c[0] == 't' else h
+            sx = 1 if c[1] == 'l' else -1
+            sy = 1 if c[0] == 't' else -1
+            p0 = (cx + sx * ex * 1.08, cy - sy * ey * .08)        # 少し外にはみ出させて端まで届かせる
+            p1 = (cx - sx * ex * .08, cy + sy * ey * 1.08)
+            dk, lt, sh = crease(h, w, rng, p0, p1, .95 if k == 0 else .7, rng.choice([-1, 1]))
+            rgb, a = over(rgb, a, hexrgb('#4a3418'), sh)
+            rgb, a = over(rgb, a, hexrgb('#4a3418'), dk)
+            rgb, a = over(rgb, a, hexrgb('#fffaf0'), lt)
+            # 折った三角の部分は少しすれて明るい
+            inside = smooth(-((xx - cx) * sx / ex + (yy - cy) * sy / ey - 1), -.02, .05)
+            rgb, a = over(rgb, a, hexrgb('#fff8e6'), inside * (.1 if k == 0 else .06))
+    # 角のまわりの細かなしわ
     wr = Image.new('LA', (w, h), (0, 0))
     dw = ImageDraw.Draw(wr)
-    for _ in range(16):
-        cx, cy = (rng.choice([.06, .94]) * w + rng.normal(0, 40), rng.choice([.05, .95]) * h + rng.normal(0, 40))
-        ang, ln = rng.uniform(0, math.pi), rng.uniform(30, 120)
+    for _ in range(14):
+        cx, cy = (rng.choice([.04, .96]) * w + rng.normal(0, 25), rng.choice([.03, .97]) * h + rng.normal(0, 25))
+        ang, ln = rng.uniform(0, math.pi), rng.uniform(20, 70)
         x2, y2 = cx + math.cos(ang) * ln, cy + math.sin(ang) * ln
         dw.line([(cx, cy), (x2, y2)], fill=(0, int(rng.uniform(40, 90))), width=1)
         dw.line([(cx + 1.5, cy + 1.5), (x2 + 1.5, y2 + 1.5)], fill=(255, int(rng.uniform(50, 110))), width=1)
@@ -196,6 +186,38 @@ def aged(name, w=1000, h=1200, seed=1, folds=(('x', .37), ('y', .58)), stains=3,
     rgb, a = over(rgb, a, wcol, wrr[..., 1])
     if mirror:
         rgb, a = rgb[:, ::-1], a[:, ::-1]
+    save(name, rgb, a, q=72)
+
+
+def stains(name='stains.webp', w=1000, h=1600, seed=4, count=5):
+    """紙に付いたしみと点。縦に継ぎ目なく並べられる (リストと一緒にスクロールさせる)"""
+    rng = np.random.default_rng(seed)
+    rgb = np.zeros((h, w, 3))
+    a = np.zeros((h, w))
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    blot = smooth(spectral(h, w, 2.2, rng, 1, 20), .55, 1)  # FFT のノイズなので上下がつながる
+    rgb, a = over(rgb, a, hexrgb('#b08540'), blot * .13)
+    for _ in range(count):
+        cx, cy = rng.uniform(.12, .88) * w, rng.uniform(0, 1) * h
+        R = rng.uniform(40, 120)
+        dy = (yy - cy + h / 2) % h - h / 2                     # 上下で回り込む
+        ang = np.arctan2(dy, xx - cx)
+        wob = sum(rng.normal(0, .045 / k) * np.cos(k * ang + rng.uniform(0, 6.3)) for k in range(1, 6))
+        vary = .35 + .65 * (.5 + .5 * np.cos(ang - rng.uniform(0, 6.3)))
+        r = np.hypot(xx - cx, dy) / (R * (1 + wob))
+        fill = smooth(1 - r, 0, .4) * rng.uniform(.04, .08)
+        rim = np.exp(-((r - 1) / .03) ** 2) * rng.uniform(.12, .2) * vary
+        rim += np.exp(-((r - .93) / .08) ** 2) * .04 * vary
+        rgb, a = over(rgb, a, hexrgb('#9a6a2c'), fill + rim)
+    spots = Image.new('L', (w, h), 0)
+    dr = ImageDraw.Draw(spots)
+    for _ in range(110):
+        x, y, rr = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(.8, 3.2)
+        v = int(rng.uniform(50, 160))
+        for oy in (-h, 0, h):
+            dr.ellipse([x - rr, y + oy - rr, x + rr, y + oy + rr], fill=v)
+    sp = np.asarray(spots.filter(ImageFilter.GaussianBlur(1.1)), float) / 255
+    rgb, a = over(rgb, a, hexrgb('#8a5a28'), sp * .55)
     save(name, rgb, a, q=72)
 
 
@@ -248,7 +270,8 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     parchment()
     fiber_tile()
-    aged('aged-l.webp', seed=1, folds=(('x', .36),), stains=2)
-    aged('aged-r.webp', seed=2, folds=(('x', .62), ('y', .5)), stains=3, mirror=True)
+    edges('edge-l.webp', seed=1, corners=(('bl', 160), ('tl', 90)))
+    edges('edge-r.webp', seed=2, corners=(('tr', 110),), mirror=False)
+    stains()
     cover()
     marker()

@@ -344,10 +344,13 @@ html[data-skin=score] .mh{background:repeating-linear-gradient(to bottom,transpa
 html[data-skin=score]{--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--frame:url(img/frame.svg) 20/14px/0 stretch;--pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M64 7C33 1 7 17 8 41C9 66 39 79 66 72C92 65 98 40 88 22C80 9 58 3 38 9' fill='none' stroke='%231f1b16' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--parch:url(img/parch.webp);--fib:url(img/fiber.webp) 0 0/320px;--cover:url(img/cover.webp);
  --selbg:rgba(246,226,150,.42);--note1:#f4e4a1;--note2:#f2d3c2;--note3:#d9e5c6;--note4:#d3e0ec;--desk:#d8cdb8}
 html[data-skin=score] #menu,html[data-skin=score] #set,html[data-skin=score] #hud{background-image:var(--parch)}
-/* ページ: 羊皮紙に、縁の焼け・しみ・折り目を重ねる。右下の角は折ってある */
+/* ページ: 羊皮紙に、縁の焼け・しみ・角の折れを重ねる。右下の角は折ってある */
 html[data-skin=score] .mb{background:var(--cover)}
-html[data-skin=score] .ls{position:relative;background:url(img/aged-r.webp) 0 0/100% 100% no-repeat,var(--parch);clip-path:polygon(-30px -30px,calc(100% + 30px) -30px,calc(100% + 30px) calc(100% - 58px),calc(100% - 58px) calc(100% + 30px),-30px calc(100% + 30px))}
-html[data-skin=score] .ls::after{content:"";position:absolute;right:0;bottom:0;width:28px;height:28px;pointer-events:none;background:linear-gradient(to top left,transparent 50%,#d9c49a 50%,#f6ecd4 62%,#efe2c3 82%,#e2cfa6);filter:drop-shadow(-2px -2px 2px rgba(60,38,12,.32))}
+html[data-skin=score] .ls{position:relative;background:var(--parch);clip-path:polygon(-30px -30px,calc(100% + 30px) -30px,calc(100% + 30px) calc(100% - 58px),calc(100% - 58px) calc(100% + 30px),-30px calc(100% + 30px))}
+/* しみ・点・紙の目は曲と一緒にスクロールする。縁の焼けと角の折れはページの枠なので動かない (上に重ねる) */
+html[data-skin=score] .songs{background:url(img/stains.webp) 0 0/100% auto repeat-y,var(--parch);background-attachment:local}
+html[data-skin=score] .ls::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:url(img/edge-r.webp) 0 0/100% 100% no-repeat}
+html[data-skin=score] .ls::after{content:"";position:absolute;z-index:4;right:0;bottom:0;width:28px;height:28px;pointer-events:none;background:linear-gradient(to top left,transparent 50%,#d9c49a 50%,#f6ecd4 62%,#efe2c3 82%,#e2cfa6);filter:drop-shadow(-2px -2px 2px rgba(60,38,12,.32))}
 /* 選んだ行: 蛍光ペンを引く */
 html[data-skin=score] .sr.on{background:url(img/marker.webp) 0 0/100% 100% no-repeat}
 /* 見開きの左のプレビューは紙に刷ったように見せる (白は紙の色になる) */
@@ -410,8 +413,10 @@ html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 1
  /* 見開きの本: 机の上に開いた 2 ページ。真ん中に綴じ目の影、外側にページの重なり */
  html[data-skin=score] .mb{padding:14px 22px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.45)}
  /* 綴じ目に向かって紙が沈む影 */
- html[data-skin=score] .dt{border-right:0;background:linear-gradient(to left,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/aged-l.webp) 0 0/100% 100% no-repeat,var(--parch);box-shadow:-1px 1px 0 #efe3c5,-2px 2px 0 #b9a27a,-3px 3px 0 #efe3c5,-4px 4px 0 #a8916a}
- html[data-skin=score] .ls{background:linear-gradient(to right,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/aged-r.webp) 0 0/100% 100% no-repeat,var(--parch);box-shadow:1px 1px 0 #efe3c5,2px 2px 0 #b9a27a,3px 3px 0 #efe3c5,4px 4px 0 #a8916a}
+ html[data-skin=score] .dt{border-right:0;position:relative;isolation:isolate;background:url(img/stains.webp) 0 -500px/100% auto repeat-y,var(--parch);box-shadow:-1px 1px 0 #efe3c5,-2px 2px 0 #b9a27a,-3px 3px 0 #efe3c5,-4px 4px 0 #a8916a}
+ html[data-skin=score] .ls{box-shadow:1px 1px 0 #efe3c5,2px 2px 0 #b9a27a,3px 3px 0 #efe3c5,4px 4px 0 #a8916a}
+ html[data-skin=score] .dt::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to left,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/edge-l.webp) 0 0/100% 100% no-repeat}
+ html[data-skin=score] .ls::before{background:linear-gradient(to right,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/edge-r.webp) 0 0/100% 100% no-repeat}
  html[data-skin=score] .pvw{border-right-color:transparent}
  /* 難易度: 枠をやめて下線。選んだものは難易度の色で二重線 */
  html[data-skin=score] .dsel{border:0;gap:2px 16px}
