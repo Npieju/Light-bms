@@ -348,10 +348,11 @@ html[data-skin=score] #menu,html[data-skin=score] #set,html[data-skin=score] #hu
 html[data-skin=score] .mb{background:var(--cover)}
 html[data-skin=score] .ls{position:relative;background:var(--parch);clip-path:polygon(-30px -30px,calc(100% + 30px) -30px,calc(100% + 30px) calc(100% - 58px),calc(100% - 58px) calc(100% + 30px),-30px calc(100% + 30px))}
 /* しみ・点・紙の目は曲と一緒にスクロールする。縁の焼けと角の折れはページの枠なので動かない (上に重ねる) */
-html[data-skin=score] .songs{background:url(img/stains.webp) 0 0/100% auto repeat-y,var(--parch);background-attachment:local}
-/* リストの端を越えて引っぱっても (iOS のバウンス) 紙が途切れないように: バウンスを止め、止まらない環境のために上にも紙を続けておく */
-html[data-skin=score] .songs{position:relative;overscroll-behavior:none}
-html[data-skin=score] .songs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;pointer-events:none;background:url(img/stains.webp) 0 100%/100% auto repeat-y,var(--parch) 0 100%}
+/* リストの端を越えて引っぱると (iOS のバウンス)、紙の端 (ちぎれた縁) とその下の表紙の革が見える。
+   上の縁はリストの上にはみ出させて置き、下の縁は border-image-outset で描く (どちらもスクロールの長さは変えない) */
+html[data-skin=score] .songs{position:relative;background:url(img/stains.webp) 0 0/100% auto repeat-y local,var(--parch) local,var(--cover) scroll #3a1d16}
+html[data-skin=score] .songs::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;pointer-events:none;background:url(img/deckle-t.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(0 -3px 3px rgba(0,0,0,.45))}
+html[data-skin=score] .songs::after{content:"";display:block;height:0;border:0 solid transparent;border-image:url(img/deckle-b.svg) 0 fill/0/0 0 24px 0 stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45));pointer-events:none}
 html[data-skin=score] .ls::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:url(img/edge-r.webp) 0 0/100% 100% no-repeat}
 html[data-skin=score] .ls::after{content:"";position:absolute;z-index:4;right:0;bottom:0;width:28px;height:28px;pointer-events:none;background:linear-gradient(to top left,transparent 50%,#d9c49a 50%,#f6ecd4 62%,#efe2c3 82%,#e2cfa6);filter:drop-shadow(-2px -2px 2px rgba(60,38,12,.32))}
 /* 選んだ行: 蛍光ペンを引く */
