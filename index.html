@@ -1495,9 +1495,9 @@ function paintScore(b){
  const x0=sx0-4-wk*Math.ceil((sx0-4)/wk);
  for(let i=0,x=x0;x<W;i++,x+=wk){const g=b.createLinearGradient(0,ky,0,H);g.addColorStop(0,'#e7dec8');g.addColorStop(1,'#d6c9ab');b.fillStyle=g;b.fillRect(x+1,ky,wk-2,KH);b.fillStyle='rgba(120,96,60,.35)';b.fillRect(x+1,H-8,wk-2,8)}
  for(let i=0,x=x0;x<W;i++,x+=wk)if(blk.has(((i%7)+7)%7)){const g=b.createLinearGradient(0,ky,0,ky+KH*.6);g.addColorStop(0,'#2b2520');g.addColorStop(1,'#0f0c0a');b.fillStyle=g;b.fillRect(x+wk*.68,ky,wk*.64,KH*.6);b.fillStyle='rgba(255,255,255,.1)';b.fillRect(x+wk*.68+2,ky+KH*.6-5,wk*.64-4,2)}
- b.fillStyle='rgba(22,18,15,.45)';b.fillRect(0,ky,W,KH);b.restore();
+ b.fillStyle='rgba(22,18,15,.72)';b.fillRect(0,ky,W,KH);b.restore();
  // 鍵盤の上の金の線 (レーンの外)
- b.fillStyle='rgba(200,166,92,.75)';b.fillRect(0,ky-10,sx0,1);b.fillRect(sx1,ky-10,W-sx1,1);
+ b.fillStyle='rgba(200,166,92,.4)';b.fillRect(0,ky-10,sx0,1);b.fillRect(sx1,ky-10,W-sx1,1);
  if(H-KH>HY+1){b.fillStyle='#16120f';b.fillRect(sx0,HY,sx1-sx0,H-KH-HY)}
 }
 function paintBg(){
@@ -1523,11 +1523,12 @@ function draw(){
  const yOf=(b,t)=>cst?HY-(t-sv)*pps:HY-(b-cb)*ppb;
  if(S.beam)for(const l of G.lanes){const f=G.fl[l],h=G.held[l];if(f>.02||h){const a=Math.max(f*.42,h?.2:0),g=cx.createLinearGradient(0,HY,0,HY*.35);g.addColorStop(0,`rgba(${SK.beam},${a})`);g.addColorStop(1,`rgba(${SK.beam},0)`);cx.fillStyle=g;cx.fillRect(G.lx[l],HY*.35,G.lw[l],HY*.65)}}
  for(const l of G.lanes)G.fl[l]*=.86;
- if(SK.deco){// 楽譜スキン: 拍の線 (薄く) と小節線 (濃く) をノーツと一緒に流す
+ if(SK.deco){// 楽譜スキン: 拍の線 (薄く) と小節線 (濃く、紙の縁まで) をノーツと一緒に流す
+  const barLine=y=>{cx.fillStyle='rgba(31,27,22,.5)';cx.fillRect(AX-6,y-1,AW+12,2)};
   const sg=G.ch.segs,ms=G.ch.ms,b2t=b=>{let s=sg[0];for(const g of sg){if(g.b>b)break;s=g}return s.bpm?s.t+(b-s.b)*60/s.bpm:s.t};
   const bars=new Set();if(ms)for(const m of ms)if(m>=cb-1&&m<=cb+vb+1)bars.add(Math.round(m*1000));
-  for(let bb=Math.ceil(cb);bb<=cb+vb+1;bb++){const y=yOf(bb,cst?b2t(bb):0);if(y<0||y>HY)continue;const bar=ms?bars.has(bb*1000):bb%4==0;cx.fillStyle=bar?'rgba(31,27,22,.24)':'rgba(31,27,22,.07)';cx.fillRect(AX,y,AW,bar?1.4:1)}
-  if(ms)for(const k of bars){const m=k/1000;if(Number.isInteger(m))continue;const y=yOf(m,cst?b2t(m):0);if(y>0&&y<HY){cx.fillStyle='rgba(31,27,22,.24)';cx.fillRect(AX,y,AW,1.4)}}}
+  for(let bb=Math.ceil(cb);bb<=cb+vb+1;bb++){const y=yOf(bb,cst?b2t(bb):0);if(y<0||y>HY)continue;const bar=ms?bars.has(bb*1000):bb%4==0;if(bar)barLine(y);else{cx.fillStyle='rgba(31,27,22,.07)';cx.fillRect(AX,y,AW,1)}}
+  if(ms)for(const k of bars){const m=k/1000;if(Number.isInteger(m))continue;const y=yOf(m,cst?b2t(m):0);if(y>0&&y<HY)barLine(y)}}
  const ns=G.notes,nh=S.nh,nr=SK.nr;
  while(G.dh<ns.length&&ns[G.dh].done&&(ns[G.dh].et??ns[G.dh].t)<sv-1)G.dh++;
  for(let i=G.dh;i<ns.length;i++){
