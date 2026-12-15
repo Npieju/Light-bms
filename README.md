@@ -56,6 +56,72 @@ python3 -m http.server 8000
 | 平均律クラヴィーア曲集 第1巻 前奏曲 ハ短調（J.S.バッハ） | ☆5 | ☆11 | ☆5 | ☆11 | ☆12 | — | ☆11 | ☆12 |
 | 運命（L.v.ベートーヴェン） | ☆4 | ☆8 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
 | 新世界より 第4楽章（A.ドヴォルザーク） | ☆3 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| ジムノペディ 第3番（E.サティ） | ☆1 | ☆2 | ☆1 | ☆2 | — | — | ☆2 | — |
+| グノシエンヌ 第1番（E.サティ） | ☆1 | ☆2 | ☆1 | ☆2 | — | — | ☆2 | — |
+| ゴルトベルク変奏曲 アリア（J.S.バッハ） | ☆3 | ☆5 | ☆4 | ☆5 | — | — | ☆5 | — |
+| トロイメライ（R.シューマン） | ☆3 | ☆4 | ☆3 | ☆4 | — | — | ☆4 | — |
+| コンソレーション 第3番（F.リスト） | ☆2 | ☆3 | ☆3 | ☆3 | — | — | ☆3 | — |
+| 羊は安らかに草を食み（J.S.バッハ） | ☆2 | ☆5 | ☆3 | ☆5 | — | — | ☆5 | — |
+| 目覚めよと呼ぶ声あり（J.S.バッハ） | ☆3 | ☆5 | ☆4 | ☆5 | — | — | ☆5 | — |
+| 家路（新世界より 第2楽章）（A.ドヴォルザーク） | ☆2 | ☆3 | ☆2 | ☆3 | — | — | ☆3 | — |
+| 四季「冬」第2楽章（A.ヴィヴァルディ） | ☆5 | ☆6 | ☆5 | ☆6 | — | — | ☆6 | — |
+| オーセの死（E.グリーグ） | ☆1 | ☆2 | ☆1 | ☆2 | — | — | ☆2 | — |
+| ノクターン 第20番 ホ短調（F.ショパン） | ☆2 | ☆3 | ☆2 | ☆3 | — | — | ☆3 | — |
+| ノクターン 第1番（F.ショパン） | ☆3 | ☆6 | ☆3 | ☆6 | — | — | ☆6 | — |
+| ノクターン 第8番（F.ショパン） | ☆3 | ☆6 | ☆4 | ☆6 | — | — | ☆6 | — |
+| ヴェネツィアの舟歌（F.メンデルスゾーン） | ☆3 | ☆4 | ☆3 | ☆4 | — | — | ☆4 | — |
+| 1月「炉端にて」（P.チャイコフスキー） | ☆3 | ☆5 | ☆3 | ☆5 | — | — | ☆5 | — |
+| 古いフランスの歌（P.チャイコフスキー） | ☆2 | ☆3 | ☆3 | ☆3 | — | — | ☆3 | — |
+| 即興曲 変ト長調（F.シューベルト） | ☆3 | ☆8 | ☆3 | ☆8 | — | — | ☆8 | — |
+| アラベスク 第2番（C.ドビュッシー） | ☆4 | ☆7 | ☆4 | ☆7 | ☆10 | — | ☆7 | ☆10 |
+| 楽興の時 第3番（F.シューベルト） | ☆3 | ☆6 | ☆3 | ☆6 | — | — | ☆6 | — |
+| ワルツ 第15番（J.ブラームス） | ☆4 | ☆7 | ☆4 | ☆7 | — | — | ☆7 | — |
+| ベシーナ（S.ジョプリン） | ☆2 | ☆6 | ☆4 | ☆6 | — | — | ☆6 | — |
+| ソナタ・ファシーレ 第1楽章（W.A.モーツァルト） | ☆3 | ☆7 | ☆4 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| ソナタ・ファシーレ 第3楽章（W.A.モーツァルト） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
+| ソナチネ 第1番 第1楽章（M.クレメンティ） | ☆3 | ☆7 | ☆4 | ☆8 | ☆8 | — | ☆8 | ☆8 |
+| ソナチネ 第1番 第1楽章（F.クーラウ） | ☆4 | ☆7 | ☆4 | ☆7 | ☆8 | — | ☆7 | ☆8 |
+| アラベスク（J.F.F.ブルクミュラー） | ☆3 | ☆6 | ☆3 | ☆7 | ☆9 | — | ☆7 | ☆9 |
+| スティリエンヌ（J.F.F.ブルクミュラー） | ☆4 | ☆6 | ☆4 | ☆6 | ☆8 | — | ☆6 | ☆8 |
+| ミュゼット ニ長調（J.S.バッハ） | ☆5 | ☆9 | ☆5 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| インヴェンション 第4番（J.S.バッハ） | ☆4 | ☆10 | ☆4 | ☆10 | ☆12 | — | ☆10 | ☆12 |
+| インヴェンション 第8番（J.S.バッハ） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
+| 木の兵隊の行進（P.チャイコフスキー） | ☆3 | ☆6 | ☆3 | ☆6 | ☆8 | — | ☆6 | ☆8 |
+| ナポリの踊り（P.チャイコフスキー） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 月光 第2楽章（L.v.ベートーヴェン） | ☆2 | ☆4 | ☆2 | ☆5 | ☆7 | — | ☆5 | ☆7 |
+| 幻想曲 ニ短調（W.A.モーツァルト） | ☆3 | ☆5 | ☆3 | ☆5 | ☆7 | — | ☆5 | ☆7 |
+| ガヴォット（J.S.バッハ） | ☆4 | ☆5 | ☆4 | ☆5 | ☆6 | — | ☆5 | ☆6 |
+| プレリュード ホ長調（J.S.バッハ） | ☆4 | ☆9 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| ソナタ ニ長調（D.スカルラッティ） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| タンブラン（J.P.ラモー） | ☆3 | ☆6 | ☆4 | ☆7 | ☆7 | — | ☆7 | ☆7 |
+| エリート・シンコペーションズ（S.ジョプリン） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| パイナップル・ラグ（S.ジョプリン） | ☆4 | ☆9 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 星条旗よ永遠なれ（J.P.スーザ） | ☆3 | ☆7 | ☆3 | ☆9 | ☆11 | — | ☆9 | ☆11 |
+| 自由の鐘（J.P.スーザ） | ☆3 | ☆6 | ☆3 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| 雷鳴と稲妻（J.シュトラウス2世） | ☆3 | ☆6 | ☆3 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| アニトラの踊り（E.グリーグ） | ☆1 | ☆1 | ☆1 | ☆1 | ☆1 | — | ☆1 | ☆1 |
+| 小人の行進（E.グリーグ） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| トロルドハウゲンの婚礼の日（E.グリーグ） | ☆3 | ☆4 | ☆3 | ☆4 | ☆9 | — | ☆4 | ☆9 |
+| 交響曲第7番 第2楽章（L.v.ベートーヴェン） | ☆2 | ☆3 | ☆2 | ☆3 | ☆7 | — | ☆3 | ☆7 |
+| ブランデンブルク協奏曲第2番 第1楽章（J.S.バッハ） | ☆5 | ☆11 | ☆5 | ☆11 | ☆12 | — | ☆11 | ☆12 |
+| 四季「夏」第1楽章（A.ヴィヴァルディ） | ☆4 | ☆7 | ☆6 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| 四季「春」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆5 | ☆4 | ☆5 | ☆9 | — | ☆5 | ☆9 |
+| 四季「秋」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 即興曲 変ホ長調（F.シューベルト） | ☆4 | ☆7 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 即興曲 変イ長調（F.シューベルト） | ☆3 | ☆5 | ☆5 | ☆5 | ☆12 | — | ☆5 | ☆12 |
+| 即興曲 変イ長調（F.シューベルト） | ☆2 | ☆4 | ☆2 | ☆4 | — | — | ☆4 | — |
+| スケルツォ ホ短調（F.メンデルスゾーン） | ☆3 | ☆7 | ☆5 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| 交響曲第25番 第1楽章（W.A.モーツァルト） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| ピアノ・ソナタ ハ短調 第1楽章（W.A.モーツァルト） | ☆3 | ☆6 | ☆4 | ☆7 | ☆11 | — | ☆7 | ☆11 |
+| ピアノ・ソナタ第5番 第3楽章（L.v.ベートーヴェン） | ☆3 | ☆7 | ☆3 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| ピアノ・ソナタ第25番 第1楽章（L.v.ベートーヴェン） | ☆3 | ☆12 | ☆5 | ☆12 | ☆12 | — | ☆12 | ☆12 |
+| ピアノ・ソナタ第1番 第4楽章（L.v.ベートーヴェン） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| テンペスト 第1楽章（L.v.ベートーヴェン） | ☆3 | ☆7 | ☆3 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 熱情 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆8 | ☆5 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 四季「冬」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆7 | ☆6 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| 前奏曲 嬰ハ短調「鐘」（S.ラフマニノフ） | ☆3 | ☆4 | ☆4 | ☆4 | ☆12 | — | ☆4 | ☆12 |
+| 前奏曲 ト短調（S.ラフマニノフ） | ☆4 | ☆9 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 禿山の一夜（M.ムソルグスキー） | ☆3 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 
 - 4KEY NORMAL / HYPER: スマホ向けの 4 列。NORMAL はメロディ、HYPER はメロディ全部と拍の頭のバス。4KEY の譜面は 1〜4 列（チャンネル 11〜14）だけを使うので、4KEY に対応していない BMS プレイヤーでは 5 列目が空の 5KEY として表示されます。
 - NORMAL: メロディだけを叩く（速い音は間引いて自動演奏）。
@@ -83,6 +149,10 @@ python3 -m http.server 8000
 キー音は、ピアノ曲はピアノ、弦楽の曲はヴァイオリン・ヴィオラ・チェロ・コントラバス・弦楽合奏、オルガン曲はパイプオルガン。
 交響曲（運命・新世界より）はフルート・オーボエ・クラリネット・ファゴット・ホルン・トランペット・トロンボーン・ティンパニと弦楽で鳴らし、
 旋律は「その瞬間に旋律を受け持つ楽器のうち一番強く鳴っている音」を選んでいます。
+
+曲を増やしたときの分（`tools/midi_songs.py` の `AUTO`）は、使う区間・弱起・トラックの役割を自動で決めています。
+8 小節以上の同じ並びの繰り返しを省き、それでも 2 分を大きく超える曲はフレーズの区切り（4 小節単位）で頭とおしまいを残して中を切ります。
+穏やかな曲は NORMAL・HYPER（4KEY は 2 段階、9KEY は HYPER）だけを作り、全部の組み合わせはそろえていません。
 
 難易度は「自分で叩く音」を変えています（叩かない音は自動で鳴ります）。
 レーン配置はビームサーチで決めていて、音の高さと左右の対応、旋律の上下とレーンの動き、速い縦連の回避、ロングノーツ中のレーン占有を評価します。
@@ -126,6 +196,7 @@ python3 -m http.server 8000
 - `tools/make_samples.py` — ピアノのキー音の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
 - `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
 - `tools/make_paper.py` — 楽譜スキンの紙・革・蛍光ペンのテクスチャ `img/*.webp` を作る（手描きの枠・下線・罫線、ペダル、鍵盤は `img/*.svg` に直接書いてある）（乱数の種は固定なので毎回同じ画像になる）
+- `tools/make_catalog.js` — 選曲画面用の目録 `bms/catalog.json` を作る（起動時はこれだけを読み、譜面の本体は選んだときに読む。`gen_charts.py` の最後に自動で実行）
 - `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て。キー音を作ったあとに実行）
 
 作り直す順番: `render_ly.py` → `gen_charts.py` → `make_samples.py` → `make_gm_samples.py` → `make_bgm.py`。
@@ -181,5 +252,71 @@ python3 -m http.server 8000
 | 平均律クラヴィーア曲集 第1巻 前奏曲 ハ短調 | [#550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550) | Davide Castellone | Public Domain |
 | 運命 | [#941](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=941) | Stelios Samelis, Johannes Heinecke | Public Domain |
 | 新世界より 第4楽章 | [#1793](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1793) | Keith OHara | CC BY-SA 3.0 |
+| ジムノペディ 第3番 | [#39](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=39) | Evin Robertson | Public Domain |
+| グノシエンヌ 第1番 | [#2035](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2035) | Knute Snortum | CC BY-SA 4.0 |
+| ゴルトベルク変奏曲 アリア | [#979](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=979) | JD Erickson | CC BY-SA 3.0 |
+| トロイメライ | [#504](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) | Ying-Chun Liu | Public Domain |
+| コンソレーション 第3番 | [#1647](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1647) | Ryan Prince | CC BY 3.0 |
+| 羊は安らかに草を食み | [#1794](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1794) | Jeremy Visser | Public Domain |
+| 目覚めよと呼ぶ声あり | [#601](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=601) | Bart Golsteijn | CC BY-SA 2.5 |
+| 家路（新世界より 第2楽章） | [#1793](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1793) | Keith OHara | CC BY-SA 3.0 |
+| 四季「冬」第2楽章 | [#351](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=351) | Mutopia Project | CC BY-SA 3.0 |
+| オーセの死 | [#247](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=247) | Deborah Lowrey | Public Domain |
+| ノクターン 第20番 ホ短調 | [#509](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=509) | Benjamin D. Esham | CC BY-SA 4.0 |
+| ノクターン 第1番 | [#582](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=582) | Benjamin D. Esham | CC BY-SA 2.5 |
+| ノクターン 第8番 | [#486](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=486) | Keith OHara | CC BY-SA 3.0 |
+| ヴェネツィアの舟歌 | [#1679](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1679) | Ryan Prince | CC BY 3.0 |
+| 1月「炉端にて」 | [#1171](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1171) | Till Rettig | Public Domain |
+| 古いフランスの歌 | [#2080](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080) | David McNamara | Public Domain |
+| 即興曲 変ト長調 | [#1193](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193) | Ph. Raynaud | Public Domain |
+| アラベスク 第2番 | [#1994](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1994) | Knute Snortum | CC BY-SA 4.0 |
+| 楽興の時 第3番 | [#1023](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023) | Claude Chaudron | Public Domain |
+| ワルツ 第15番 | [#794](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794) | Brian D. Rude | Public Domain |
+| ベシーナ | [#463](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463) | Magnus Lewis-Smith | Public Domain |
+| ソナタ・ファシーレ 第1楽章 | [#998](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=998) | Alejandro Sierra | CC BY-SA 3.0 |
+| ソナタ・ファシーレ 第3楽章 | [#1027](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1027) | Alejandro Sierra | CC BY-SA 3.0 |
+| ソナチネ 第1番 第1楽章 | [#804](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804) | Brian D. Rude | Public Domain |
+| ソナチネ 第1番 第1楽章 | [#232](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=232) | Bas Wassink | Public Domain |
+| アラベスク | [#203](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203) | Bas Wassink | Public Domain |
+| スティリエンヌ | [#225](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=225) | Bas Wassink | Public Domain |
+| ミュゼット ニ長調 | [#79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79) | Allen Garvin | Public Domain |
+| インヴェンション 第4番 | [#67](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=67) | Allen Garvin | Public Domain |
+| インヴェンション 第8番 | [#61](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61) | Allen Garvin | Public Domain |
+| 木の兵隊の行進 | [#1806](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1806) | Anonymous | Public Domain |
+| ナポリの踊り | [#896](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=896) | Laurence Sardain | Public Domain |
+| 月光 第2楽章 | [#276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Stewart Holmes | CC BY-SA 2.5 |
+| 幻想曲 ニ短調 | [#2034](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2034) | Andrés Necochea | Public Domain |
+| ガヴォット | [#1471](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1471) | Hajo Dezelski | CC BY-SA 3.0 |
+| プレリュード ホ長調 | [#1476](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1476) | Hajo Dezelski | CC BY-SA 3.0 |
+| ソナタ ニ長調 | [#2088](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2088) | Knute Snortum | CC BY-SA 4.0 |
+| タンブラン | [#487](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=487) | Ludovic Sardain | Public Domain |
+| エリート・シンコペーションズ | [#1540](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1540) | Benjamin Bloomfield | Public Domain |
+| パイナップル・ラグ | [#1899](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899) | Coyau | Public Domain |
+| 星条旗よ永遠なれ | [#626](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=626) | Benjamin Bloomfield | Public Domain |
+| 自由の鐘 | [#625](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=625) | Benjamin Bloomfield | Public Domain |
+| 雷鳴と稲妻 | [#610](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=610) | Stan Sanderson | Public Domain |
+| アニトラの踊り | [#281](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=281) | Deborah Lowrey | Public Domain |
+| 小人の行進 | [#2014](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2014) | Anonymous | Public Domain |
+| トロルドハウゲンの婚礼の日 | [#781](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=781) | David Whipple | Public Domain |
+| 交響曲第7番 第2楽章 | [#595](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=595) | Stelios Samelis | Public Domain |
+| ブランデンブルク協奏曲第2番 第1楽章 | [#1680](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1680) | Andy Vaught | Public Domain |
+| 四季「夏」第1楽章 | [#336](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=336) | Mutopia Project | CC BY-SA 3.0 |
+| 四季「春」第3楽章 | [#301](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=301) | Mutopia Project | CC BY-SA 3.0 |
+| 四季「秋」第1楽章 | [#350](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=350) | Mutopia Project | CC BY-SA 3.0 |
+| 即興曲 変ホ長調 | [#1551](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551) | Ph. Raynaud | Public Domain |
+| 即興曲 変イ長調 | [#1552](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552) | Ph. Raynaud | Public Domain |
+| 即興曲 変イ長調 | [#1195](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1195) | Ph. Raynaud | Public Domain |
+| スケルツォ ホ短調 | [#1653](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1653) | Andrew C. Norman | Public Domain |
+| 交響曲第25番 第1楽章 | [#1380](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1380) | Stelios Samelis | Public Domain |
+| ピアノ・ソナタ ハ短調 第1楽章 | [#356](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=356) | Will Oram | Public Domain |
+| ピアノ・ソナタ第5番 第3楽章 | [#779](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=779) | Stelios Samelis | Public Domain |
+| ピアノ・ソナタ第25番 第1楽章 | [#955](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=955) | Stelios Samelis | Public Domain |
+| ピアノ・ソナタ第1番 第4楽章 | [#1277](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1277) | Stelios Samelis | Public Domain |
+| テンペスト 第1楽章 | [#1509](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1509) | Stelios Samelis | Public Domain |
+| 熱情 第3楽章 | [#937](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=937) | Stelios Samelis | Public Domain |
+| 四季「冬」第3楽章 | [#351](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=351) | Mutopia Project | CC BY-SA 3.0 |
+| 前奏曲 嬰ハ短調「鐘」 | [#2033](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2033) | Petro Kostandy | CC BY-SA 4.0 |
+| 前奏曲 ト短調 | [#2001](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2001) | Joram Berger | CC BY-SA 4.0 |
+| 禿山の一夜 | [#1892](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1892) | Robert Clausecker | CC BY 3.0 |
 
-CC BY-SA の楽譜を元にした 12 曲（G線上のアリア・ノクターン 第2番・月光 第1楽章・インヴェンション 第1番・美しく青きドナウ・四季「春」第1楽章・結婚行進曲・四季「冬」第1楽章・四季「夏」第3楽章・月光 第3楽章・カプリース第24番・新世界より 第4楽章）の譜面ファイル（`bms/air_*` `bms/nocturne_*` `bms/moonlight1_*` `bms/invention_*` `bms/danube_*` `bms/spring_*` `bms/wedding_*` `bms/winter_*` `bms/summer_*` `bms/moonlight_*` `bms/caprice24_*` `bms/newworld_*`）は、元データと同じ CC BY-SA（各曲の版）で配布します。カノンの譜面は CC BY 4.0 です。
+CC BY-SA の楽譜を元にした 33 曲（G線上のアリア・ノクターン 第2番・月光 第1楽章・インヴェンション 第1番・美しく青きドナウ・四季「春」第1楽章・結婚行進曲・四季「冬」第1楽章・四季「夏」第3楽章・月光 第3楽章・カプリース第24番・新世界より 第4楽章・グノシエンヌ 第1番・ゴルトベルク変奏曲 アリア・目覚めよと呼ぶ声あり・家路（新世界より 第2楽章）・四季「冬」第2楽章・ノクターン 第20番 ホ短調・ノクターン 第1番・ノクターン 第8番・アラベスク 第2番・ソナタ・ファシーレ 第1楽章・ソナタ・ファシーレ 第3楽章・月光 第2楽章・ガヴォット・プレリュード ホ長調・ソナタ ニ長調・四季「夏」第1楽章・四季「春」第3楽章・四季「秋」第1楽章・四季「冬」第3楽章・前奏曲 嬰ハ短調「鐘」・前奏曲 ト短調）の譜面ファイル（`bms/air_*` `bms/nocturne_*` `bms/moonlight1_*` `bms/invention_*` `bms/danube_*` `bms/spring_*` `bms/wedding_*` `bms/winter_*` `bms/summer_*` `bms/moonlight_*` `bms/caprice24_*` `bms/newworld_*` `bms/gnossienne_*` `bms/goldberg_*` `bms/wachetauf_*` `bms/newworld2_*` `bms/winter2_*` `bms/nocturne721_*` `bms/nocturne91_*` `bms/nocturne272_*` `bms/arabesque2_*` `bms/k545a_*` `bms/k545c_*` `bms/moonlight2_*` `bms/gavotte_*` `bms/prelude1006_*` `bms/scarlatti_*` `bms/summer1_*` `bms/spring3_*` `bms/autumn_*` `bms/winter3_*` `bms/rachcsharp_*` `bms/rach235_*`）は、元データと同じ CC BY-SA（各曲の版）で配布します。カノン・コンソレーション 第3番・ヴェネツィアの舟歌・禿山の一夜の譜面は CC BY 4.0 です。

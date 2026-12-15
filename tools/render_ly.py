@@ -12,7 +12,7 @@ import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# 曲: (メインの .ly, 出てくる MIDI のうち使うもの)
+# 曲: (メインの .ly, 出てくる MIDI のうち使うもの [, 楽譜のフォルダ (別の曲と同じ楽譜の別の楽章のとき)])
 SRC = {
     'elise': ('fur_Elise_WoO59.ly', 'fur_Elise_WoO59.midi'),
     'menuet': ('anna-magdalena-04.ly', 'anna-magdalena-04.midi'),
@@ -48,7 +48,18 @@ SRC = {
     'newworld': ('Mvt4_conFuoco.ly', 'Mvt4_conFuoco-1.midi'),
     'blackkey': ('chp-10-05-a4.ly', 'chp-10-05-a4-1.midi'),
     'prelude2': ('bwv847a.ly', 'bwv847a.midi'),
+    'moonlight2': ('moonlight2-a4.ly', 'moonlight2-a4.midi'),
+    'winter2': ('winter-score.ly', 'winter-score-1.midi', 'winter'),
+    'winter3': ('winter-score.ly', 'winter-score-2.midi', 'winter'),
+    'summer1': ('summer-score.ly', 'summer-score.midi', 'summer'),
+    'spring3': ('spring-score.ly', 'spring-score-2.midi', 'spring'),
+    'newworld2': ('Mvt2_Largo.ly', 'Mvt2_Largo-1.midi', 'newworld'),
 }
+# tools/ly/sources.json: 曲を増やすときに足した分 (曲: [メインの .ly, 使う MIDI, フォルダ])
+_extra = Path(__file__).resolve().parent / 'ly' / 'sources.json'
+if _extra.exists():
+    import json
+    SRC.update({k: tuple(v) for k, v in json.loads(_extra.read_text()).items()})
 
 
 def skip_block(s, i):
@@ -111,10 +122,10 @@ def fix_old_syntax(t):
 
 
 def render(song):
-    main, want = SRC[song]
+    main, want, *folder = SRC[song]
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
-        shutil.copytree(ROOT / 'ly' / song, d, dirs_exist_ok=True)
+        shutil.copytree(ROOT / 'ly' / (folder[0] if folder else song), d, dirs_exist_ok=True)
         files = list(d.glob('*.ly')) + list(d.glob('*.ily'))
         for f in files:
             subprocess.run(['convert-ly', '-e', '-d', str(f)], capture_output=True)

@@ -324,11 +324,11 @@ def main(ids):
             f.unlink()
     for s in SONGS:
         if not ids or s.id in ids:
-            for dk in s.charts + 'nhpq':
+            for dk in s.charts + getattr(s, 'extra', 'nhpq'):
                 build(s, dk)
     index, need, missing = [], set(), []
     for s in SONGS:
-        for dk in s.charts + 'nhpq':
+        for dk in s.charts + getattr(s, 'extra', 'nhpq'):
             name = s.id + FILE[dk]
             if not (OUT / name).exists():
                 missing.append(name); continue
@@ -337,6 +337,9 @@ def main(ids):
     (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')
+    # 選曲画面用の目録 (起動時はこれだけを読む)
+    import subprocess
+    subprocess.run(['node', str(ROOT / 'tools' / 'make_catalog.js')], check=True)
 
 
 if __name__ == '__main__':

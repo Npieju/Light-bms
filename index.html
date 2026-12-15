@@ -1035,9 +1035,20 @@ function addChart(text,key,group,getter){
 }
 async function loadBuiltin(){
  try{
+  const getter=name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null));
+  // 目録 (bms/catalog.json、tools/make_catalog.js) があれば、起動時はそれだけを読み、譜面の本体は選んだときに読む
+  const cat=await fetch('bms/catalog.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(cat){
+   for(const e of cat){
+    const c={H:{...e.H,wav:{},bpmx:{},stopx:{}},keys:e.keys,scr:e.scr,notes:null,bgm:null,segs:null,
+     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',get:getter};
+    const i=CH.findIndex(x=>x.key==c.key);if(i>=0)CH[i]=c;else CH.push(c);
+   }
+   return;
+  }
   const idx=await (await fetch('bms/index.json')).json();
   const list=idx,texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)));
-  list.forEach((n,i)=>addChart(texts[i],n,'収録曲',name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null))));
+  list.forEach((n,i)=>addChart(texts[i],n,'収録曲',getter));
  }catch(e){loadMsg=`収録曲を読み込めませんでした。${V.t.myFiles}は「設定 → ${V.t.bmsTab}」から読み込めます。`}
 }
 let bmsMsg='';
@@ -1069,7 +1080,16 @@ const kOf=c=>c.keys+V.k+(c.scr?'+S':''),kName=c=>c.keys+V.kName+(c.scr?V.scr:'')
 // BMS のサブタイトルが「[5KEY NORMAL]」のような付け札だけなら、楽譜スキンではそのスキンの呼び方で出す
 const subOf=c=>!V.grade&&/^\[\d+KEYS?[^\]]*\]$/i.test(c.H.sub||'')?`${kOf(c)} ${DC[dOf(c)].n}`:(c.H.sub||'');
 const LCOL=['var(--dim)','var(--l1)','var(--l2)','var(--l3)','var(--l4)','var(--l5)','var(--l6)','var(--l7)'];
-const maxEx=c=>2*c.notes.filter(n=>n.l!=0||(c.scr&&!S.asc)).length;
+const maxEx=c=>2*(c.notes?c.notes.filter(n=>n.l!=0||(c.scr&&!S.asc)).length:c._nk+(c.scr&&!S.asc?c._ns:0));
+// 目録から作った譜面 (lazy) は、遊ぶときやプレビューのときに本体を読んで中身を入れる
+const fullP=new Map();
+function full(c){
+ if(!c.lazy)return Promise.resolve(c);
+ if(!fullP.has(c.key))fullP.set(c.key,fetch('bms/'+encodeURIComponent(c.key)).then(r=>r.arrayBuffer()).then(b=>{
+  const p=parseBMS(decodeText(b),/\.pms$/i.test(c.key));
+  Object.assign(c,{H:p.H,notes:p.notes,bgm:p.bgm,segs:p.segs,keys:p.keys,scr:p.scr,lazy:false});return c}));
+ return fullP.get(c.key);
+}
 const djOf=r=>['F','E','D','C','B','A','AA','AAA'][Math.max(0,Math.min(7,Math.floor(r*9)-1))];
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const rate=b=>b&&b.ex?(b.r*100).toFixed(2)+'%':'—';
@@ -1664,9 +1684,14 @@ function frame(){
 
 /* ================= 画面遷移 ================= */
 let lastMode='play';
-function attract(){const c=cur();if(c&&G.mode=='menu')setup(c,'menu')}
+function attract(){
+ const c=cur();if(!c||G.mode!='menu')return;
+ if(c.lazy){full(c).then(()=>{if(cur()===c&&G.mode=='menu')setup(c,'menu')}).catch(()=>{});return}
+ setup(c,'menu');
+}
 async function start(mode){
  const c=cur();if(!c)return;
+ if(c.lazy){try{await full(c)}catch(e){return}}
  ensureAC();ac.resume();lastMode=mode;hush();if(G.mode=='menu')sfx('play');
  $('menu').hidden=$('res').hidden=$('pause').hidden=$('set').hidden=true;$('load').hidden=false;placeCanvas();bgmUpdate();
  const ids=[...new Set([...c.notes,...c.bgm].map(n=>n.v))].filter(v=>c.H.wav[v]);
