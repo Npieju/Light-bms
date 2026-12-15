@@ -341,7 +341,7 @@ html[data-skin=score] .play>b:first-of-type,html[data-skin=score] .auto{font-wei
 html[data-skin=score] .mh{background:repeating-linear-gradient(to bottom,transparent 0 5px,var(--line3) 5px 6px) left bottom/100% 30px no-repeat}
 
 /* ---------- 楽譜スキンの意匠: 紙・本・付箋・鉛筆 ---------- */
-html[data-skin=score]{--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--rough:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M1.6 2.4C28 1.1 71 2.9 98.4 1.7C99.3 31 98.1 69 98.8 98.3C71 99.2 29 97.8 1.4 98.7C2.2 70 .9 31 1.6 2.4' fill='none' stroke='%231f1b16' stroke-width='1.1' stroke-opacity='.85' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M2.4 1.5C35 2.6 66 .9 97.6 2.6M97.9 1.2C98.6 40 99.4 62 98.1 97.4M98.6 98C64 98.6 33 99.4 2.6 97.9M1.1 97.6C1.8 61 2.6 37 2.2 1.4' fill='none' stroke='%231f1b16' stroke-width='.7' stroke-opacity='.55' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M64 7C33 1 7 17 8 41C9 66 39 79 66 72C92 65 98 40 88 22C80 9 58 3 38 9' fill='none' stroke='%231f1b16' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--parch:url(img/parch.webp);--fib:url(img/fiber.webp) 0 0/320px;--cover:url(img/cover.webp);
+html[data-skin=score]{--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--frame:url(img/frame.svg) 20/14px/0 stretch;--pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M64 7C33 1 7 17 8 41C9 66 39 79 66 72C92 65 98 40 88 22C80 9 58 3 38 9' fill='none' stroke='%231f1b16' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--parch:url(img/parch.webp);--fib:url(img/fiber.webp) 0 0/320px;--cover:url(img/cover.webp);
  --selbg:rgba(246,226,150,.42);--note1:#f4e4a1;--note2:#f2d3c2;--note3:#d9e5c6;--note4:#d3e0ec;--desk:#d8cdb8}
 html[data-skin=score] #menu,html[data-skin=score] #set,html[data-skin=score] #hud{background-image:var(--parch)}
 /* ページ: 羊皮紙に、縁の焼け・しみ・折り目を重ねる。右下の角は折ってある */
@@ -381,13 +381,31 @@ html[data-skin=score] .opt{--nc:var(--note1);border:0;background:linear-gradient
 html[data-skin=score] .opt:nth-child(2){--nc:var(--note2);rotate:.5deg}
 html[data-skin=score] .opt:nth-child(3){--nc:var(--note3);rotate:-.3deg}
 html[data-skin=score] .opt:nth-child(4){--nc:var(--note4);rotate:.6deg}
-html[data-skin=score] .auto{border-top:0;background:var(--rough) 0 0/100% 100% no-repeat,var(--parch);margin:4px 0 8px 10px;height:auto}
+html[data-skin=score] .auto{border:1px solid transparent;border-image:var(--frame);background:var(--parch);margin:4px 0 8px 10px;height:auto}
 html[data-skin=score] .acts{padding-bottom:0}
 /* 手書き風の枠線: パネル・難易度のボタン・普通のボタン */
-html[data-skin=score] .card{border:0;background:var(--rough) 0 0/100% 100% no-repeat,var(--parch);background-attachment:local,scroll}
-html[data-skin=score] .btn:not(.pri){border-color:transparent;background:var(--rough) 0 0/100% 100% no-repeat}
-html[data-skin=score] .ib{border-color:transparent;background:var(--rough) 0 0/100% 100% no-repeat}
-html[data-skin=score] .ic{border-color:transparent;background:var(--rough) 0 0/100% 100% no-repeat}
+/* 枠は border-image で描く: 角の線のはみ出しが、ボタンの大きさに関係なく同じ形で残る */
+html[data-skin=score] .card{border:1px solid transparent;border-image:url(img/frame.svg) 20/20px/0 stretch;background:var(--parch)}
+html[data-skin=score] .btn:not(.pri),html[data-skin=score] .ib,html[data-skin=score] .ic{border-color:transparent;border-image:var(--frame)}
+/* 設定: タブは下線、選択肢は枠をやめて選んだものを鉛筆で丸、行の区切りは手で引いた線 */
+html[data-skin=score] .tabs{border:0;overflow:visible;background:url(img/rule.svg) 0 100%/100% 6px no-repeat}
+html[data-skin=score] .tabs button{border:0;position:relative}
+html[data-skin=score] .tabs button[aria-selected=true]{background:none;color:var(--fg)}
+html[data-skin=score] .tabs button[aria-selected=true]::after{content:"";position:absolute;left:20%;right:20%;bottom:1px;height:10px;background:var(--fg);-webkit-mask:url(img/uline2.svg) 0 0/100% 100% no-repeat;mask:url(img/uline2.svg) 0 0/100% 100% no-repeat}
+html[data-skin=score] .seg{border:0;overflow:visible;gap:2px 4px}
+html[data-skin=score] .seg button{border:0;color:var(--mut)}
+html[data-skin=score] .seg button[aria-pressed=true]{background:var(--pencil) center/min(100%,170px) 100% no-repeat;color:var(--fg);font-weight:700}
+html[data-skin=score] .o,html[data-skin=score] .vl,html[data-skin=score] .bar,html[data-skin=score] .help dl div{border-bottom:0;background:url(img/rule.svg) 0 100%/100% 6px no-repeat}
+html[data-skin=score] .bars{border-top:0;background:url(img/rule.svg) 0 0/100% 6px no-repeat}
+html[data-skin=score] #adj{border:1px solid transparent;border-image:url(img/frame.svg) 20/16px/0 stretch;background:var(--parch)}
+/* スイッチは手描きの四角にチェック */
+html[data-skin=score] .sw{width:34px;height:34px;border:1px solid transparent;border-image:url(img/frame.svg) 20/12px/0 stretch;background:none}
+html[data-skin=score] .sw::after{display:none}
+html[data-skin=score] .sw[aria-pressed=true]{background:url(img/check.svg) 55% 40%/26px no-repeat}
+/* 左ページの表: 罫線を手で引いた線に */
+html[data-skin=score] .tbl{border-top:0}
+html[data-skin=score] .tbl div,html[data-skin=score] .pbt div{border-bottom:0;background:url(img/rule.svg) 0 100%/100% 6px no-repeat}
+html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 100%/100% 6px no-repeat}
 @media (min-width:900px) and (min-aspect-ratio:1/1){
  /* 見開きの本: 机の上に開いた 2 ページ。真ん中に綴じ目の影、外側にページの重なり */
  html[data-skin=score] .mb{padding:14px 22px 16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.45)}
@@ -395,9 +413,12 @@ html[data-skin=score] .ic{border-color:transparent;background:var(--rough) 0 0/1
  html[data-skin=score] .dt{border-right:0;background:linear-gradient(to left,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/aged-l.webp) 0 0/100% 100% no-repeat,var(--parch);box-shadow:-1px 1px 0 #efe3c5,-2px 2px 0 #b9a27a,-3px 3px 0 #efe3c5,-4px 4px 0 #a8916a}
  html[data-skin=score] .ls{background:linear-gradient(to right,rgba(60,38,12,.34),rgba(60,38,12,.14) 12px,rgba(60,38,12,.05) 44px,rgba(255,250,235,0) 70px,rgba(255,250,235,.22) 110px,rgba(255,250,235,0) 170px),url(img/aged-r.webp) 0 0/100% 100% no-repeat,var(--parch);box-shadow:1px 1px 0 #efe3c5,2px 2px 0 #b9a27a,3px 3px 0 #efe3c5,4px 4px 0 #a8916a}
  html[data-skin=score] .pvw{border-right-color:transparent}
- html[data-skin=score] .dsel{border:0;gap:6px}
- html[data-skin=score] .dsel button{border:0;background:var(--rough) 0 0/100% 100% no-repeat}
- html[data-skin=score] .dsel button[aria-pressed=true]{background:var(--rough) 0 0/100% 100% no-repeat,var(--fib),color-mix(in srgb,var(--dc) 30%,#fbf8f0);background-blend-mode:normal,multiply;color:var(--fg)}
+ /* 難易度: 枠をやめて下線。選んだものは難易度の色で二重線 */
+ html[data-skin=score] .dsel{border:0;gap:2px 16px}
+ html[data-skin=score] .dsel button{border:0;position:relative;padding:0 8px 10px}
+ html[data-skin=score] .dsel button::after{content:"";position:absolute;left:4px;right:6px;bottom:1px;height:7px;background:var(--line2);-webkit-mask:url(img/uline.svg) 0 0/100% 100% no-repeat;mask:url(img/uline.svg) 0 0/100% 100% no-repeat;transition:background-color .18s}
+ html[data-skin=score] .dsel button[aria-pressed=true]{background:none;color:var(--fg)}
+ html[data-skin=score] .dsel button[aria-pressed=true]::after{height:12px;bottom:-2px;background:var(--dc);-webkit-mask-image:url(img/uline2.svg);mask-image:url(img/uline2.svg)}
  html[data-skin=score] .opts{padding:6px 10px}
  html[data-skin=score] .opt{height:44px;align-self:center}
  html[data-skin=score] .auto{margin:8px 6px 8px 10px}
