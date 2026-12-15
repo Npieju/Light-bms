@@ -1473,11 +1473,11 @@ function finish(){
  let nb=false;
  if(!demo){const b=bests[c.key]||{ex:0,lamp:0};if(G.ex>b.ex||lamp>b.lamp){bests[c.key]={ex:Math.max(G.ex,b.ex),lamp:Math.max(lamp,b.lamp)};nb=G.ex>b.ex;store.set('best3',bests)}}
  G.mode='result';
- $('rt').textContent=V.r.en?`${c.H.title}　${c.keys} KEYS ${V.ds[dOf(c)]}${demo?'　DEMO':''}`:`${c.H.title} ${subOf(c)}${demo?`（${V.t.autoJ}）`:''}`;
+ $('rt').textContent=`${c.H.title} ${subOf(c)}${demo?`（${V.t.autoJ}）`:''}`;
  $('rk').textContent=V.grade?lv:(rate*100).toFixed(1)+'%';$('rl').textContent=V.r.en?'':V.lamp[lamp]+(G.failed?'（途中で終了）':'');
  $('rs').textContent=G.ex;$('rr').textContent=`${V.r.en?'SCORE':V.t.ex} / ${n*2}`+(V.grade?`（${(rate*100).toFixed(1)}%）`:'');$('rn').hidden=!nb;
  $('bars').innerHTML=V.judge.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${(SK.jbar||SK.jc)[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
- $('mc').innerHTML=`MAX COMBO <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${S.gauge=='normal'?'':`${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>`}${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
+ $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${S.gauge=='normal'?'':`${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>`}${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
  $('hud').hidden=true;$('res').hidden=false;bgmUpdate();
  // クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)
  const kind=demo?'demo':fc?'fc':clear?'ok':'ng',rs=$('res'),stp=$('rstamp'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
