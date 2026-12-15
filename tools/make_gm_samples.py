@@ -55,11 +55,12 @@ for n, st, ln, gain in plan:
     s = a[int(st * RATE): int((st + ln) * RATE)] * gain
     # 弦やオルガンは立ち上がりが遅いので、音量が出始める手前から使う (叩いた瞬間に鳴るように)
     head = np.convolve(np.abs(s[:int(0.4 * RATE)]), np.ones(48) / 48, 'same')
-    cut = max(0, int(np.argmax(head > 0.3 * head.max())) - int(0.004 * RATE))
+    cut = max(0, int(np.argmax(head > 0.15 * head.max())) - int(0.006 * RATE))
     s = s[cut:].copy()
     fade = min(len(s), int(0.08 * RATE))
     s[len(s) - fade:] *= np.linspace(1, 0, fade)
-    s[:32] *= np.linspace(0, 1, 32)
+    fi = int(0.005 * RATE)  # 切り口でプチッと鳴らないよう 5ms かけて立ち上げる
+    s[:fi] *= np.linspace(0, 1, fi) ** 2
     peak = max(peak, float(np.abs(s).max()))
     pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-',

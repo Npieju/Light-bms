@@ -68,7 +68,7 @@ def pick_playable(ev, b2t, take):
         e['t'] = b2t(e['q'])
         thr = take.get(e['v'])
         e['play'] = False
-        if thr is None:
+        if thr is None or e.get('orn'):  # 前打音・分散和音は叩かない
             continue
         if isinstance(thr, tuple):  # (最小間隔, 拍の格子): 格子上の音だけ叩く
             thr, grid = thr

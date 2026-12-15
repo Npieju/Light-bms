@@ -124,6 +124,7 @@ class MidiSong:
             if k not in best or PRIO[e['v']] < PRIO[best[k]['v']]:
                 best[k] = e
         self.ev = sorted(best.values(), key=lambda e: (e['q'], e['m']))
+        self._ornaments()
 
         self.cad = self._cadences()
         self.phr = self._phrases()
@@ -131,6 +132,59 @@ class MidiSong:
         self.tempo = self._tempo()
         self._sustain(pedal, ped)
         self.bpm = round(self.tempo[0][1], 2)
+
+    # ------------------------------------------------------------ 装飾音
+    def sec_per_beat(self, q):
+        v = self.base_tempo[0][1]
+        for bq, bv in self.base_tempo:
+            if bq > q:
+                break
+            v = bv
+        return 60 / v
+
+    def _ornaments(self):
+        """LilyPond の articulate はトリルを 64 分音符などで演奏に変えるので、速い曲では 1 秒に 30〜80 回の
+        入れ替わりになり、楽器の音に聞こえない (弦は特に)。トリルは 1 秒 12 回以下の細かさに直す。
+        前打音や分散和音 (次の音の 45ms 未満前に鳴る音) は音は残し、譜面では叩かない音にする"""
+        by = {}
+        for e in self.ev:
+            by.setdefault(e['tr'], []).append(e)
+        out = []
+        for tr, ns in by.items():
+            ns.sort(key=lambda e: (e['q'], e['m']))
+            i = 0
+            while i < len(ns):
+                j = i
+                while (j + 1 < len(ns) and 0 < ns[j + 1]['q'] - ns[j]['q'] <= F(1, 12)
+                       and ns[j + 1]['m'] != ns[j]['m'] and abs(ns[j + 1]['m'] - ns[j]['m']) <= 2
+                       and (j == i or ns[j + 1]['m'] == ns[j - 1]['m'])):
+                    j += 1
+                if j - i + 1 >= 4:  # トリル: 細かさを直して並べ直す
+                    a, b = ns[i]['q'], ns[j]['q'] + ns[j]['d']
+                    spb = self.sec_per_beat(a)
+                    step = next(x for x in (F(1, 8), F(1, 6), F(1, 4), F(1, 3), F(1, 2), F(1))
+                                if x * spb >= 1 / 12)
+                    k, q = 0, a
+                    while q + step <= b + F(1, 1000):
+                        out.append(dict(ns[i + (k % 2)], q=q, d=step))
+                        q += step; k += 1
+                    if k == 0:
+                        out.append(dict(ns[i], d=b - a))
+                    i = j + 1
+                    continue
+                out.append(ns[i]); i += 1
+        # 前打音・分散和音: 同じトラックで、次の別の音より 45ms 未満前に鳴る音は譜面に使わない
+        by = {}
+        for e in out:
+            by.setdefault(e['tr'], []).append(e)
+        for tr, ns in by.items():
+            ons = sorted({e['q'] for e in ns})
+            nxt = {a: b for a, b in zip(ons, ons[1:])}
+            for e in ns:
+                b = nxt.get(e['q'])
+                if b is not None and (b - e['q']) * self.sec_per_beat(e['q']) < 0.045:
+                    e['orn'] = True
+        self.ev = sorted(out, key=lambda e: (e['q'], e['m']))
 
     # ------------------------------------------------------------ 強弱
     def bar_of(self, q):

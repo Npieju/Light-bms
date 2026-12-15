@@ -49,6 +49,7 @@ python3 -m http.server 8000
 全曲、[Mutopia Project](https://www.mutopiaproject.org/) の楽譜（LilyPond ソース）の音をそのまま使っています。
 楽譜の LilyPond ソースを `tools/render_ly.py` で MIDI にするときに、繰り返し記号を展開し、
 スタッカート・テヌート・スラー・装飾音（トリル・ターン・モルデント）・フェルマータを演奏に変えています（LilyPond の articulate）。
+ただし articulate のトリルは速すぎる（速い曲では 1 秒に 30〜80 回）ので 1 秒 12 回以下に直し、前打音と分散和音は音だけ鳴らして譜面では叩かない音にしています。
 楽譜にある強弱記号・クレッシェンドとペダル記号も使います。
 
 楽譜に強弱が少ない曲も多いので、演奏でよく使われる規則で表情を補っています（`tools/midi_songs.py`）。
