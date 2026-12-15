@@ -1757,14 +1757,16 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();bgm
 const ro=new ResizeObserver(()=>layout());ro.observe(cv);
 // 選んだ曲の曲名は省略しない: 長いときは文字を小さくして 2 行に収め、それでも入らなければ行を増やす
 function fitText(el,minPx,maxLines){
- if(!el||!el.isConnected)return;el.style.fontSize='';el.style.overflowWrap='normal';
- let fs=parseFloat(getComputedStyle(el).fontSize);
+ if(!el||!el.isConnected)return;el.style.fontSize='';
+ const max=parseFloat(getComputedStyle(el).fontSize);
  const lines=()=>{const cs=getComputedStyle(el),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.25;return Math.round(el.getBoundingClientRect().height/lh)};
- // 言葉 (空白で区切ったまとまり) の途中で折り返さずに済み、かつ maxLines 行に収まるまで小さくする
- const bad=()=>lines()>maxLines||el.scrollWidth>el.clientWidth+1;
- for(let i=0;i<40&&fs>minPx&&bad();i++){fs=Math.max(minPx,fs-1);el.style.fontSize=fs+'px'}
- // いちばん小さくしても 1 語が入らないときだけ、言葉の途中でも折り返す
- el.style.overflowWrap=el.scrollWidth>el.clientWidth+1?'anywhere':'normal';
+ // 折り返し方 wrap で maxLines 行に収まる、いちばん大きな文字の大きさ
+ const best=wrap=>{el.style.overflowWrap=wrap;let fs=max;el.style.fontSize=fs+'px';
+  const bad=()=>lines()>maxLines||(wrap=='normal'&&el.scrollWidth>el.clientWidth+1);
+  for(let i=0;i<40&&fs>minPx&&bad();i++){fs=Math.max(minPx,fs-1);el.style.fontSize=fs+'px'}return {fs,ok:!bad()}};
+ // 言葉 (空白で区切ったまとまり) の途中で折り返さないほうを優先する。ただしそのために 2 割以上小さくなるなら、途中で折り返して大きく出す
+ const keep=best('normal'),any=best('anywhere'),k=keep.ok&&keep.fs>=any.fs*.8?keep:any;
+ el.style.overflowWrap=k===keep?'normal':'anywhere';el.style.fontSize=k.fs+'px';
 }
 function fitTitles(){fitText($('songs').querySelector('.sr.on .tt b'),13,2);fitText($('dtt'),20,2)}
 {let fr=0;addEventListener('resize',()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fitTitles)})}
