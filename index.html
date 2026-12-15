@@ -1574,9 +1574,18 @@ function draw(){
   cx.fillStyle=j==0?SK.pg[(performance.now()/60|0)%2]:SK.jc[j];
   font(800,Math.max(16,Math.min(30,AW*.085))*(SK.stretch=='condensed'?1.25:1),1);
   const jt=(V.judgeDraw||V.judge)[j]+(j<=2&&G.jd.c>1?'  '+G.jd.c:'');
-  // 縁取りのあるスキン (楽譜) では、いちばん良い判定を白い文字にインクの縁取りで描く
+  if(j==0&&SK.deco){
+   // 楽譜スキン: ♢JUST も見た目はふつうの JUST と同じインクの文字。違いは控えめに 2 つだけ:
+   //  当たった直後に金の光が文字を 1 度だけ横切り、文字の上に小さな金のひし形 (♢) が浮かんで消える
+   cx.fillStyle=SK.jc[1];cx.fillText(jt,mx,jy);
+   const fs=Math.max(16,Math.min(30,AW*.085)),tw=cx.measureText(jt).width,p=Math.min(1,age/.38),bx=mx-tw*.7+p*tw*1.4,bw=Math.max(12,fs*.7);
+   if(p<1){const g=cx.createLinearGradient(bx-bw,0,bx+bw,0);g.addColorStop(0,'rgba(214,172,78,0)');g.addColorStop(.5,'rgba(214,172,78,1)');g.addColorStop(1,'rgba(214,172,78,0)');cx.fillStyle=g;cx.fillText(jt,mx,jy)}
+   const ds=fs*.16*(.7+.3*Math.min(1,age/.15)),dy=jy-fs*.95;
+   cx.save();cx.translate(mx,dy);cx.rotate(Math.PI/4);cx.strokeStyle='rgba(184,145,58,.95)';cx.lineWidth=1.3;cx.strokeRect(-ds,-ds,ds*2,ds*2);cx.restore();
+  }else{
+  // 縁取りのあるスキンでは、いちばん良い判定を白い文字にインクの縁取りで描く
   if(j==0&&SK.pgStroke){cx.lineJoin='round';cx.lineWidth=3;cx.strokeStyle=SK.pgStroke;cx.strokeText(jt,mx,jy)}
-  cx.fillText(jt,mx,jy);
+  cx.fillText(jt,mx,jy)}
   if(G.jd.f&&S.fs){font(700,14);cx.fillStyle=G.jd.f=='FAST'?SK.fast:SK.slow;cx.fillText(G.jd.f=='FAST'?V.fast:V.slow,mx,jy+28)}
   cx.globalAlpha=1}}
  if(G.toast&&performance.now()-G.toast.t<1200){cx.fillStyle=SK.toast;rr(mx-110,HY*.3-22,220,44,SK.nr?22:0);cx.fill();cx.fillStyle=SK.tx;font(700,15);cx.fillText(G.toast.s,mx,HY*.3)}
