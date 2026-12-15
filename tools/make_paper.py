@@ -4,7 +4,7 @@
   parch.webp   羊皮紙。継ぎ目なく並べられるタイル。ページ・ヘッダー・パネルの地
   fiber.webp   ほぼ白の紙の繊維。乗算で重ね、付箋やボタンの色の上に紙の質感を足す
   edge-l.webp  左ページの枠に重ねる: 縁の焼けと、角の折れ・しわ (透過。ページ全体に引き伸ばす)
-  crease-tl/br 曲のリストの紙の左上 (始まり) と右下 (終わり) の角の折れ (透過)
+  crease-br    曲のリストの紙の終わり (右下) の角の折れ (透過)。始まりの角は曲名にかかるので折らない
   deckle-t/b   曲のリストの上端・下端のちぎれた縁の形 (svg。CSS の mask に使う)
   stains.webp  しみと点、左右の縁の焼け (透過)。縦に継ぎ目なく並べられるので、リストと一緒にスクロールさせる
   cover.webp   本の表紙の革。継ぎ目なく並べられるタイル。見開きの外側に見える
@@ -227,7 +227,7 @@ def stains(name='stains.webp', w=1000, h=1600, seed=4, count=5):
 
 
 def corner(name, c, seed, n=320, size=200):
-    """曲のリスト (スクロールする紙) の角に置く折れの跡。紙の始まりの左上と、終わりの右下"""
+    """曲のリスト (スクロールする紙) の角に置く折れの跡"""
     rng = np.random.default_rng(seed)
     rgb = np.zeros((n, n, 3))
     a = np.zeros((n, n))
@@ -321,7 +321,6 @@ if __name__ == '__main__':
     parchment()
     fiber_tile()
     edges('edge-l.webp', seed=1, corners=(('bl', 160), ('tl', 90)))
-    corner('crease-tl.webp', 'tl', seed=5)
     corner('crease-br.webp', 'br', seed=6)
     deckle_masks()
     stains()
