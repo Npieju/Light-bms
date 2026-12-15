@@ -4,8 +4,9 @@
   parch.webp   羊皮紙。継ぎ目なく並べられるタイル。ページ・ヘッダー・パネルの地
   fiber.webp   ほぼ白の紙の繊維。乗算で重ね、付箋やボタンの色の上に紙の質感を足す
   edge-l.webp  左ページの枠に重ねる: 縁の焼けと、角の折れ・しわ (透過。ページ全体に引き伸ばす)
-  edge-r.webp  右ページ用。右下は CSS で角を折ってあるので、折れは右上の角だけ
-  stains.webp  しみと点 (透過)。縦に継ぎ目なく並べられるので、リストと一緒にスクロールさせる
+  crease-tl/br 曲のリストの紙の左上 (始まり) と右下 (終わり) の角の折れ (透過)
+  deckle-t/b   曲のリストの上端・下端のちぎれた縁の形 (svg。CSS の mask に使う)
+  stains.webp  しみと点、左右の縁の焼け (透過)。縦に継ぎ目なく並べられるので、リストと一緒にスクロールさせる
   cover.webp   本の表紙の革。継ぎ目なく並べられるタイル。見開きの外側に見える
   marker.webp  選んだ行に引く蛍光ペンの筆跡 (透過)
 
@@ -197,6 +198,10 @@ def stains(name='stains.webp', w=1000, h=1600, seed=4, count=5):
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     blot = smooth(spectral(h, w, 2.2, rng, 1, 20), .55, 1)  # FFT のノイズなので上下がつながる
     rgb, a = over(rgb, a, hexrgb('#b08540'), blot * .13)
+    # 左右の縁の焼け (紙と一緒にスクロールするので、ここに入れる。ノイズは上下がつながる)
+    n1 = spectral(h, w, 1.7, rng, 3, 40)
+    d = np.maximum(np.minimum(xx, w - 1 - xx) + (n1 - .5) * 44, 0)
+    rgb, a = over(rgb, a, hexrgb('#7a5226'), (.55 * np.exp(-d / 70) + .35 * np.exp(-d / 10)) * .62)
     for _ in range(count):
         cx, cy = rng.uniform(.12, .88) * w, rng.uniform(0, 1) * h
         R = rng.uniform(40, 120)
@@ -219,6 +224,51 @@ def stains(name='stains.webp', w=1000, h=1600, seed=4, count=5):
     sp = np.asarray(spots.filter(ImageFilter.GaussianBlur(1.1)), float) / 255
     rgb, a = over(rgb, a, hexrgb('#8a5a28'), sp * .55)
     save(name, rgb, a, q=72)
+
+
+def corner(name, c, seed, n=320, size=200):
+    """曲のリスト (スクロールする紙) の角に置く折れの跡。紙の始まりの左上と、終わりの右下"""
+    rng = np.random.default_rng(seed)
+    rgb = np.zeros((n, n, 3))
+    a = np.zeros((n, n))
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    cx = 0 if c[1] == 'l' else n
+    cy = 0 if c[0] == 't' else n
+    sx = 1 if c[1] == 'l' else -1
+    sy = 1 if c[0] == 't' else -1
+    for k, sz in enumerate((size, size * .55)):
+        p0 = (cx + sx * sz * 1.08, cy - sy * sz * .08)
+        p1 = (cx - sx * sz * .08, cy + sy * sz * 1.08)
+        dk, lt, sh = crease(n, n, rng, p0, p1, .95 if k == 0 else .7, 1)
+        rgb, a = over(rgb, a, hexrgb('#4a3418'), sh)
+        rgb, a = over(rgb, a, hexrgb('#4a3418'), dk)
+        rgb, a = over(rgb, a, hexrgb('#fffaf0'), lt)
+        inside = smooth(-((xx - cx) * sx / sz + (yy - cy) * sy / sz - 1), -.02, .05)
+        rgb, a = over(rgb, a, hexrgb('#fff8e6'), inside * (.1 if k == 0 else .06))
+    save(name, rgb, a, q=75)
+
+
+def deckle_masks(seed=7):
+    """リストの上端・下端の、ちぎれた紙の縁の形 (CSS の mask に使う。黒い部分が紙の外)"""
+    rng = np.random.default_rng(seed)
+    # ゆるいうねり + 細かなほつれ + ときどき小さな欠け
+    xs = np.arange(0, 601, 2.0)
+    wave = np.interp(xs, np.linspace(0, 600, 40), rng.normal(0, 1, 40))
+    wave = np.convolve(wave, np.ones(9) / 9, 'same')
+    ys = 4.6 + 1.3 * wave + rng.normal(0, .35, len(xs))
+    for _ in range(9):
+        c, wdt = rng.uniform(20, 580), rng.uniform(4, 12)
+        ys += rng.uniform(1.2, 2.8) * np.exp(-((xs - c) / wdt) ** 2)
+    ys = np.clip(ys, 1.5, 10)
+    pts = list(zip(xs.tolist(), ys.tolist()))
+    edge = ''.join(f'L{x:.1f} {y:.1f}' for x, y in pts)
+    for name, flip in (('deckle-t.svg', False), ('deckle-b.svg', True)):
+        tr = ' transform="matrix(1 0 0 -1 0 16)"' if flip else ''
+        d = f'M0 0H600V{pts[-1][1]:.1f}' + ''.join(f'L{x:.1f} {y:.1f}' for x, y in reversed(pts)) + 'Z'
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 16" preserveAspectRatio="none">'
+               f'<path d="{d}"{tr}/></svg>\n')
+        open(os.path.join(OUT, name), 'w').write(svg)
+        print(name)
 
 
 def cover(n=512, seed=3, cell=8):
@@ -271,7 +321,9 @@ if __name__ == '__main__':
     parchment()
     fiber_tile()
     edges('edge-l.webp', seed=1, corners=(('bl', 160), ('tl', 90)))
-    edges('edge-r.webp', seed=2, corners=(('tr', 110),), mirror=False)
+    corner('crease-tl.webp', 'tl', seed=5)
+    corner('crease-br.webp', 'br', seed=6)
+    deckle_masks()
     stains()
     cover()
     marker()
