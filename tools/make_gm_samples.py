@@ -19,7 +19,8 @@ DUR = [0.25, 0.8, 2.4, 4.8]       # gen_charts.py と同じ
 INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2)}
 GAP = 1.5
 
-names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-d]$', n)]
+names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-d]\d$', n)]
+VEL = [58, 84, 112]  # 強さ 0=p 1=mf 2=f (GM 音源は強さで音色も変わる)
 mid = mido.MidiFile(ticks_per_beat=480)
 tr = mido.MidiTrack()
 mid.tracks.append(tr)
@@ -32,10 +33,10 @@ for ch, code in enumerate(INST):
 tps = 960
 plan, t, now = [], 0.5, 0
 for n in names:
-    code, m, k = re.match(r'^([a-z]{2})(\d+)([a-d])$', n).groups()
+    code, m, k, v = re.match(r'^([a-z]{2})(\d+)([a-d])(\d)$', n).groups()
     ch, hold = list(INST).index(code), DUR['abcd'.index(k)]
     on, off = round(t * tps), round((t + hold) * tps)
-    tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=100, time=on - now))
+    tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=VEL[int(v)], time=on - now))
     tr.append(mido.Message('note_off', channel=ch, note=int(m), velocity=0, time=off - on))
     now = off
     plan.append((n, on / tps, hold + INST[code][2], INST[code][1]))
@@ -60,7 +61,7 @@ for n, st, ln, gain in plan:
     s[len(s) - fade:] *= np.linspace(1, 0, fade)
     s[:32] *= np.linspace(0, 1, 32)
     peak = max(peak, float(np.abs(s).max()))
-    with wave.open(str(ROOT / 'bms' / f'{n}.wav'), 'wb') as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
-        w.writeframes((np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes())
+    pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes()
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-',
+                    '-c:a', 'flac', '-compression_level', '8', str(ROOT / 'bms' / f'{n}.flac')], input=pcm, check=True)
 print(len(plan), 'samples, peak', round(peak, 3))

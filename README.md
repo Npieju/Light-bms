@@ -22,21 +22,20 @@ python3 -m http.server 8000
 
 | 曲 | 4KEY NORMAL | 4KEY HYPER | NORMAL (5KEY) | HYPER (7KEY) | ANOTHER (7KEY) | INSANE (7KEY+スクラッチ) | 9KEY HYPER | 9KEY ANOTHER |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| きらきら星（W.A.モーツァルト） | ☆4 | ☆6 | ☆4 | ☆6 | ☆10 | — | ☆6 | ☆10 |
-| 歓喜の歌（L.v.ベートーヴェン） | ☆3 | ☆5 | ☆4 | ☆5 | ☆9 | — | ☆5 | ☆9 |
-| カノン（J.パッヘルベル） | ☆3 | ☆6 | ☆3 | ☆6 | ☆9 | — | ☆6 | ☆9 |
-| メヌエット ト長調（C.ペツォールト） | ☆3 | ☆5 | ☆4 | ☆5 | ☆11 | — | ☆5 | ☆11 |
-| エリーゼのために（L.v.ベートーヴェン） | ☆2 | ☆5 | ☆4 | ☆5 | ☆6 | — | ☆5 | ☆6 |
-| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調（J.S.バッハ） | ☆2 | ☆6 | ☆2 | ☆6 | ☆7 | — | ☆6 | ☆7 |
-| 山の魔王の宮殿にて（E.グリーグ） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | ★5 | ☆8 | ☆12 |
-| 熊蜂の飛行（N.リムスキー＝コルサコフ） | ☆5 | ☆9 | ☆5 | ☆9 | ☆12 | ★12 | ☆9 | ☆12 |
+| きらきら星変奏曲（W.A.モーツァルト） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 歓喜の歌（L.v.ベートーヴェン） | ☆2 | ☆4 | ☆2 | ☆4 | ☆7 | — | ☆4 | ☆7 |
+| カノン（J.パッヘルベル） | ☆4 | ☆6 | ☆4 | ☆6 | ☆11 | — | ☆6 | ☆11 |
+| メヌエット ト長調（C.ペツォールト） | ☆3 | ☆6 | ☆4 | ☆6 | ☆6 | — | ☆6 | ☆6 |
+| エリーゼのために（L.v.ベートーヴェン） | ☆3 | ☆6 | ☆5 | ☆6 | ☆10 | — | ☆6 | ☆10 |
+| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調（J.S.バッハ） | ☆3 | ☆5 | ☆5 | ☆5 | ☆6 | — | ☆5 | ☆6 |
+| 山の魔王の宮殿にて（E.グリーグ） | ☆3 | ☆7 | ☆4 | ☆8 | ☆12 | ★3 | ☆8 | ☆12 |
 | トルコ行進曲（W.A.モーツァルト） | ☆3 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 | 子犬のワルツ（F.ショパン） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
 | 幻想即興曲（F.ショパン） | ☆5 | ☆8 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
 | 革命のエチュード（F.ショパン） | ☆5 | ☆9 | ☆5 | ☆9 | ☆12 | — | ☆9 | ☆12 |
-| 月光 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆7 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
-| 四季「冬」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
-| 四季「夏」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆9 | ☆6 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 月光 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 四季「冬」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆11 | ☆5 | ☆11 | ☆12 | — | ☆11 | ☆12 |
+| 四季「夏」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆9 | ☆7 | ☆9 | ☆12 | — | ☆9 | ☆12 |
 | カプリース第24番（N.パガニーニ） | ☆4 | ☆8 | ☆5 | ☆8 | ☆11 | — | ☆8 | ☆11 |
 | トッカータとフーガ ニ短調（J.S.バッハ） | ☆3 | ☆6 | ☆4 | ☆6 | ☆12 | — | ☆6 | ☆12 |
 
@@ -47,14 +46,25 @@ python3 -m http.server 8000
 - INSANE: 全部の音、バスはスクラッチ。
 - 9KEY HYPER / ANOTHER: PMS 形式（ポップン型の 9 ボタン）。叩く音は 7KEY の HYPER / ANOTHER と同じで、音の高さ順に左（低い）から右（高い）へ鍵盤のように並べています。
 
-トルコ行進曲から下の 9 曲は高速クラシックです。[Mutopia Project](https://www.mutopiaproject.org/) の楽譜データ（MIDI）の音をそのまま使っていて、
-難しさは曲そのものの速さから来ています（無理に音を足していません）。長い曲は区間をつないで 1〜2 分半にしています
-（幻想即興曲・月光・カプリースは中間部や一部の変奏を省略、トッカータとフーガはトッカータ部分のみ）。
-ヴィヴァルディとパガニーニはヴァイオリンと弦楽合奏、バッハはパイプオルガンのキー音です。
+全曲、[Mutopia Project](https://www.mutopiaproject.org/) の楽譜（LilyPond ソース）の音をそのまま使っています。
+楽譜の LilyPond ソースを `tools/render_ly.py` で MIDI にするときに、繰り返し記号を展開し、
+スタッカート・テヌート・スラー・装飾音（トリル・ターン・モルデント）・フェルマータを演奏に変えています（LilyPond の articulate）。
+楽譜にある強弱記号・クレッシェンドとペダル記号も使います。
 
-譜面は曲ごとに 1 つの編曲（右手メロディ／ハモり／左手バス／伴奏）から作り、難易度は「自分で叩く音」を変えています。
+楽譜に強弱が少ない曲も多いので、演奏でよく使われる規則で表情を補っています（`tools/midi_songs.py`）。
+
+- 強弱: 旋律を伴奏より大きく、小節の頭を強く・裏拍を弱く、旋律の高い音ほど強く、フレーズの山に向かって膨らませて終わりで引く。
+  キー音はピアノが 7 段階、弦とオルガンが 3 段階の強さ。ピアノは弱いほど柔らかい音色にしています
+- テンポ: フレーズの区切りの手前で少しだけ遅くし、曲の最後の 2 小節でだんだん遅く（rit.）。譜面の BPM もそれに合わせて変わります
+  （設定の「スクロール: 一定の速さ」にすると、ノーツの流れる速さは変わりません）
+- 音の長さ: ピアノはペダル記号（無い曲は次のバスまで）で響かせ、スタッカートは短く止めます
+
+長い曲は区間をつないでいます（幻想即興曲・月光は中間部を、カプリースは第6〜10変奏を省略、カノンは後半を省略、トッカータとフーガはトッカータ部分のみ）。
+きらきら星変奏曲は主題・第1・2・12変奏で、楽譜はギター二重奏版（音はピアノ）。歓喜の歌は 4 声の賛美歌版を 2 回（2 節）です。
+カノンとヴィヴァルディとパガニーニはヴァイオリンと弦楽合奏、バッハのトッカータはパイプオルガンのキー音です。
+
+難易度は「自分で叩く音」を変えています（叩かない音は自動で鳴ります）。
 レーン配置はビームサーチで決めていて、音の高さと左右の対応、旋律の上下とレーンの動き、速い縦連の回避、ロングノーツ中のレーン占有を評価します。
-エリーゼのためには、よく知られた A 部分（繰り返し込み）のみです。
 
 譜面は Shift_JIS の標準的な BMS なので、他の BMS プレイヤー（beatoraja など）でもそのまま遊べます。
 
@@ -87,31 +97,41 @@ python3 -m http.server 8000
 ## ファイル構成
 
 - `index.html` — プレイヤー本体（1 ファイル）
-- `bms/` — 譜面（`*_4.bms`, `*_4h.bms`, `*_5.bms`, `*_7.bme`, `*_7a.bme`, `*_7i.bme`, `*_9.pms`, `*_9a.pms`）、キー音 wav、`index.json`（収録譜面の一覧）
-- `tools/gen_charts.py` — 編曲と譜面の生成（`python3 tools/gen_charts.py`、要 `pip install mido`）
-- `tools/midi_songs.py` — 高速クラシックの曲定義（使う区間・テンポ・トラックの役割と楽器）。MIDI は `tools/midi/`
-- `tools/make_samples.py` — キー音 wav の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
+- `bms/` — 譜面（`*_4.bms`, `*_4h.bms`, `*_5.bms`, `*_7.bme`, `*_7a.bme`, `*_7i.bme`, `*_9.pms`, `*_9a.pms`）、キー音 FLAC、`index.json`（収録譜面の一覧）
+- `tools/ly/` — 楽譜（Mutopia Project の LilyPond ソース、元のまま）
+- `tools/render_ly.py` — 楽譜から演奏用の MIDI `tools/midi/*.mid` を作る（要 LilyPond 2.24）
+- `tools/midi_songs.py` — 曲の定義（使う区間・テンポ・トラックの役割と楽器・ペダル）と表情付け
+- `tools/gen_charts.py` — 譜面の生成（`python3 tools/gen_charts.py`、要 `pip install mido`）。使うキー音の一覧を `tools/samples.txt` に書く
+- `tools/make_samples.py` — ピアノのキー音の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
 - `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
 - `tools/make_paper.py` — 楽譜スキンの紙・革・蛍光ペンのテクスチャ `img/*.webp` を作る（手描きの枠・下線・罫線、ペダル、鍵盤は `img/*.svg` に直接書いてある）（乱数の種は固定なので毎回同じ画像になる）
-- `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て）
+- `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て。キー音を作ったあとに実行）
 
-キー音の名前は `f<MIDI>.wav`（メロディ）、`h<MIDI>.wav`（ハモり）、`m<MIDI>.wav`（バス）、`a<MIDI>.wav`（伴奏）。
-ピアノ以外は `<楽器><MIDI><長さ>.wav`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。
+作り直す順番: `render_ly.py` → `gen_charts.py` → `make_samples.py` → `make_gm_samples.py` → `make_bgm.py`。
+
+キー音は FLAC（劣化なしで WAV の半分ほどの大きさ）。
+ピアノは `p<強さ 0〜6><長さ><MIDI>.flac`（長さ: `a`=0.35 秒、`b`=1.0 秒、`c`=2.2 秒で止める、`d`=自然に減衰するまで）。
+ピアノ以外は `<楽器><MIDI><長さ><強さ 0〜2>.flac`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。
 
 ## クレジット
 
 ピアノ音源: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, CC BY 3.0。
-`bms/*.wav` はこの音源を音程調整・トリミング・音量調整して作ったものです（同じく CC BY 3.0）。
-ピアノ以外の音源: FluidR3_GM（Frank Wen, MIT ライセンス）。`bms/vn*.wav` `st*` `vc*` `og*` はこの音源で鳴らした音を切り出したものです。
-
-きらきら星〜熊蜂の飛行の 8 曲はパブリックドメインの楽曲で、編曲と譜面は記憶をもとに書き起こしたものです。
+`bms/p*.flac` はこの音源を音程調整・トリミング・音量と音色の調整をして作ったものです（同じく CC BY 3.0）。
+ピアノ以外の音源: FluidR3_GM（Frank Wen, MIT ライセンス）。`bms/vn*.flac` `st*` `vc*` `og*` はこの音源で鳴らした音を切り出したものです。
 
 選曲画面の BGM: E. サティ「ジムノペディ 第1番」（1888 年、パブリックドメイン）。原典にもとづく楽譜から音の高さと長さを書き起こしたものです（`tools/make_bgm.py`）。
 
-高速クラシックの 9 曲は Mutopia Project の楽譜データ（`tools/midi/`）を元にしています。
+収録曲はすべて Mutopia Project の楽譜（`tools/ly/`）を元にしています。
 
 | 曲 | Mutopia | 浄書 | ライセンス |
 | --- | --- | --- | --- |
+| きらきら星変奏曲 | [#2236](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2236) | Jeffrey Olson（ギター二重奏版） | Public Domain |
+| 歓喜の歌 | [#528](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) | Peter Chubb | Public Domain |
+| カノン | [#2047](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2047) | Michael Fischer v. Mollard | CC BY 4.0 |
+| メヌエット ト長調 | [#75](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) | Allen Garvin | Public Domain |
+| エリーゼのために | [#931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Stelios Samelis | Public Domain |
+| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調 | [#5](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5) | Tobias Erbsland | Public Domain |
+| 山の魔王の宮殿にて | [#1888](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) | Coyau | Public Domain |
 | トルコ行進曲 | [#108](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) | Rune Zedeler, Chris Sawer | Public Domain |
 | 子犬のワルツ | [#483](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) | Magnus Lewis-Smith | Public Domain |
 | 幻想即興曲 | [#1693](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) | Guy D. Lederfein | Public Domain |
@@ -123,4 +143,4 @@ python3 -m http.server 8000
 | トッカータとフーガ ニ短調 | [#1780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Mutopia Project | Public Domain |
 
 CC BY-SA の 4 曲（月光・冬・夏・カプリース）の譜面ファイル（`bms/moonlight_*` `winter_*` `summer_*` `caprice24_*`）は、
-元データと同じ CC BY-SA（各曲の版）で配布します。
+元データと同じ CC BY-SA（各曲の版）で配布します。カノンの譜面は CC BY 4.0 です。

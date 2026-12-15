@@ -1,77 +1,113 @@
-"""Mutopia Project の MIDI (tools/midi/*.mid) から曲を組み立てる。
+"""楽譜 (tools/midi/*.mid, tools/render_ly.py で Mutopia の LilyPond ソースから作ったもの) から曲を組み立て、
+演奏の表情を付ける。
 
-音は楽譜どおり (MIDI の音をそのまま使う)。曲ごとに決めるのは
-  - 使う範囲 (segs: 元の MIDI の 4 分音符単位の区間、小節線で切ってつなぐ)
-  - テンポ (tempo: 元の位置 → BPM)
+音は楽譜どおり。曲ごとに決めるのは
+  - 使う範囲 (segs: 4 分音符単位の区間。小節線で切ってつなぐ。3 つ目に拍子 (4 分音符いくつで 1 小節か) を書ける)
+  - テンポ (tempo: 元の位置 → BPM。ramp を付けるとそこから次の指定までなめらかに変える)
   - トラックの役割と楽器 (tracks)
+  - ペダル (pedal: 'midi' = 楽譜のペダル記号, 'harm' = 次のバスまで響かせる, 'none' = 書かれた長さ)
   - 難易度ごとに叩く声部 (take)
-だけ。
 
 トラックの役割:
   R  旋律のトラック (同時に鳴る音の一番上 = mel、ほか = mel2)
   L  低音のトラック (一番下 = bass、ほか = acc)
   M  内声 (全部 mel2)
   A  伴奏 (全部 acc)
-  P  ペダル (全部 bass)
+  P  ペダル鍵盤 (全部 bass)
 楽器: pf = ピアノ (Salamander)、ほかは GM 音源で作るキー音
   vn = ヴァイオリン (ソロ)、st = 弦楽合奏、vc = チェロ、og = パイプオルガン
+
+表情 (楽譜の強弱が足りないところを、演奏でよく使われる規則で補う):
+  強弱  楽譜の強弱 × 声部 (旋律 > 内声・バス > 伴奏) × 拍 (小節の頭を強く、裏拍を弱く)
+        × 旋律の上下 (高い音ほど強く) × 音域の流れ (高い音域の部分ほど強く)
+        × フレーズの抑揚 (区切りから区切りまでの間で、山に向かって膨らみ、終わりで引く) → 7 段階のキー音
+  テンポ  曲の終わりの 2 小節でだんだん遅く (rit.)。フレーズの区切り (旋律の長い音・休み・区間のつなぎ目)
+        の手前で少しだけ遅く
+  長さ  楽譜のスタッカートなどは LilyPond の articulate で長さに反映済み。ピアノはペダル (楽譜の記号か、
+        次のバスまで) で響かせる
 """
 from fractions import Fraction as F
 from pathlib import Path
+from statistics import median
+import bisect, math
 
 import mido
 
 MIDI_DIR = Path(__file__).resolve().parent / 'midi'
 PRIO = {'mel': 0, 'bass': 1, 'mel2': 2, 'acc': 3}
+VOICE_GAIN = {'mel': 1.0, 'mel2': 0.85, 'bass': 0.88, 'acc': 0.72}
+# キー音の強さの段階 (相対音量、約 2.5dB 刻み)。0=pp … 3=mf … 6=ff
+LAYERS = [0.3, 0.37, 0.45, 0.55, 0.67, 0.8, 0.95]
 
 
-def read_notes(path):
+def read_midi(path):
     m = mido.MidiFile(path)
     tpb = m.ticks_per_beat
-    out = []
+    notes, pedal = [], []
     for ti, tr in enumerate(m.tracks):
         t, on = 0, {}
         for x in tr:
             t += x.time
             if x.type == 'note_on' and x.velocity > 0:
-                on.setdefault((x.channel, x.note), []).append(t)
+                on.setdefault((x.channel, x.note), []).append((t, x.velocity))
             elif x.type in ('note_off', 'note_on'):
                 st = on.get((x.channel, x.note))
                 if st:
-                    s = st.pop(0)
-                    out.append((F(s, tpb), F(max(t - s, 1), tpb), x.note, ti))
-    return out
+                    s, v = st.pop(0)
+                    notes.append((F(s, tpb), F(max(t - s, 1), tpb), x.note, ti, v))
+            elif x.type == 'control_change' and x.control == 64:
+                pedal.append((F(t, tpb), x.value >= 64))
+    pedal.sort()
+    return notes, pedal
 
 
 class MidiSong:
-    def __init__(self, id, title, artist, sub, file, segs, tempo, tracks, meas, pick=0,
+    def __init__(self, id, title, artist, sub, segs, tempo, tracks, meas, pick=0, pedal='none',
                  charts='NHA', take=None, source=''):
         self.__dict__.update(id=id, title=title, artist=artist, sub=sub, meas=F(meas), pick=F(pick),
                              charts=charts, take=take or {}, source=source)
-        raw = read_notes(MIDI_DIR / file)
-        # 区間をつなぐ
-        ev, off, tmp = [], F(0), []
-        tempo = sorted((F(q), b) for q, b in tempo)
-        for a, b in segs:
-            a, b = F(a), F(b)
-            cur = [v for q, v in tempo if q <= a][-1]
-            tmp.append((off, cur))
-            tmp += [(q - a + off, v) for q, v in tempo if a < q < b]
-            for q, d, m, ti in raw:
+        raw, rawped = read_midi(MIDI_DIR / f'{id}.mid')
+        segs = [(F(s[0]), F(s[1]), F(s[2]) if len(s) > 2 else F(meas)) for s in segs]
+        tempo = sorted((F(t[0]), t[1], t[2] if len(t) > 2 else None) for t in tempo)
+
+        # ---- 区間をつなぐ (小節の区切りも区間ごとの拍子で作る)
+        ev, off, tmp, bars, ped = [], F(0), [], [], []
+        for si, (a, b, ms) in enumerate(segs):
+            last = si == len(segs) - 1
+            cur = [t for t in tempo if t[0] <= a][-1]
+            tmp.append((off, cur[1], cur[2]))
+            tmp += [(q - a + off, v, r) for q, v, r in tempo if a < q < b]
+            x = off + (self.pick if si == 0 else 0)
+            if si == 0 and self.pick:
+                bars.append(F(0))
+            while x < off + (b - a):
+                bars.append(x); x += ms
+            for q, d, m, ti, v in raw:
                 if a <= q < b and ti in tracks:
-                    last = b == F(segs[-1][1])
-                    ev.append(dict(q=q - a + off, d=d if last else min(d, b - q), m=m, tr=ti))
+                    ev.append(dict(q=q - a + off, d=d if last else min(d, b - q), m=m, tr=ti, vel=v))
+            # ペダル: 区間の頭で踏んでいたかを引き継ぎ、区間の終わりで離す
+            down = False
+            for q, dn in rawped:
+                if q <= a:
+                    down = dn
+            ped.append((off, down))
+            ped += [(q - a + off, dn) for q, dn in rawped if a < q < b]
+            ped.append((off + b - a, False))
             off += b - a
         self.length = off
-        # 同じ時刻に同じ BPM が並ばないよう整理
-        self.tempo = []
-        for q, v in tmp:
-            if self.tempo and self.tempo[-1][0] == q:
-                self.tempo[-1] = (q, v)
-            elif not self.tempo or self.tempo[-1][1] != v:
-                self.tempo.append((q, v))
-        self.bpm = self.tempo[0][1]
-        # 声部を決める
+        self.bars = bars
+        # テンポ (ramp は次の指定まで 1 拍ごとに少しずつ変える)
+        base = []
+        for i, (q, v, r) in enumerate(tmp):
+            nq = tmp[i + 1][0] if i + 1 < len(tmp) else off
+            if r is None or nq <= q:
+                base.append((q, v))
+            else:
+                n = int(nq - q)
+                base += [(q + k, v + (r - v) * k / n) for k in range(n)]
+        self.base_tempo = base
+
+        # ---- 声部
         groups = {}
         for e in ev:
             groups.setdefault((e['tr'], e['q']), []).append(e)
@@ -80,68 +116,242 @@ class MidiSong:
             g.sort(key=lambda e: e['m'])
             for i, e in enumerate(g):
                 e['i'] = inst
-                if role == 'R':
-                    e['v'] = 'mel' if i == len(g) - 1 else 'mel2'
-                elif role == 'L':
-                    e['v'] = 'bass' if i == 0 else 'acc'
-                elif role == 'M':
-                    e['v'] = 'mel2'
-                elif role == 'P':
-                    e['v'] = 'bass'
-                else:
-                    e['v'] = 'acc'
-        # 同じ時刻・同じ高さの重複 (ユニゾン) は優先度の高い声部だけ残す
+                e['v'] = {'R': 'mel' if i == len(g) - 1 else 'mel2', 'L': 'bass' if i == 0 else 'acc',
+                          'M': 'mel2', 'P': 'bass'}.get(role, 'acc')
         best = {}
-        for e in ev:
+        for e in ev:  # ユニゾンの重複は優先度の高い声部だけ残す
             k = (e['q'], e['m'])
             if k not in best or PRIO[e['v']] < PRIO[best[k]['v']]:
                 best[k] = e
         self.ev = sorted(best.values(), key=lambda e: (e['q'], e['m']))
 
+        self.cad = self._cadences()
+        self.phr = self._phrases()
+        self._dynamics()
+        self.tempo = self._tempo()
+        self._sustain(pedal, ped)
+        self.bpm = round(self.tempo[0][1], 2)
 
-# 4 分音符単位の位置。小節番号は MIDI の頭から数えたもの
+    # ------------------------------------------------------------ 強弱
+    def bar_of(self, q):
+        lo, hi = 0, len(self.bars) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if self.bars[mid] <= q:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo
+
+    def _cadences(self):
+        """フレーズの区切り: 旋律の長い音 (前の速い音より長い) / 全体の休み / 区間のつなぎ目"""
+        ev = self.ev
+        mel = [e for e in ev if e['v'] == 'mel']
+        ioi = [b['q'] - a['q'] for a, b in zip(mel, mel[1:]) if b['q'] > a['q']]
+        mi = median(ioi) if ioi else F(1)
+        cad = set()
+        for i, e in enumerate(mel[3:], 3):
+            if e['d'] >= max(F(3, 2), mi * 3) and all(mel[k]['d'] < e['d'] / 2 for k in range(i - 3, i)):
+                cad.add(e['q'] + e['d'])
+        ons = sorted({e['q'] for e in ev})
+        for a, b in zip(ons, ons[1:]):
+            if b - a >= 2:
+                cad.add(b)
+        out, last = [], F(0)
+        for c in sorted(cad):  # 2 小節未満の区切りはまとめる
+            if c - last >= self.meas * 2:
+                out.append(c); last = c
+        return out
+
+    def _phrases(self):
+        """強弱の抑揚に使うフレーズの区切り。楽譜から見つけた区切りの間が長すぎるときは、
+        4 小節 (速い 2 拍子と 3/8 拍子は 8 小節) ごとに区切る (テンポには使わない)"""
+        plen = self.meas * (4 if self.meas >= 3 else 8)
+        pts = [F(0)] + self.cad + [self.length]
+        out = []
+        for a, b in zip(pts, pts[1:]):
+            x = a
+            while b - x > plen * 3 / 2:
+                x = self.bars[min(len(self.bars) - 1, self.bar_of(x + plen))]
+                if x <= a or b - x < plen / 2:
+                    break
+                out.append(x)
+            if b < self.length:
+                out.append(b)
+        res = []
+        for x in sorted(set(out)):  # 2 拍未満しか離れていない区切りはまとめる
+            if x >= 2 and self.length - x >= 2 and (not res or x - res[-1] >= 2):
+                res.append(x)
+        return res
+
+    def _dynamics(self):
+        ev = self.ev
+        vels = [e['vel'] for e in ev]
+        flat = len(set(vels)) == 1
+        med = median(vels)
+        mel = [e for e in ev if e['v'] == 'mel']
+        gmean = sum(e['m'] for e in mel) / max(1, len(mel))
+        mq = [e['q'] for e in mel]
+        import bisect
+        def local_mean(q, w):
+            i, j = bisect.bisect_left(mq, q - w), bisect.bisect_right(mq, q + w)
+            seg = mel[i:j]
+            return sum(e['m'] for e in seg) / len(seg) if seg else gmean
+        for e in ev:
+            dyn = 0.6 if flat else min(1.0, max(0.25, 0.6 * e['vel'] / med))
+            bi = self.bar_of(e['q'])
+            b0 = self.bars[bi]
+            blen = (self.bars[bi + 1] if bi + 1 < len(self.bars) else self.length) - b0
+            pos = e['q'] - b0
+            beat = F(3, 2) if blen == F(3, 2) else F(1)  # 3/8 拍子は 1 小節 1 拍
+            if pos == 0:
+                met = 1.1
+            elif pos % beat == 0:
+                met = 1.03 if blen == 4 and pos == 2 else 1.0
+            elif pos % (beat / 2) == 0:
+                met = 0.94
+            else:
+                met = 0.9
+            span = blen * 2
+            con = 1.0
+            if e['v'] == 'mel':
+                con = min(1.18, max(0.85, 1 + 0.018 * (e['m'] - local_mean(e['q'], span))))
+            reg = min(1.15, max(0.87, 1 + 0.01 * (local_mean(e['q'], span * 2) - gmean)))
+            # フレーズの抑揚: 区切りの間を 0〜1 として、6 割あたりを山にする
+            k = bisect.bisect_right(self.phr, e['q'])
+            p0 = self.phr[k - 1] if k > 0 else F(0)
+            p1 = self.phr[k] if k < len(self.phr) else self.length
+            x = float((e['q'] - p0) / max(F(1), p1 - p0))
+            arc = 0.86 + 0.26 * (x / 0.6 if x < 0.6 else (1 - x) / 0.4)
+            lv = dyn * VOICE_GAIN[e['v']] * met * con * reg * arc
+            e['lay'] = min(range(len(LAYERS)), key=lambda k: abs(math.log(LAYERS[k] / lv)))
+
+    # ------------------------------------------------------------ テンポ
+    def _tempo(self):
+        ev, end = self.ev, self.length
+        base = self.base_tempo
+        def bpm_at(q):
+            v = base[0][1]
+            for bq, bv in base:
+                if bq > q:
+                    break
+                v = bv
+            return v
+        fac = {}  # 拍 (整数の 4 分音符位置) → 遅くする割合
+        # 曲の終わり: 最後の 2 小節でだんだん遅く
+        last_on = max(e['q'] for e in ev)
+        lastbar = self.bar_of(last_on)
+        start = self.bars[max(0, lastbar - 2)]
+        n = max(1, int(last_on - start))
+        for k in range(n + 1):
+            fac[int(start) + k] = 1 - 0.3 * (k / n) ** 1.5
+        # フレーズの区切りの手前 1 拍を少しだけ遅く
+        for c in self.cad:
+            if c < start and int(c) - 1 >= 0:
+                fac[int(c) - 1] = min(fac.get(int(c) - 1, 1), 0.92)
+        out = []
+        for q in range(int(end) + 1):
+            v = round(bpm_at(q) * fac.get(q, 1.0), 2)
+            if not out or out[-1][1] != v:
+                out.append((F(q), v))
+        # 拍の途中で変わる元のテンポ指定も残す
+        for bq, bv in base:
+            if bq != int(bq):
+                out.append((bq, round(bv * fac.get(int(bq), 1.0), 2)))
+        return sorted(out)
+
+    # ------------------------------------------------------------ 音の長さ (ピアノのペダル)
+    def _sustain(self, mode, ped):
+        ev = self.ev
+        if mode == 'midi':
+            ups = [q for q, dn in ped if not dn]
+            downs = sorted(ped)
+            import bisect
+            pq = [q for q, _ in downs]
+            for e in ev:
+                end = e['q'] + e['d']
+                i = bisect.bisect_right(pq, end) - 1
+                if i >= 0 and downs[i][1]:  # 離した時にペダルが踏まれていれば、次に離すまで響く
+                    nxt = [u for u in ups if u > end]
+                    if nxt:
+                        end = max(end, nxt[0])
+                e['sd'] = end - e['q']
+        elif mode == 'harm':
+            bass = sorted({e['q'] for e in ev if e['v'] == 'bass'})
+            import bisect
+            for e in ev:
+                i = bisect.bisect_right(bass, e['q'])
+                nxt = bass[i] if i < len(bass) else self.length
+                e['sd'] = max(e['d'], nxt - e['q'])
+        else:
+            for e in ev:
+                e['sd'] = e['d']
+
+
+def S(*a, **k):
+    return MidiSong(*a, **k)
+
+
+PIANO = {1: ('R', 'pf'), 2: ('L', 'pf')}
+STRINGS = {1: ('R', 'vn'), 2: ('A', 'st'), 3: ('A', 'st'), 4: ('A', 'st'), 5: ('L', 'vc')}
 SONGS = [
-    MidiSong('turkish', 'トルコ行進曲', 'W.A.モーツァルト', 'ピアノ・ソナタ第11番 イ長調 K.331 第3楽章',
-             'turkish.mid', segs=[(0, 256)], tempo=[(0, 132)], meas=2, pick=1,
-             tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             source='Mutopia #108 (Rune Zedeler, Chris Sawer) Public Domain'),
-    MidiSong('minute', '子犬のワルツ', 'F.ショパン', 'ワルツ 第6番 変ニ長調 Op.64-1',
-             'minute.mid', segs=[(0, 420)], tempo=[(0, 236)], meas=3,
-             tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             take={'H': {'mel': 0.12, 'bass': (0.3, 3)}, 'h': {'mel': 0.12, 'bass': (0.4, 3)}},
-             source='Mutopia #483 (Magnus Lewis-Smith) Public Domain'),
+    S('twinkle', 'きらきら星変奏曲', 'W.A.モーツァルト', '「ああ、お母さん聞いて」による 12 の変奏曲 K.265 より（主題・第1・2・12変奏）',
+      segs=[(368, 416), (0, 32), (36, 68), (576, 660, 3)],
+      tempo=[(368, 96), (0, 100), (36, 100), (576, 150)], meas=2,
+      tracks={k: ('R' if k % 2 else 'L', 'pf') for k in range(1, 27)}, pedal='none',
+      source='Mutopia #2236 (Jeffrey Olson, ギター二重奏版) Public Domain'),
+    S('joy', '歓喜の歌', 'L.v.ベートーヴェン', '交響曲第9番 第4楽章の主題（4 声の賛美歌版、2 節）',
+      segs=[(0, 64), (0, 64)], tempo=[(0, 96)], meas=4, tracks=PIANO, pedal='harm',
+      source='Mutopia #528 (Peter Chubb) Public Domain'),
+    S('canon', 'カノン', 'J.パッヘルベル', '3 つのヴァイオリンと通奏低音のためのカノン ニ長調（後半を省略）',
+      segs=[(0, 128), (216, 228)], tempo=[(0, 58)], meas=4,
+      tracks={1: ('R', 'vn'), 2: ('M', 'st'), 3: ('M', 'st'), 4: ('L', 'vc')},
+      source='Mutopia #2047 (Michael Fischer v. Mollard) CC BY 4.0'),
+    S('menuet', 'メヌエット ト長調', 'C.ペツォールト', 'BWV Anh.114（アンナ・マクダレーナ・バッハの音楽帳）',
+      segs=[(0, 192)], tempo=[(0, 126)], meas=3, tracks=PIANO, pedal='none',
+      source='Mutopia #75 (Allen Garvin) Public Domain'),
+    S('elise', 'エリーゼのために', 'L.v.ベートーヴェン', 'バガテル イ短調 WoO 59',
+      segs=[(0, F(375, 2))], tempo=[(0, 70)], meas=F(3, 2), pick=F(1, 2), pedal='harm', tracks=PIANO,
+      source='Mutopia #931 (Stelios Samelis) Public Domain'),
+    S('prelude', '平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調', 'J.S.バッハ', 'BWV 846',
+      segs=[(0, 140)], tempo=[(0, 66)], meas=4, tracks=PIANO, pedal='harm',
+      source='Mutopia #5 (Tobias Erbsland) Public Domain'),
+    S('mountain', '山の魔王の宮殿にて', 'E.グリーグ', '「ペール・ギュント」第1組曲 Op.46 より（ピアノ版）',
+      segs=[(0, 352)], tempo=[(0, 96, 176), (336, 176)], meas=4, tracks=PIANO, pedal='midi', charts='NHAI',
+      source='Mutopia #1888 (Coyau) Public Domain'),
+    S('turkish', 'トルコ行進曲', 'W.A.モーツァルト', 'ピアノ・ソナタ第11番 イ長調 K.331 第3楽章',
+      segs=[(0, 432)], tempo=[(0, 132)], meas=2, pick=1, tracks=PIANO, pedal='none',
+      source='Mutopia #108 (Rune Zedeler, Chris Sawer) Public Domain'),
+    S('minute', '子犬のワルツ', 'F.ショパン', 'ワルツ 第6番 変ニ長調 Op.64-1',
+      segs=[(0, 420)], tempo=[(0, 236)], meas=3, tracks=PIANO, pedal='midi',
+      take={'H': {'mel': 0.12, 'bass': (0.3, 3)}, 'h': {'mel': 0.12, 'bass': (0.4, 3)}},
+      source='Mutopia #483 (Magnus Lewis-Smith) Public Domain'),
     # 冒頭 1〜40 小節 → コーダ 119〜138 小節 (115〜118 小節は 37〜40 小節と同じなので自然につながる)
-    MidiSong('fantaisie', '幻想即興曲', 'F.ショパン', '即興曲 第4番 嬰ハ短調 Op.66（中間部を省略）',
-             'fantaisie.mid', segs=[(0, 160), (472, 552)], tempo=[(0, 160), (540, 112)], meas=4,
-             tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             source='Mutopia #1693 (Guy D. Lederfein) Public Domain'),
-    MidiSong('revolution', '革命のエチュード', 'F.ショパン', '練習曲 ハ短調 Op.10-12',
-             'revolutionary.mid', segs=[(0, 336)], tempo=[(0, 150)], meas=4,
-             tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             take={'N': {'mel': 0.25, 'bass': (0.3, 1)}, 'H': {'mel': 0.12, 'bass': (0.15, F(1, 2))},
-                   'n': {'mel': 0.3, 'bass': (0.4, 1)}, 'h': {'mel': 0.12, 'bass': (0.15, F(1, 2))}},
-             source='Mutopia #743 (Roland Goretzki) Public Domain'),
-    # 提示部 1〜64 小節 → 終結部 186〜201 小節
-    MidiSong('moonlight', '月光 第3楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第14番 嬰ハ短調 Op.27-2 第3楽章（展開部・再現部を省略）',
-             'moonlight3.mid', segs=[(0, 256), (740, 804)], tempo=[(0, 164), (752, 60), (760, 164)], meas=4,
-             tracks={1: ('R', 'pf'), 2: ('L', 'pf')},
-             source='Mutopia #276 (Stewart Holmes) CC BY-SA 2.5'),
-    MidiSong('winter', '四季「冬」第1楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ヘ短調 RV297 Op.8-4 第1楽章',
-             'winter1.mid', segs=[(0, 252)], tempo=[(0, 116)], meas=4,
-             tracks={1: ('R', 'vn'), 2: ('A', 'st'), 3: ('A', 'st'), 4: ('A', 'st'), 5: ('L', 'vc')},
-             source='Mutopia #351 CC BY-SA 3.0'),
-    MidiSong('summer', '四季「夏」第3楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ト短調 RV315 Op.8-2 第3楽章',
-             'summer3.mid', segs=[(0, 390)], tempo=[(0, 150)], meas=3,
-             tracks={1: ('R', 'vn'), 2: ('A', 'st'), 3: ('A', 'st'), 4: ('A', 'st'), 5: ('L', 'vc')},
-             source='Mutopia #336 CC BY-SA 3.0'),
+    S('fantaisie', '幻想即興曲', 'F.ショパン', '即興曲 第4番 嬰ハ短調 Op.66（中間部を省略）',
+      segs=[(0, 160), (472, 552)], tempo=[(0, 160), (540, 112)], meas=4, tracks=PIANO, pedal='midi',
+      source='Mutopia #1693 (Guy D. Lederfein) Public Domain'),
+    S('revolution', '革命のエチュード', 'F.ショパン', '練習曲 ハ短調 Op.10-12',
+      segs=[(0, 336)], tempo=[(0, 150)], meas=4, tracks=PIANO, pedal='harm',
+      take={'N': {'mel': 0.25, 'bass': (0.3, 1)}, 'H': {'mel': 0.12, 'bass': (0.15, F(1, 2))},
+            'n': {'mel': 0.3, 'bass': (0.4, 1)}, 'h': {'mel': 0.12, 'bass': (0.15, F(1, 2))}},
+      source='Mutopia #743 (Roland Goretzki) Public Domain'),
+    # 提示部 1〜64 小節 → 終結部 249〜264 小節 (252・253 小節は Adagio)
+    S('moonlight', '月光 第3楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第14番 嬰ハ短調 Op.27-2 第3楽章（展開部・再現部を省略）',
+      segs=[(0, 256), (992, 1056)], tempo=[(0, 164), (1004, 60), (1012, 164)], meas=4, tracks=PIANO,
+      pedal='midi', source='Mutopia #276 (Stewart Holmes) CC BY-SA 2.5'),
+    S('winter', '四季「冬」第1楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ヘ短調 RV297 Op.8-4 第1楽章',
+      segs=[(0, 252)], tempo=[(0, 116)], meas=4, tracks=STRINGS,
+      source='Mutopia #351 CC BY-SA 3.0'),
+    S('summer', '四季「夏」第3楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ト短調 RV315 Op.8-2 第3楽章',
+      segs=[(0, 390)], tempo=[(0, 150)], meas=3, tracks=STRINGS,
+      source='Mutopia #336 CC BY-SA 3.0'),
     # 主題と第1〜5変奏 → 第11変奏とフィナーレ
-    MidiSong('caprice24', 'カプリース第24番', 'N.パガニーニ', '24のカプリース Op.1 より（第6〜10変奏を省略）',
-             'caprice24.mid', segs=[(0, 192), (350, 410)], tempo=[(0, 112)], meas=2,
-             tracks={1: ('R', 'vn')},
-             source='Mutopia #2000 (Samuel Rummel) CC BY-SA 4.0'),
+    S('caprice24', 'カプリース第24番', 'N.パガニーニ', '24のカプリース Op.1 より（第6〜10変奏を省略）',
+      segs=[(0, 192), (350, 410)], tempo=[(0, 112)], meas=2, tracks={1: ('R', 'vn')},
+      source='Mutopia #2000 (Samuel Rummel) CC BY-SA 4.0'),
     # トッカータ部分 (フーガの手前まで)
-    MidiSong('toccata', 'トッカータとフーガ ニ短調', 'J.S.バッハ', 'BWV 565 より トッカータ',
-             'toccata.mid', segs=[(0, 120)], tempo=[(0, 58), (12, 84), (44, 76), (112, 56)], meas=4,
-             tracks={1: ('R', 'og'), 2: ('M', 'og'), 3: ('P', 'og')},
-             source='Mutopia #1780 Public Domain'),
+    S('toccata', 'トッカータとフーガ ニ短調', 'J.S.バッハ', 'BWV 565 より トッカータ',
+      segs=[(0, 120)], tempo=[(0, 58), (12, 84), (44, 76), (112, 56)], meas=4,
+      tracks={1: ('R', 'og'), 2: ('M', 'og'), 3: ('P', 'og')},
+      source='Mutopia #1780 Public Domain'),
 ]
