@@ -516,6 +516,22 @@ html[data-skin=score] .sc b{color:#e8c878}
 html[data-skin=score] #hud .ic,html[data-skin=score] #pause .btn.pri,html[data-skin=score] #res .btn.pri{border:1px solid #000;border-image:none;background:linear-gradient(#36302a,#120f0d 70%,#1d1916);color:#e8c878;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #000;transition:transform .08s,box-shadow .08s}
 html[data-skin=score] #pause .btn:not(.pri),html[data-skin=score] #res .btn:not(.pri){border:1px solid #b9aa8a;border-image:none;background:linear-gradient(#fffdf6,#f1e8d4 75%,#e2d5b6);color:var(--fg);box-shadow:inset 0 -5px 0 rgba(170,150,110,.28),0 3px 0 #a8916a;transition:transform .08s,box-shadow .08s}
 html[data-skin=score] #hud .ic:active,html[data-skin=score] #pause .btn:active,html[data-skin=score] #res .btn:active{transform:translateY(3px);box-shadow:0 0 0 #000}
+/* ---------- 結果: クリアかどうかのはんこ、数字の数え上げ、判定の棒が順に伸びる ---------- */
+.stamp{width:fit-content;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 22px 6px;border:3px double currentColor;transform:rotate(-4deg);line-height:1;color:var(--mut)}
+.stamp b{font:800 26px/1 var(--disp);letter-spacing:.14em;padding-left:.14em}
+.stamp small{font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.85}
+.stamp.ok{color:#c0392b}.stamp.fc{color:#c79a3a}
+html[data-skin=score] .stamp{mix-blend-mode:multiply;background:radial-gradient(ellipse at 40% 45%,rgba(255,255,255,0) 60%,rgba(255,255,255,.35) 100%)}
+html[data-skin=score] .stamp.ok{color:#b3261e}html[data-skin=score] .stamp.fc{color:#a8781a}html[data-skin=score] .stamp.ng,html[data-skin=score] .stamp.demo{color:#5f574c}
+.stamp.in{animation:stampIn .42s cubic-bezier(.3,1.45,.5,1) both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.3) rotate(-15deg)}55%{opacity:1;transform:scale(.93) rotate(-3deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
+#res .card.thump{animation:thump .28s ease}
+@keyframes thump{25%{transform:translateY(3px) scale(.995)}}
+#res[data-kind=ng] .rk>b{color:var(--mut)}
+#res:not([hidden]) .bar i span{transform-origin:left;animation:barIn .55s cubic-bezier(.2,.7,.2,1) both}
+#res:not([hidden]) .bar:nth-child(1) i span{animation-delay:.2s}#res:not([hidden]) .bar:nth-child(2) i span{animation-delay:.3s}#res:not([hidden]) .bar:nth-child(3) i span{animation-delay:.4s}#res:not([hidden]) .bar:nth-child(4) i span{animation-delay:.5s}#res:not([hidden]) .bar:nth-child(5) i span{animation-delay:.6s}
+@keyframes barIn{from{transform:scaleX(0)}}
+#res:not([hidden]) #rn:not([hidden]){animation:fade .4s ease both}
 /* キーの印: ボタンの右上に小さく。キーボードのある画面 (マウスで操作する画面) だけ出す */
 .kh,.keyh{display:none}
 @media (hover:hover) and (pointer:fine){
@@ -682,6 +698,7 @@ html[data-skin=score] #hud .ic:active,html[data-skin=score] #pause .btn:active,h
 <section id="res" class="ov ctr" hidden>
   <div class="card">
     <p class="rt" id="rt"></p>
+    <div class="stamp" id="rstamp" hidden><b id="rst"></b><small id="rss"></small></div>
     <div class="rk"><b id="rk">AAA</b><div><span class="lamp" id="rl"></span><strong id="rs">0</strong><small id="rr"></small><em id="rn" hidden>自己ベスト更新</em></div></div>
     <div class="bars" id="bars"></div>
     <p class="mc" id="mc"></p>
@@ -735,16 +752,18 @@ const VOCAB={
   gauge:{aeasy:'ASSIST EASY',easy:'EASY',normal:'NORMAL',hard:'HARD',exhard:'EX-HARD'},
   rank:['VERY HARD','HARD','NORMAL','EASY'],grade:true,k:'K',kName:'KEYS',scr:' + SCRATCH',
   tbl:['BPM','NOTES','TOTAL','JUDGE','LENGTH','AVG n/s','PEAK n/s','LN'],
+  stamp:{fc:'FULL COMBO',ok:'CLEAR',ng:'FAILED',fail:'FAILED'},
   t:{brand:'KEYSOUND BMS PLAYER',bmsTab:'BMS',myFiles:'手持ちの BMS',fileKinds:'BMS / BME / BML / PMS ファイル',pickFiles:'手持ちの BMS / BME / BML / PMS',folder:'FOLDER',keys:'KEYS',all:'ALL',songs:n=>n+' SONGS',sortBy:d=>d+' LV',random:'RANDOM',gauge:'GAUGE',hs:'HI-SPEED',sud:'SUDDEN+',
    auto:'AUTO',autoJ:'オート',play:'PLAY',ex:'EX SCORE',dj:'DJ LEVEL',pb:'PERSONAL BEST',dens:'NOTES DENSITY',preview:'PREVIEW',lampT:'クリアランプ',rateT:'スコアレート',notes:'NOTES',gaugeTab:'ゲージ',step3:'ノーツが線に重なったら叩く',randN:'配置オプション',gaugeN:'ゲージ',hsN:'ハイスピード',sudN:'SUDDEN+（上を隠す）',exNote:'点の合計。8/9 以上で AAA'}},
  score:{diff:['?','pp','p','mf','f','ff'],read:['?','ピアニッシモ','ピアノ','メゾフォルテ','フォルテ','フォルティッシモ'],ds:['?','pp','p','mf','f','ff'],
-  lamp:['未演奏','途中で終了','クリア（サポート）','クリア（甘め）','クリア','クリア（辛口）','クリア（激辛）','ノーミス'],
+  lamp:['未演奏','未クリア','クリア（サポート）','クリア（甘め）','クリア','クリア（辛口）','クリア（激辛）','ノーミス'],
   lampS:['未演奏','未クリア','クリア','クリア','クリア','クリア','クリア','ノーミス'],
   judge:['♢JUST','JUST','GOOD','NEAR','MISS'],judgeDraw:['JUST','JUST','GOOD','NEAR','MISS'],fast:'FAST',slow:'SLOW',
   rand:{off:'そのまま',mirror:'左右反転',random:'ランダム',rran:'ずらす',sran:'ばらばら'},
   gauge:{aeasy:'サポート',easy:'甘め',normal:'普通',hard:'辛口',exhard:'激辛'},
   rank:['とてもせまい','せまい','ふつう','ひろい'],grade:false,k:'鍵',kName:'鍵',scr:' ＋ スクラッチ',
   tbl:['テンポ','音の数','回復量','判定','長さ','平均 音/秒','最大 音/秒','長押し'],
+  stamp:{fc:'ノーミス',ok:'クリア',ng:'クリアならず',fail:'途中で終了'},
   t:{brand:'',bmsTab:'読み込み',myFiles:'手持ちの譜面',fileKinds:'譜面ファイル（.bms / .bme / .bml / .pms）',pickFiles:'手持ちの譜面ファイル（.bms / .bme / .bml / .pms）',folder:'フォルダ',keys:'鍵盤',all:'すべて',songs:n=>n+' 曲',sortBy:d=>d+' 順',random:'並び',gauge:'クリア条件',hs:'速さ',sud:'上を隠す',
    auto:'おてほん',autoJ:'おてほん',play:'プレイ',ex:'スコア',dj:'正確さ',pb:'自己ベスト',dens:'音の密度',preview:'プレビュー',lampT:'記録',rateT:'正確さ',notes:'音',gaugeTab:'クリア条件',step3:'落ちてくる音が線に重なったら弾く',randN:'並び（鍵盤の入れ替え）',gaugeN:'クリア条件',hsN:'速さ',sudN:'上を隠す',exNote:'点の合計。満点に対する割合が「正確さ」'}}
 };
@@ -972,6 +991,7 @@ const SFX={
  close:()=>page(ac.currentTime,false),
  play:()=>pianoChord(ac.currentTime),
  back:()=>click(ac.currentTime,.36,2300,.022),
+ stamp:k=>{const t=ac.currentTime;click(t,.8,650,.07);click(t+.01,.5,1400,.03);if(k=='ok'||k=='fc')pianoChord(t+.08)},
 };
 function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
 // 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
@@ -1441,6 +1461,16 @@ function finish(){
  $('bars').innerHTML=V.judge.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${(SK.jbar||SK.jc)[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
  $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
  $('hud').hidden=true;$('res').hidden=false;bgmUpdate();
+ // クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)
+ const kind=demo?'demo':fc?'fc':clear?'ok':'ng',rs=$('res'),stp=$('rstamp'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ $('rst').textContent=demo?V.t.autoJ:kind=='ng'&&G.failed?V.stamp.fail:V.stamp[kind];$('rss').textContent=demo?'':V.gauge[S.gauge];
+ rs.dataset.kind=kind;stp.className='stamp '+kind;stp.hidden=true;$('rn').hidden=true;
+ const rkT=$('rk').textContent,rsT=G.ex;
+ if(!still){const t0=performance.now(),D=900,ease=x=>1-Math.pow(1-x,3);
+  const step=()=>{if(rs.hidden)return;const e=ease(Math.min(1,(performance.now()-t0)/D));
+   if(!V.grade)$('rk').textContent=(rate*100*e).toFixed(1)+'%';$('rs').textContent=Math.round(rsT*e);
+   if(e<1)requestAnimationFrame(step);else{$('rk').textContent=rkT;$('rs').textContent=rsT}};step()}
+ clearTimeout(finish.tm);finish.tm=setTimeout(()=>{if(rs.hidden||G.mode!='result')return;stp.hidden=false;void stp.offsetWidth;if(!still){stp.classList.add('in');const cd=rs.querySelector('.card');cd.classList.remove('thump');void cd.offsetWidth;cd.classList.add('thump')}sfx('stamp',kind);$('rn').hidden=!nb},still?0:1000);
 }
 
 /* ================= 描画 ================= */
