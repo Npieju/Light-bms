@@ -72,7 +72,7 @@ python3 -m http.server 8000
 | ヴェネツィアの舟歌（F.メンデルスゾーン） | ☆3 | ☆4 | ☆3 | ☆4 | — | — | ☆4 | — |
 | 1月「炉端にて」（P.チャイコフスキー） | ☆3 | ☆5 | ☆3 | ☆5 | — | — | ☆5 | — |
 | 古いフランスの歌（P.チャイコフスキー） | ☆2 | ☆3 | ☆3 | ☆3 | — | — | ☆3 | — |
-| 即興曲 変ト長調（F.シューベルト） | ☆3 | ☆8 | ☆3 | ☆8 | — | — | ☆8 | — |
+| 即興曲 変ト長調 Op.90-3（F.シューベルト） | ☆3 | ☆8 | ☆3 | ☆8 | — | — | ☆8 | — |
 | アラベスク 第2番（C.ドビュッシー） | ☆4 | ☆7 | ☆4 | ☆7 | ☆10 | — | ☆7 | ☆10 |
 | 楽興の時 第3番（F.シューベルト） | ☆3 | ☆6 | ☆3 | ☆6 | — | — | ☆6 | — |
 | ワルツ 第15番（J.ブラームス） | ☆4 | ☆7 | ☆4 | ☆7 | — | — | ☆7 | — |
@@ -107,9 +107,9 @@ python3 -m http.server 8000
 | 四季「夏」第1楽章（A.ヴィヴァルディ） | ☆4 | ☆7 | ☆6 | ☆7 | ☆12 | — | ☆7 | ☆12 |
 | 四季「春」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆5 | ☆4 | ☆5 | ☆9 | — | ☆5 | ☆9 |
 | 四季「秋」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
-| 即興曲 変ホ長調（F.シューベルト） | ☆4 | ☆7 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
-| 即興曲 変イ長調（F.シューベルト） | ☆3 | ☆5 | ☆5 | ☆5 | ☆12 | — | ☆5 | ☆12 |
-| 即興曲 変イ長調（F.シューベルト） | ☆2 | ☆4 | ☆2 | ☆4 | — | — | ☆4 | — |
+| 即興曲 変ホ長調 Op.90-2（F.シューベルト） | ☆4 | ☆7 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 即興曲 変イ長調 Op.90-4（F.シューベルト） | ☆3 | ☆5 | ☆5 | ☆5 | ☆12 | — | ☆5 | ☆12 |
+| 即興曲 変イ長調 Op.142-2（F.シューベルト） | ☆2 | ☆4 | ☆2 | ☆4 | — | — | ☆4 | — |
 | スケルツォ ホ短調（F.メンデルスゾーン） | ☆3 | ☆7 | ☆5 | ☆7 | ☆12 | — | ☆7 | ☆12 |
 | 交響曲第25番 第1楽章（W.A.モーツァルト） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 | ピアノ・ソナタ ハ短調 第1楽章（W.A.モーツァルト） | ☆3 | ☆6 | ☆4 | ☆7 | ☆11 | — | ☆7 | ☆11 |
@@ -268,7 +268,7 @@ python3 -m http.server 8000
 | ヴェネツィアの舟歌 | [#1679](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1679) | Ryan Prince | CC BY 3.0 |
 | 1月「炉端にて」 | [#1171](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1171) | Till Rettig | Public Domain |
 | 古いフランスの歌 | [#2080](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080) | David McNamara | Public Domain |
-| 即興曲 変ト長調 | [#1193](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193) | Ph. Raynaud | Public Domain |
+| 即興曲 変ト長調 Op.90-3 | [#1193](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1193) | Ph. Raynaud | Public Domain |
 | アラベスク 第2番 | [#1994](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1994) | Knute Snortum | CC BY-SA 4.0 |
 | 楽興の時 第3番 | [#1023](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023) | Claude Chaudron | Public Domain |
 | ワルツ 第15番 | [#794](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794) | Brian D. Rude | Public Domain |
@@ -303,9 +303,9 @@ python3 -m http.server 8000
 | 四季「夏」第1楽章 | [#336](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=336) | Mutopia Project | CC BY-SA 3.0 |
 | 四季「春」第3楽章 | [#301](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=301) | Mutopia Project | CC BY-SA 3.0 |
 | 四季「秋」第1楽章 | [#350](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=350) | Mutopia Project | CC BY-SA 3.0 |
-| 即興曲 変ホ長調 | [#1551](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551) | Ph. Raynaud | Public Domain |
-| 即興曲 変イ長調 | [#1552](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552) | Ph. Raynaud | Public Domain |
-| 即興曲 変イ長調 | [#1195](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1195) | Ph. Raynaud | Public Domain |
+| 即興曲 変ホ長調 Op.90-2 | [#1551](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1551) | Ph. Raynaud | Public Domain |
+| 即興曲 変イ長調 Op.90-4 | [#1552](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1552) | Ph. Raynaud | Public Domain |
+| 即興曲 変イ長調 Op.142-2 | [#1195](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1195) | Ph. Raynaud | Public Domain |
 | スケルツォ ホ短調 | [#1653](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1653) | Andrew C. Norman | Public Domain |
 | 交響曲第25番 第1楽章 | [#1380](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1380) | Stelios Samelis | Public Domain |
 | ピアノ・ソナタ ハ短調 第1楽章 | [#356](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=356) | Will Oram | Public Domain |
