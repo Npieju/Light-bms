@@ -78,6 +78,7 @@ python3 -m http.server 8000
 - キーボード: `↑ ↓` で曲、`← →` で難易度、`Enter` で演奏、`A` でオート。
 - スキンは「設定 → 表示 → スキン」で選べます。
   - 楽譜（標準）: 紙とインクの見た目。BMS の呼び方を使わず、難易度は強弱記号（p → mf → f → ff の順に難しい）、判定は「♢JUST / JUST / GOOD / NEAR / MISS」（プレイ中はどちらも JUST と出し、♢JUST は白い文字で光らせる）、ゲージは「クリア条件」、評価は DJ LEVEL ではなく「正確さ（%）」で出します。
+    見た目は古い本です。選曲画面は革の表紙の上に開いた羊皮紙の見開きで、ページには縁の焼け・しみ・折り目があり、右下の角は折ってあります。選んだ曲には蛍光ペンを引き、選んだ難易度は鉛筆で丸を付けます。プレイオプションは付箋です。
   - LUMEN: 墨色と罫線。CLASSIC: 最初の配色。この 2 つは NORMAL / HYPER / PGREAT などの BMS の呼び方です。
   スキンを足すときは、`index.html` の CSS に `html[data-skin=名前]{…}`（色・書体・角の丸み）を、スクリプトの `SKINS` にキャンバス（レーン・ノーツ・鍵盤・判定）の色と、使う言葉づかい（`VOCAB` の `bms` か `score`、または新しく足したもの）を 1 つ追加します。
 - ボタンを押したとき、曲や難易度を選んだとき、パネルを開いたときに軽く動きます（OS の「視差効果を減らす」設定では動きません）。
@@ -91,6 +92,7 @@ python3 -m http.server 8000
 - `tools/midi_songs.py` — 高速クラシックの曲定義（使う区間・テンポ・トラックの役割と楽器）。MIDI は `tools/midi/`
 - `tools/make_samples.py` — キー音 wav の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
 - `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
+- `tools/make_paper.py` — 楽譜スキンの紙・革・蛍光ペンのテクスチャ `img/*.webp` を作る（乱数の種は固定なので毎回同じ画像になる）
 - `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て）
 
 キー音の名前は `f<MIDI>.wav`（メロディ）、`h<MIDI>.wav`（ハモり）、`m<MIDI>.wav`（バス）、`a<MIDI>.wav`（伴奏）。
