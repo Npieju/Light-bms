@@ -62,7 +62,10 @@ DIFFS = {
 }
 
 
-def pick_playable(ev, b2t, take):
+MAXCHORD = {4: 2, 5: 3, 7: 4, 9: 4}
+
+
+def pick_playable(ev, b2t, take, maxchord=4):
     last = {}
     for e in sorted(ev, key=lambda e: (e['q'], -e['m'])):
         e['t'] = b2t(e['q'])
@@ -79,6 +82,17 @@ def pick_playable(ev, b2t, take):
             continue
         e['play'] = True
         last[e['v']] = e['t']
+    # 同時に叩く音は多くても maxchord 個まで (オーケストラの全合奏などで 6〜8 音の和音にしない)。
+    # 旋律 > バス > 内声 > 伴奏 の順に、同じ声部なら外側の音 (高い/低い) を残す
+    groups = {}
+    for e in ev:
+        if e['play']:
+            groups.setdefault(e['q'], []).append(e)
+    for g in groups.values():
+        if len(g) > maxchord:
+            g.sort(key=lambda e: (PRIO[e['v']], -e['m'] if e['v'] != 'bass' else e['m']))
+            for e in g[maxchord:]:
+                e['play'] = False
 
 
 def assign(notes, rng, beam=48):
@@ -171,7 +185,7 @@ PMSLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in PMSCH.items()}
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
 DUR = [0.25, 0.8, 2.4, 4.8]
-INST_ORDER = ['p', 'vn', 'st', 'vc', 'og']
+INST_ORDER = ['p', 'vn', 'va', 'vc', 'cb', 'st', 'og', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'ti']
 
 
 PDUR = [0.35, 1.0, 2.2]  # ピアノの長さの段階 (これより長いものは自然に減衰するまで)
@@ -202,7 +216,7 @@ def build(song, dk):
     tempo = [(b + lead if b > 0 else b, v) for b, v in song.tempo]
     b2t = tmap(tempo)
     take = song.take.get(dk) or song.take.get(TAKE_ALIAS.get(dk)) or D['take']
-    pick_playable(ev, b2t, take)
+    pick_playable(ev, b2t, take, MAXCHORD[D['keys']])
     play = sorted((e for e in ev if e['play']), key=lambda e: e['t'])
     for e in play:
         e['ln'] = e['v'] in ('mel', 'mel2') and e['d'] >= 2
@@ -299,20 +313,32 @@ def build(song, dk):
     return name, samples
 
 
-def main():
+def main(ids):
+    """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
+    最後に、全曲の譜面ファイルから一覧 (bms/index.json) と使うキー音 (tools/samples.txt) を書く"""
     OUT.mkdir(exist_ok=True)
+    known = {s.id for s in SONGS}
     for f in list(OUT.glob('*.bms')) + list(OUT.glob('*.bme')) + list(OUT.glob('*.pms')):
-        f.unlink()
-    index, need = [], set()
+        sid = f.name.rsplit('_', 1)[0]
+        if sid not in known or (ids and sid in ids) or not ids:
+            f.unlink()
+    for s in SONGS:
+        if not ids or s.id in ids:
+            for dk in s.charts + 'nhpq':
+                build(s, dk)
+    index, need, missing = [], set(), []
     for s in SONGS:
         for dk in s.charts + 'nhpq':
-            name, samples = build(s, dk)
+            name = s.id + FILE[dk]
+            if not (OUT / name).exists():
+                missing.append(name); continue
             index.append(name)
-            need |= set(samples)
+            need |= {w.rsplit('.', 1)[0] for w in re.findall(r'#WAV\w\w (\S+)', (OUT / name).read_bytes().decode('cp932'))}
     (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
-    print(len(need), 'samples total')
+    print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(sys.argv[1:])

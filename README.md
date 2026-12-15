@@ -22,22 +22,40 @@ python3 -m http.server 8000
 
 | 曲 | 4KEY NORMAL | 4KEY HYPER | NORMAL (5KEY) | HYPER (7KEY) | ANOTHER (7KEY) | INSANE (7KEY+スクラッチ) | 9KEY HYPER | 9KEY ANOTHER |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ジムノペディ 第1番（E.サティ） | ☆1 | ☆2 | ☆1 | ☆2 | ☆3 | — | ☆2 | ☆3 |
+| 月の光（C.ドビュッシー） | ☆2 | ☆2 | ☆2 | ☆2 | ☆5 | — | ☆2 | ☆5 |
+| G線上のアリア（J.S.バッハ） | ☆2 | ☆4 | ☆2 | ☆4 | ☆9 | — | ☆4 | ☆9 |
+| アヴェ・マリア（C.グノー） | ☆1 | ☆2 | ☆1 | ☆2 | ☆7 | — | ☆2 | ☆7 |
+| ノクターン 第2番（F.ショパン） | ☆2 | ☆5 | ☆3 | ☆5 | ☆7 | — | ☆5 | ☆7 |
+| 月光 第1楽章（L.v.ベートーヴェン） | ☆3 | ☆4 | ☆3 | ☆4 | ☆5 | — | ☆4 | ☆5 |
+| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調（J.S.バッハ） | ☆3 | ☆5 | ☆5 | ☆5 | ☆6 | — | ☆5 | ☆6 |
+| カノン（J.パッヘルベル） | ☆4 | ☆6 | ☆4 | ☆6 | ☆11 | — | ☆6 | ☆11 |
+| エリーゼのために（L.v.ベートーヴェン） | ☆3 | ☆6 | ☆5 | ☆6 | ☆10 | — | ☆6 | ☆10 |
 | きらきら星変奏曲（W.A.モーツァルト） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 | 歓喜の歌（L.v.ベートーヴェン） | ☆2 | ☆4 | ☆2 | ☆4 | ☆7 | — | ☆4 | ☆7 |
-| カノン（J.パッヘルベル） | ☆4 | ☆6 | ☆4 | ☆6 | ☆11 | — | ☆6 | ☆11 |
 | メヌエット ト長調（C.ペツォールト） | ☆3 | ☆6 | ☆4 | ☆6 | ☆6 | — | ☆6 | ☆6 |
-| エリーゼのために（L.v.ベートーヴェン） | ☆3 | ☆6 | ☆5 | ☆6 | ☆10 | — | ☆6 | ☆10 |
-| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調（J.S.バッハ） | ☆3 | ☆5 | ☆5 | ☆5 | ☆6 | — | ☆5 | ☆6 |
-| 山の魔王の宮殿にて（E.グリーグ） | ☆3 | ☆7 | ☆4 | ☆8 | ☆12 | ★3 | ☆8 | ☆12 |
+| アラベスク 第1番（C.ドビュッシー） | ☆2 | ☆5 | ☆3 | ☆5 | ☆7 | — | ☆5 | ☆7 |
+| インヴェンション 第1番（J.S.バッハ） | ☆3 | ☆7 | ☆4 | ☆7 | ☆10 | — | ☆7 | ☆10 |
+| 美しく青きドナウ（J.シュトラウス2世） | ☆3 | ☆4 | ☆3 | ☆6 | ☆7 | — | ☆6 | ☆7 |
+| アイネ・クライネ・ナハトムジーク（W.A.モーツァルト） | ☆3 | ☆7 | ☆5 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| ジ・エンターテイナー（S.ジョプリン） | ☆3 | ☆7 | ☆3 | ☆7 | ☆12 | — | ☆7 | ☆12 |
+| メイプル・リーフ・ラグ（S.ジョプリン） | ☆4 | ☆8 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 四季「春」第1楽章（A.ヴィヴァルディ） | ☆4 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 結婚行進曲（F.メンデルスゾーン） | ☆3 | ☆5 | ☆3 | ☆5 | ☆12 | — | ☆5 | ☆12 |
 | トルコ行進曲（W.A.モーツァルト） | ☆3 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| トッカータとフーガ ニ短調（J.S.バッハ） | ☆3 | ☆6 | ☆4 | ☆6 | ☆12 | — | ☆6 | ☆12 |
+| 山の魔王の宮殿にて（E.グリーグ） | ☆3 | ☆7 | ☆4 | ☆8 | ☆12 | ★2 | ☆8 | ☆12 |
 | 子犬のワルツ（F.ショパン） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
 | 幻想即興曲（F.ショパン） | ☆5 | ☆8 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
-| 革命のエチュード（F.ショパン） | ☆5 | ☆9 | ☆5 | ☆9 | ☆12 | — | ☆9 | ☆12 |
-| 月光 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 | 四季「冬」第1楽章（A.ヴィヴァルディ） | ☆5 | ☆11 | ☆5 | ☆11 | ☆12 | — | ☆11 | ☆12 |
 | 四季「夏」第3楽章（A.ヴィヴァルディ） | ☆4 | ☆9 | ☆7 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 月光 第3楽章（L.v.ベートーヴェン） | ☆4 | ☆7 | ☆4 | ☆8 | ☆12 | — | ☆8 | ☆12 |
+| 革命のエチュード（F.ショパン） | ☆5 | ☆9 | ☆5 | ☆9 | ☆12 | — | ☆9 | ☆12 |
 | カプリース第24番（N.パガニーニ） | ☆4 | ☆8 | ☆5 | ☆8 | ☆11 | — | ☆8 | ☆11 |
-| トッカータとフーガ ニ短調（J.S.バッハ） | ☆3 | ☆6 | ☆4 | ☆6 | ☆12 | — | ☆6 | ☆12 |
+| 黒鍵のエチュード（F.ショパン） | ☆5 | ☆10 | ☆5 | ☆10 | ☆12 | — | ☆10 | ☆12 |
+| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ短調（J.S.バッハ） | ☆5 | ☆11 | ☆5 | ☆11 | ☆12 | — | ☆11 | ☆12 |
+| 運命（L.v.ベートーヴェン） | ☆4 | ☆8 | ☆4 | ☆9 | ☆12 | — | ☆9 | ☆12 |
+| 新世界より 第4楽章（A.ドヴォルザーク） | ☆3 | ☆8 | ☆5 | ☆8 | ☆12 | — | ☆8 | ☆12 |
 
 - 4KEY NORMAL / HYPER: スマホ向けの 4 列。NORMAL はメロディ、HYPER はメロディ全部と拍の頭のバス。4KEY の譜面は 1〜4 列（チャンネル 11〜14）だけを使うので、4KEY に対応していない BMS プレイヤーでは 5 列目が空の 5KEY として表示されます。
 - NORMAL: メロディだけを叩く（速い音は間引いて自動演奏）。
@@ -60,9 +78,11 @@ python3 -m http.server 8000
   （設定の「スクロール: 一定の速さ」にすると、ノーツの流れる速さは変わりません）
 - 音の長さ: ピアノはペダル記号（無い曲は次のバスまで）で響かせ、スタッカートは短く止めます
 
-長い曲は区間をつないでいます（幻想即興曲・月光は中間部を、カプリースは第6〜10変奏を省略、カノンは後半を省略、トッカータとフーガはトッカータ部分のみ）。
-きらきら星変奏曲は主題・第1・2・12変奏で、楽譜はギター二重奏版（音はピアノ）。歓喜の歌は 4 声の賛美歌版を 2 回（2 節）です。
-カノンとヴィヴァルディとパガニーニはヴァイオリンと弦楽合奏、バッハのトッカータはパイプオルガンのキー音です。
+長い曲は区間をつないでいます（どこを省いたかは各曲のサブタイトルに書いてあります）。
+きらきら星変奏曲は主題・第1・2・12変奏で、楽譜はギター二重奏版（音はピアノ）。歓喜の歌は 4 声の賛美歌版を 2 回（2 節）、美しく青きドナウはピアノ版の主題を 2 回です。
+キー音は、ピアノ曲はピアノ、弦楽の曲はヴァイオリン・ヴィオラ・チェロ・コントラバス・弦楽合奏、オルガン曲はパイプオルガン。
+交響曲（運命・新世界より）はフルート・オーボエ・クラリネット・ファゴット・ホルン・トランペット・トロンボーン・ティンパニと弦楽で鳴らし、
+旋律は「その瞬間に旋律を受け持つ楽器のうち一番強く鳴っている音」を選んでいます。
 
 難易度は「自分で叩く音」を変えています（叩かない音は自動で鳴ります）。
 レーン配置はビームサーチで決めていて、音の高さと左右の対応、旋律の上下とレーンの動き、速い縦連の回避、ロングノーツ中のレーン占有を評価します。
@@ -109,10 +129,11 @@ python3 -m http.server 8000
 - `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て。キー音を作ったあとに実行）
 
 作り直す順番: `render_ly.py` → `gen_charts.py` → `make_samples.py` → `make_gm_samples.py` → `make_bgm.py`。
+`gen_charts.py` は時間がかかる（全曲で 30 分ほど）ので、`python3 tools/gen_charts.py fate newworld` のように曲を指定して作り直せます。
 
 キー音は FLAC（劣化なしで WAV の半分ほどの大きさ）。
 ピアノは `p<強さ 0〜6><長さ><MIDI>.flac`（長さ: `a`=0.35 秒、`b`=1.0 秒、`c`=2.2 秒で止める、`d`=自然に減衰するまで）。
-ピアノ以外は `<楽器><MIDI><長さ><強さ 0〜2>.flac`（楽器: `vn` ヴァイオリン、`st` 弦楽合奏、`vc` チェロ、`og` オルガン。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。
+ピアノ以外は `<楽器><MIDI><長さ><強さ 0〜2>.flac`（楽器: `vn` ヴァイオリン、`va` ヴィオラ、`vc` チェロ、`cb` コントラバス、`st` 弦楽合奏、`og` オルガン、`fl` `ob` `cl` `bn` 木管、`hr` `tp` `tb` 金管、`ti` ティンパニ。長さ: `a`=0.25 秒、`b`=0.8 秒、`c`=2.4 秒、`d`=4.8 秒）。
 
 ## クレジット
 
@@ -126,22 +147,39 @@ python3 -m http.server 8000
 
 | 曲 | Mutopia | 浄書 | ライセンス |
 | --- | --- | --- | --- |
-| きらきら星変奏曲 | [#2236](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2236) | Jeffrey Olson（ギター二重奏版） | Public Domain |
-| 歓喜の歌 | [#528](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) | Peter Chubb | Public Domain |
-| カノン | [#2047](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2047) | Michael Fischer v. Mollard | CC BY 4.0 |
-| メヌエット ト長調 | [#75](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) | Allen Garvin | Public Domain |
-| エリーゼのために | [#931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Stelios Samelis | Public Domain |
+| ジムノペディ 第1番 | [#37](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37) | Evin Robertson | Public Domain |
+| 月の光 | [#1778](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778) | Keith OHara | Public Domain |
+| G線上のアリア | [#242](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=242) | jeff covey | CC BY-SA 3.0 |
+| アヴェ・マリア | [#2167](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2167) | Yann Leprince | Public Domain |
+| ノクターン 第2番 | [#1590](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1590) | Renato Biolcati Rinaldi | CC BY-SA 3.0 |
+| 月光 第1楽章 | [#276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Stewart Holmes | CC BY-SA 2.5 |
 | 平均律クラヴィーア曲集 第1巻 前奏曲 ハ長調 | [#5](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5) | Tobias Erbsland | Public Domain |
-| 山の魔王の宮殿にて | [#1888](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) | Coyau | Public Domain |
+| カノン | [#2047](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2047) | Michael Fischer v. Mollard | CC BY 4.0 |
+| エリーゼのために | [#931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) | Stelios Samelis | Public Domain |
+| きらきら星変奏曲 | [#2236](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2236) | Jeffrey Olson, ギター二重奏版 | Public Domain |
+| 歓喜の歌 | [#528](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) | Peter Chubb | Public Domain |
+| メヌエット ト長調 | [#75](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) | Allen Garvin | Public Domain |
+| アラベスク 第1番 | [#1777](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) | Keith OHara | Public Domain |
+| インヴェンション 第1番 | [#40](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=40) | jeff covey | CC BY-SA 3.0 |
+| 美しく青きドナウ | [#519](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=519) | Nikos Kouremenos | CC BY-SA 4.0 |
+| アイネ・クライネ・ナハトムジーク | [#900](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=900) | Mutopia Project | Public Domain |
+| ジ・エンターテイナー | [#263](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=263) | Chris Sawer | Public Domain |
+| メイプル・リーフ・ラグ | [#23](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=23) | Chris Sawer | Public Domain |
+| 四季「春」第1楽章 | [#301](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=301) | Mutopia Project | CC BY-SA 3.0 |
+| 結婚行進曲 | [#2198](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2198) | Alexander Brock | CC BY-SA 4.0 |
 | トルコ行進曲 | [#108](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) | Rune Zedeler, Chris Sawer | Public Domain |
+| トッカータとフーガ ニ短調 | [#1780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Mutopia Project | Public Domain |
+| 山の魔王の宮殿にて | [#1888](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) | Coyau | Public Domain |
 | 子犬のワルツ | [#483](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) | Magnus Lewis-Smith | Public Domain |
 | 幻想即興曲 | [#1693](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) | Guy D. Lederfein | Public Domain |
-| 革命のエチュード | [#743](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) | Roland Goretzki | Public Domain |
-| 月光 第3楽章 | [#276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Stewart Holmes | CC BY-SA 2.5 |
 | 四季「冬」第1楽章 | [#351](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=351) | Mutopia Project | CC BY-SA 3.0 |
 | 四季「夏」第3楽章 | [#336](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=336) | Mutopia Project | CC BY-SA 3.0 |
+| 月光 第3楽章 | [#276](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=276) | Stewart Holmes | CC BY-SA 2.5 |
+| 革命のエチュード | [#743](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) | Roland Goretzki | Public Domain |
 | カプリース第24番 | [#2000](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2000) | Samuel Rummel | CC BY-SA 4.0 |
-| トッカータとフーガ ニ短調 | [#1780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) | Mutopia Project | Public Domain |
+| 黒鍵のエチュード | [#926](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=926) | Roland Goretzki | Public Domain |
+| 平均律クラヴィーア曲集 第1巻 前奏曲 ハ短調 | [#550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=550) | Davide Castellone | Public Domain |
+| 運命 | [#941](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=941) | Stelios Samelis, Johannes Heinecke | Public Domain |
+| 新世界より 第4楽章 | [#1793](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1793) | Keith OHara | CC BY-SA 3.0 |
 
-CC BY-SA の 4 曲（月光・冬・夏・カプリース）の譜面ファイル（`bms/moonlight_*` `winter_*` `summer_*` `caprice24_*`）は、
-元データと同じ CC BY-SA（各曲の版）で配布します。カノンの譜面は CC BY 4.0 です。
+CC BY-SA の楽譜を元にした 12 曲（G線上のアリア・ノクターン 第2番・月光 第1楽章・インヴェンション 第1番・美しく青きドナウ・四季「春」第1楽章・結婚行進曲・四季「冬」第1楽章・四季「夏」第3楽章・月光 第3楽章・カプリース第24番・新世界より 第4楽章）の譜面ファイル（`bms/air_*` `bms/nocturne_*` `bms/moonlight1_*` `bms/invention_*` `bms/danube_*` `bms/spring_*` `bms/wedding_*` `bms/winter_*` `bms/summer_*` `bms/moonlight_*` `bms/caprice24_*` `bms/newworld_*`）は、元データと同じ CC BY-SA（各曲の版）で配布します。カノンの譜面は CC BY 4.0 です。

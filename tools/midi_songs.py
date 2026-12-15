@@ -14,8 +14,12 @@
   M  内声 (全部 mel2)
   A  伴奏 (全部 acc)
   P  ペダル鍵盤 (全部 bass)
+  X  旋律を受け持つ楽器 (オーケストラ用)。X のトラック全体で、その瞬間に一番強い音を旋律、ほかを内声にする
 楽器: pf = ピアノ (Salamander)、ほかは GM 音源で作るキー音
-  vn = ヴァイオリン (ソロ)、st = 弦楽合奏、vc = チェロ、og = パイプオルガン
+  vn = ヴァイオリン (ソロ)、va = ヴィオラ、vc = チェロ、cb = コントラバス、st = 弦楽合奏、og = パイプオルガン、
+  fl = フルート、ob = オーボエ、cl = クラリネット、bn = ファゴット、hr = ホルン、tp = トランペット、tb = トロンボーン、
+  ti = ティンパニ
+テンポ: tempo='midi' で楽譜に書かれたテンポの変化をそのまま使う。ペダル: pedal='auto' で楽譜にあれば楽譜、無ければ 'harm'
 
 表情 (楽譜の強弱が足りないところを、演奏でよく使われる規則で補う):
   強弱  楽譜の強弱 × 声部 (旋律 > 内声・バス > 伴奏) × 拍 (小節の頭を強く、裏拍を弱く)
@@ -43,11 +47,13 @@ LAYERS = [0.3, 0.37, 0.45, 0.55, 0.67, 0.8, 0.95]
 def read_midi(path):
     m = mido.MidiFile(path)
     tpb = m.ticks_per_beat
-    notes, pedal = [], []
+    notes, pedal, tempo = [], [], []
     for ti, tr in enumerate(m.tracks):
         t, on = 0, {}
         for x in tr:
             t += x.time
+            if x.type == 'set_tempo':
+                tempo.append((F(t, tpb), round(mido.tempo2bpm(x.tempo), 2)))
             if x.type == 'note_on' and x.velocity > 0:
                 on.setdefault((x.channel, x.note), []).append((t, x.velocity))
             elif x.type in ('note_off', 'note_on'):
@@ -58,7 +64,7 @@ def read_midi(path):
             elif x.type == 'control_change' and x.control == 64:
                 pedal.append((F(t, tpb), x.value >= 64))
     pedal.sort()
-    return notes, pedal
+    return notes, pedal, sorted(set(tempo))
 
 
 class MidiSong:
@@ -66,9 +72,17 @@ class MidiSong:
                  charts='NHA', take=None, source=''):
         self.__dict__.update(id=id, title=title, artist=artist, sub=sub, meas=F(meas), pick=F(pick),
                              charts=charts, take=take or {}, source=source)
-        raw, rawped = read_midi(MIDI_DIR / f'{id}.mid')
+        raw, rawped, midtempo = read_midi(MIDI_DIR / f'{id}.mid')
+        if segs is None:  # 全曲 (最後の音の終わりを小節の区切りまで伸ばす)
+            last = max(q + d for q, d, m, ti, v in raw if ti in tracks)
+            n = -(-(last - F(pick)) // F(meas))
+            segs = [(0, F(pick) + n * F(meas))]
         segs = [(F(s[0]), F(s[1]), F(s[2]) if len(s) > 2 else F(meas)) for s in segs]
+        if tempo == 'midi':  # 楽譜に書かれたテンポの変化をそのまま使う
+            tempo = midtempo or [(0, 120)]
         tempo = sorted((F(t[0]), t[1], t[2] if len(t) > 2 else None) for t in tempo)
+        if pedal == 'auto':  # 楽譜にペダル記号があればそれを、無ければ次のバスまで響かせる
+            pedal = 'midi' if rawped else 'harm'
 
         # ---- 区間をつなぐ (小節の区切りも区間ごとの拍子で作る)
         ev, off, tmp, bars, ped = [], F(0), [], [], []
@@ -108,9 +122,20 @@ class MidiSong:
         self.base_tempo = base
 
         # ---- 声部
+        # X: 旋律を受け持つ楽器 (オーケストラ)。その瞬間に X のトラックで一番強い音 (同じなら高い音) を旋律にする
+        pool = {}
+        for e in ev:
+            if tracks[e['tr']][0] == 'X':
+                e['i'] = tracks[e['tr']][1]
+                pool.setdefault(e['q'], []).append(e)
+        for q, g in pool.items():
+            top = max(g, key=lambda e: (e['vel'], e['m']))
+            for e in g:
+                e['v'] = 'mel' if e is top else 'mel2'
         groups = {}
         for e in ev:
-            groups.setdefault((e['tr'], e['q']), []).append(e)
+            if tracks[e['tr']][0] != 'X':
+                groups.setdefault((e['tr'], e['q']), []).append(e)
         for (ti, q), g in groups.items():
             role, inst = tracks[ti]
             g.sort(key=lambda e: e['m'])
@@ -349,6 +374,26 @@ def S(*a, **k):
 PIANO = {1: ('R', 'pf'), 2: ('L', 'pf')}
 STRINGS = {1: ('R', 'vn'), 2: ('A', 'st'), 3: ('A', 'st'), 4: ('A', 'st'), 5: ('L', 'vc')}
 SONGS = [
+    # ---------------- 穏やかな曲
+    S('gymnopedie', 'ジムノペディ 第1番', 'E.サティ', '（前半）', segs=[(0, 117)], tempo=[(0, 70)], meas=3,
+      tracks=PIANO, pedal='auto', source='Mutopia #37 (Evin Robertson) Public Domain'),
+    S('clairdelune', '月の光', 'C.ドビュッシー', 'ベルガマスク組曲 L.75 より（中間部を省略）',
+      segs=[(0, 117), (F(585, 2), 324)], tempo=[(0, 54)], meas=F(9, 2), tracks=PIANO, pedal='auto',
+      source='Mutopia #1778 (Keith OHara) Public Domain'),
+    # 繰り返し記号が音符と別の声部に書かれていて展開されないので、区間で繰り返す (1-5 1番かっこ 1-5 2番かっこ 8-19 8-19)
+    S('air', 'G線上のアリア', 'J.S.バッハ', '管弦楽組曲第3番 BWV1068 より アリア',
+      segs=[(0, 24), (0, 20), (24, 76), (28, 76)], tempo=[(0, 54)], meas=4,
+      tracks={1: ('R', 'vn'), 2: ('M', 'st'), 3: ('M', 'va'), 4: ('L', 'vc')},
+      source='Mutopia #242 (jeff covey) CC BY-SA 3.0'),
+    S('avemaria', 'アヴェ・マリア', 'C.グノー', 'J.S.バッハ 平均律 前奏曲 ハ長調による（ヴァイオリンとピアノ、2 節目を省略）',
+      segs=[(0, 148), (280, 292)], tempo=[(0, 66)], meas=4,
+      tracks={1: ('R', 'vn'), 2: ('M', 'pf'), 3: ('L', 'pf')}, pedal='harm',
+      source='Mutopia #2167 (Yann Leprince) Public Domain'),
+    S('nocturne', 'ノクターン 第2番', 'F.ショパン', '夜想曲 変ホ長調 Op.9-2', segs=None, tempo=[(0, 70)], meas=6,
+      tracks=PIANO, pedal='auto', source='Mutopia #1590 (Renato Biolcati Rinaldi) CC BY-SA 3.0'),
+    S('moonlight1', '月光 第1楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第14番 嬰ハ短調 Op.27-2 第1楽章（中間を省略）',
+      segs=[(0, 88), (236, 276)], tempo=[(0, 52)], meas=4, tracks=PIANO, pedal='auto',
+      source='Mutopia #276 (Stewart Holmes) CC BY-SA 2.5'),
     S('twinkle', 'きらきら星変奏曲', 'W.A.モーツァルト', '「ああ、お母さん聞いて」による 12 の変奏曲 K.265 より（主題・第1・2・12変奏）',
       segs=[(368, 416), (0, 32), (36, 68), (576, 660, 3)],
       tempo=[(368, 96), (0, 100), (36, 100), (576, 150)], meas=2,
@@ -408,4 +453,48 @@ SONGS = [
       segs=[(0, 120)], tempo=[(0, 58), (12, 84), (44, 76), (112, 56)], meas=4,
       tracks={1: ('R', 'og'), 2: ('M', 'og'), 3: ('P', 'og')},
       source='Mutopia #1780 Public Domain'),
+    # ---------------- 新しく足した曲 (中くらい〜激しい)
+    S('arabesque', 'アラベスク 第1番', 'C.ドビュッシー', '2 つのアラベスク L.66 より（中間部を省略）',
+      segs=[(0, 152), (390, 426)], tempo=[(0, 84)], meas=4, tracks=PIANO, pedal='auto',
+      source='Mutopia #1777 (Keith OHara) Public Domain'),
+    S('invention', 'インヴェンション 第1番', 'J.S.バッハ', 'ハ長調 BWV 772', segs=None, tempo=[(0, 76)], meas=4,
+      tracks=PIANO, pedal='none', source='Mutopia #40 (jeff covey) CC BY-SA 3.0'),
+    S('danube', '美しく青きドナウ', 'J.シュトラウス2世', 'Op.314 より 主題（ピアノ版、2 回）', segs=[(0, 99), (0, 99)],
+      tempo=[(0, 152)], meas=3, tracks=PIANO, pedal='auto',
+      source='Mutopia #519 (Nikos Kouremenos) CC BY-SA 4.0'),
+    S('nachtmusik', 'アイネ・クライネ・ナハトムジーク', 'W.A.モーツァルト', 'K.525 第1楽章（展開部・再現部を省略）',
+      segs=[(0, 220), (696, 768)], tempo=[(0, 144)], meas=4,
+      tracks={1: ('R', 'vn'), 2: ('M', 'vn'), 3: ('M', 'va'), 4: ('L', 'vc')},
+      source='Mutopia #900 Public Domain'),
+    S('entertainer', 'ジ・エンターテイナー', 'S.ジョプリン', '（前奏と A・A・B・B・A）', segs=[(0, 168)],
+      tempo=[(0, 80)], meas=2, tracks=PIANO, pedal='none', source='Mutopia #263 (Chris Sawer) Public Domain'),
+    S('mapleleaf', 'メイプル・リーフ・ラグ', 'S.ジョプリン', '', segs=None, tempo=[(0, 100)], meas=2,
+      tracks=PIANO, pedal='none', source='Mutopia #23 (Chris Sawer) Public Domain'),
+    S('spring', '四季「春」第1楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ホ長調 RV269 Op.8-1 第1楽章', segs=None,
+      tempo=[(0, 112)], meas=4, tracks=STRINGS, source='Mutopia #301 CC BY-SA 3.0'),
+    S('wedding', '結婚行進曲', 'F.メンデルスゾーン', '「夏の夜の夢」Op.61 より（オルガン版、中間部を省略）',
+      segs=[(0, 164), (700, 748)], tempo=[(0, 120)], meas=4,
+      tracks={1: ('R', 'og'), 2: ('M', 'og'), 3: ('P', 'og')},
+      source='Mutopia #2198 (Alexander Brock) CC BY-SA 4.0'),
+    S('blackkey', '黒鍵のエチュード', 'F.ショパン', '練習曲 変ト長調 Op.10-5', segs=None, tempo='midi', meas=2,
+      tracks=PIANO, pedal='auto', source='Mutopia #926 (Roland Goretzki) Public Domain'),
+    S('prelude2', '平均律クラヴィーア曲集 第1巻 前奏曲 ハ短調', 'J.S.バッハ', 'BWV 847', segs=None, tempo='midi',
+      meas=4, tracks=PIANO, pedal='none', source='Mutopia #550 (Davide Castellone) Public Domain'),
+    S('fate', '運命', 'L.v.ベートーヴェン', '交響曲第5番 ハ短調 Op.67 第1楽章（提示部と終結部）',
+      segs=[(0, 248), (1164, 1262)], tempo=[(0, 208)], meas=2,
+      tracks={1: ('X', 'fl'), 2: ('X', 'ob'), 3: ('X', 'cl'), 4: ('A', 'bn'), 5: ('A', 'hr'), 6: ('A', 'hr'),
+              7: ('A', 'ti'), 8: ('X', 'st'), 9: ('X', 'st'), 10: ('A', 'st'), 11: ('L', 'vc'), 12: ('A', 'cb')},
+      source='Mutopia #941 (Stelios Samelis, Johannes Heinecke) Public Domain'),
+    S('newworld', '新世界より 第4楽章', 'A.ドヴォルザーク', '交響曲第9番 ホ短調 Op.95 第4楽章（冒頭と終わり）',
+      segs=[(0, 256), (1356, 1392)], tempo=[(0, 150)], meas=4,
+      tracks={1: ('X', 'fl'), 2: ('X', 'ob'), 3: ('X', 'cl'), 4: ('A', 'bn'), 5: ('X', 'hr'), 6: ('A', 'hr'),
+              7: ('X', 'tp'), 8: ('A', 'tb'), 9: ('A', 'ti'), 11: ('X', 'st'), 12: ('A', 'st'), 13: ('A', 'st'),
+              14: ('L', 'vc'), 15: ('A', 'cb')},
+      source='Mutopia #1793 (Keith OHara) CC BY-SA 3.0'),
 ]
+# 選曲画面の並び: 穏やかな曲から激しい曲へ
+ORDER = ['gymnopedie', 'clairdelune', 'air', 'avemaria', 'nocturne', 'moonlight1', 'prelude', 'canon', 'elise',
+         'twinkle', 'joy', 'menuet', 'arabesque', 'invention', 'danube', 'nachtmusik', 'entertainer', 'mapleleaf',
+         'spring', 'wedding', 'turkish', 'toccata', 'mountain', 'minute', 'fantaisie', 'winter', 'summer',
+         'moonlight', 'revolution', 'caprice24', 'blackkey', 'prelude2', 'fate', 'newworld']
+SONGS.sort(key=lambda s: ORDER.index(s.id))

@@ -30,6 +30,24 @@ SRC = {
     'winter': ('winter-score.ly', 'winter-score.midi'),
     'caprice24': ('Caprice_24.ly', 'Caprice_24-12.midi'),
     'toccata': ('ToccataFugue.ly', 'ToccataFugue.midi'),
+    'gymnopedie': ('gymnopedie_1.ly', 'gymnopedie_1.midi'),
+    'clairdelune': ('debussy_Ste_Bergamesq_Clair.ly', 'debussy_Ste_Bergamesq_Clair.midi'),
+    'arabesque': ('debussy_Arabesque_1.ly', 'debussy_Arabesque_1.midi'),
+    'nocturne': ('chopin_nocturne_op9_n2.ly', 'chopin_nocturne_op9_n2.midi'),
+    'air': ('bach-air-score.ly', 'bach-air-score.midi'),
+    'avemaria': ('AveMaria-PianoViolin.ly', 'AveMaria-PianoViolin-1.midi'),
+    'moonlight1': ('moonlight1-a4.ly', 'moonlight1-a4.midi'),
+    'nachtmusik': ('eine-kleine-nachtmusik-mvt1.ly', 'eine-kleine-nachtmusik-mvt1-5.midi'),
+    'invention': ('bach-invention-01.ly', 'bach-invention-01.midi'),
+    'entertainer': ('entertainer.ly', 'entertainer-1.midi'),
+    'mapleleaf': ('maple.ly', 'maple-1.midi'),
+    'danube': ('blue_danube.ly', 'blue_danube.midi'),
+    'spring': ('spring-score.ly', 'spring-score.midi'),
+    'wedding': ('Sommernachtstraum-wedding-march.ly', 'Sommernachtstraum-wedding-march-1.midi'),
+    'fate': ('Symphony5_1.ly', 'Symphony5_1.midi'),
+    'newworld': ('Mvt4_conFuoco.ly', 'Mvt4_conFuoco-1.midi'),
+    'blackkey': ('chp-10-05-a4.ly', 'chp-10-05-a4-1.midi'),
+    'prelude2': ('bwv847a.ly', 'bwv847a.midi'),
 }
 
 
@@ -80,6 +98,18 @@ def patch_scores(s):
     return '\\include "articulate.ly"\n' + ''.join(out)
 
 
+def fix_old_syntax(t):
+    """2.24 で使えなくなった古い書き方を直す (MIDI には関係しない設定は消す)"""
+    t = re.sub(r"#\((?:override|revert)-auto-beam-setting\s+'\([^)]*\)[^)\n]*\)", '', t)
+    t = '\n'.join(l for l in t.split('\n') if 'auto-beam-setting' not in l and 'obsolete-' not in l)
+    t = t.replace('(unfold-repeats ', "(unfold-repeats '() ").replace('\\applyMusic #unfold-repeats', '')
+    t = re.sub(r"(?<=[a-z0-9,'>)])-\|", '-!', t)             # 古いスタッカーティッシモ (-- の後の | は小節線)
+    t = re.sub(r'\\repeat\s+"(\w+)"', r'\\repeat \1', t)      # \repeat "tremolo" → \repeat tremolo
+    t = re.sub(r'\\context\s+Voice\s*=\s*"[^"]*"\s*\n', '\n', t)  # 中身の無い \context Voice = "..." (古い書き方)
+    t = re.sub(r'\\context\s+Dynamics\s*=\s*\w+', r'\\new Dynamics', t)
+    return t
+
+
 def render(song):
     main, want = SRC[song]
     with tempfile.TemporaryDirectory() as d:
@@ -89,16 +119,21 @@ def render(song):
         for f in files:
             subprocess.run(['convert-ly', '-e', '-d', str(f)], capture_output=True)
         for f in files:
-            t = f.read_text(encoding='utf-8', errors='replace')
-            t = '\n'.join(l for l in t.split('\n') if 'auto-beam-setting' not in l and 'obsolete-' not in l)
-            t = t.replace('(unfold-repeats ', "(unfold-repeats '() ").replace('\\applyMusic #unfold-repeats', '')
+            b = f.read_bytes()
+            try:
+                t = b.decode('utf-8')
+            except UnicodeDecodeError:
+                t = b.decode('latin-1')  # 古いソースは Latin-1 のことがある
+            t = fix_old_syntax(t)
             f.write_text(t, encoding='utf-8')
         mf = d / main
         mf.write_text(patch_scores(mf.read_text(encoding='utf-8')), encoding='utf-8')
-        subprocess.run(['lilypond', '-dno-print-pages', '--loglevel=ERROR', main], cwd=d, capture_output=True)
+        r = subprocess.run(['lilypond', '-dno-print-pages', '--loglevel=ERROR', main], cwd=d, capture_output=True,
+                           text=True)
         src = d / want
         if not src.exists():
-            raise SystemExit(f'{song}: {want} ができなかった')
+            errs = [l for l in r.stderr.split('\n') if 'error' in l][:5]
+            raise SystemExit(f'{song}: {want} ができなかった\n' + '\n'.join(errs))
         shutil.copy(src, ROOT / 'midi' / f'{song}.mid')
         print(song, 'ok')
 

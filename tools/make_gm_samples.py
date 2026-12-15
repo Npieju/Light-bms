@@ -15,8 +15,14 @@ ROOT = Path(__file__).resolve().parent.parent
 SF2 = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 RATE = 24000
 DUR = [0.25, 0.8, 2.4, 4.8]       # gen_charts.py と同じ
-# 楽器: (GM プログラム, 音量, 余韻の秒数)
-INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2)}
+# 楽器: (GM プログラム, 音量, 余韻の秒数)。音量が None の楽器は、ほかと同じくらいの大きさ (鳴り始め 0.3 秒の
+# 実効値がこの値) になるよう自動で合わせる
+INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2),
+        'va': (41, None, 0.35), 'cb': (43, None, 0.35), 'fl': (73, None, 0.3), 'ob': (68, None, 0.3),
+        'cl': (71, None, 0.3), 'bn': (70, None, 0.3), 'hr': (60, None, 0.4), 'tp': (56, None, 0.3),
+        'tb': (57, None, 0.35), 'ti': (47, None, 0.8)}
+TARGET = 0.055
+CHANNEL = {code: i + (1 if i >= 9 else 0) for i, code in enumerate(INST)}  # 10 チャンネル目は打楽器なので飛ばす
 GAP = 1.5
 
 names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-d]\d$', n)]
@@ -25,7 +31,7 @@ mid = mido.MidiFile(ticks_per_beat=480)
 tr = mido.MidiTrack()
 mid.tracks.append(tr)
 tr.append(mido.MetaMessage('set_tempo', tempo=500000))  # 1 拍 = 0.5 秒 → 960 tick/秒
-for ch, code in enumerate(INST):
+for code, ch in CHANNEL.items():
     tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=0))
     tr.append(mido.Message('control_change', channel=ch, control=7, value=110, time=0))
     tr.append(mido.Message('control_change', channel=ch, control=91, value=0, time=0))
@@ -34,12 +40,12 @@ tps = 960
 plan, t, now = [], 0.5, 0
 for n in names:
     code, m, k, v = re.match(r'^([a-z]{2})(\d+)([a-d])(\d)$', n).groups()
-    ch, hold = list(INST).index(code), DUR['abcd'.index(k)]
+    ch, hold = CHANNEL[code], DUR['abcd'.index(k)]
     on, off = round(t * tps), round((t + hold) * tps)
     tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=VEL[int(v)], time=on - now))
     tr.append(mido.Message('note_off', channel=ch, note=int(m), velocity=0, time=off - on))
     now = off
-    plan.append((n, on / tps, hold + INST[code][2], INST[code][1]))
+    plan.append((n, on / tps, hold + INST[code][2], code))
     t += hold + GAP
 with tempfile.TemporaryDirectory() as d:
     mp, wp = Path(d) / 'all.mid', Path(d) / 'all.wav'
@@ -50,9 +56,15 @@ with tempfile.TemporaryDirectory() as d:
         assert w.getframerate() == RATE and w.getsampwidth() == 2
         a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
         a = a.reshape(-1, w.getnchannels()).mean(axis=1) / 32768
+rms = {}
+for n, st, ln, code in plan:
+    x = a[int(st * RATE): int((st + 0.3) * RATE)]
+    rms.setdefault(code, []).append(float(np.sqrt((x ** 2).mean())) + 1e-6)
+GAIN = {c: g if g is not None else TARGET / float(np.median(rms[c])) for c, (_, g, _) in INST.items() if c in rms}
+print({c: round(g, 2) for c, g in GAIN.items()})
 peak = 0
-for n, st, ln, gain in plan:
-    s = a[int(st * RATE): int((st + ln) * RATE)] * gain
+for n, st, ln, code in plan:
+    s = a[int(st * RATE): int((st + ln) * RATE)] * GAIN[code]
     # 弦やオルガンは立ち上がりが遅いので、音量が出始める手前から使う (叩いた瞬間に鳴るように)
     head = np.convolve(np.abs(s[:int(0.4 * RATE)]), np.ones(48) / 48, 'same')
     cut = max(0, int(np.argmax(head > 0.15 * head.max())) - int(0.006 * RATE))
