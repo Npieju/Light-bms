@@ -342,7 +342,7 @@ html[data-skin=score] .mh{background:repeating-linear-gradient(to bottom,transpa
 
 /* ---------- 楽譜スキンの意匠: 紙・本・付箋・鉛筆 ---------- */
 html[data-skin=score]{--hand:"Klee One","Zen Kaku Gothic New",sans-serif;--frame:url(img/frame.svg) 20/14px/0 stretch;--pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M64 7C33 1 7 17 8 41C9 66 39 79 66 72C92 65 98 40 88 22C80 9 58 3 38 9' fill='none' stroke='%231f1b16' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");--parch:url(img/parch.webp);--fib:url(img/fiber.webp) 0 0/320px;--cover:url(img/cover.webp);
- --selbg:rgba(246,226,150,.42);--note1:#f4e4a1;--note2:#f2d3c2;--note3:#d9e5c6;--note4:#d3e0ec;--desk:#d8cdb8}
+ --selbg:rgba(246,226,150,.42)}
 html[data-skin=score] #menu,html[data-skin=score] #set,html[data-skin=score] #hud{background-image:var(--parch)}
 /* ページ: 羊皮紙に、縁の焼け・しみ・角の折れを重ねる。右下の角は折ってある */
 html[data-skin=score] .mb{background:var(--cover)}
@@ -357,10 +357,10 @@ html[data-skin=score] .sr.on{background:url(img/marker.webp) 0 0/100% 100% no-re
 html[data-skin=score] .pv canvas{mix-blend-mode:multiply}
 /* 手書き風の書体 (付箋・注釈) */
 html[data-skin=score] .opt,html[data-skin=score] .meta,html[data-skin=score] .lm,html[data-skin=score] .pbt dd.ln,html[data-skin=score] .colh .lb,html[data-skin=score] #dsub,html[data-skin=score] .rk .lamp,html[data-skin=score] .cred{font-family:var(--hand)}
-html[data-skin=score] .opt .lb{font-family:var(--hand);font-size:12px;font-weight:600;letter-spacing:.04em;color:#5b5246}
+html[data-skin=score] .opt .lb{font-family:var(--hand);font-size:11px;font-weight:600;letter-spacing:.04em;color:#4d3711}
 html[data-skin=score] .opt b{font-weight:600;font-size:15px}
 @media (max-width:899px),(max-aspect-ratio:1/1){html[data-skin=score] .opt b small{display:none}}
-@media (max-width:379px){html[data-skin=score] .opts{gap:5px;padding:6px 6px 4px}html[data-skin=score] .opt{padding:0 8px}html[data-skin=score] .opt b{font-size:13px}}
+@media (max-width:379px){html[data-skin=score] .opts{gap:6px;padding:0 8px 8px}html[data-skin=score] .opt{padding:0 4px 8px}html[data-skin=score] .opt b{font-size:13px}html[data-skin=score] .opt .lb{font-size:10px;letter-spacing:0}html[data-skin=score] .auto{letter-spacing:.02em;font-size:12px;margin-left:8px}}
 /* 目次: 行は罫線なし、曲名からレベルまで点線のリーダーでつなぐ */
 html[data-skin=score] .sr{border-bottom-color:transparent}
 html[data-skin=score] .lp{background:transparent}
@@ -377,15 +377,25 @@ html[data-skin=score] .ch{align-self:stretch;align-items:flex-end}
 html[data-skin=score] .hc{height:34px;border-left:2px solid transparent;border-right:2px solid transparent;background:var(--fib) padding-box,color-mix(in srgb,var(--dc) 20%,#fbf8f0) padding-box;background-blend-mode:multiply;color:var(--fg);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--dc) 55%,transparent)}
 html[data-skin=score] .hc.on{height:44px;background:var(--fib) padding-box,color-mix(in srgb,var(--dc) 42%,#fbf8f0) padding-box;background-blend-mode:multiply;color:var(--fg)}
 /* 下段のオプション: 貼った付箋。少しずつ傾ける */
-html[data-skin=score] .mf{background:var(--fib),var(--desk);background-blend-mode:multiply}
-html[data-skin=score] .opts{gap:8px;padding:8px 10px 6px}
-/* 付箋: 上の糊の部分は少し光り、右下の角はめくれて影が落ちる */
-html[data-skin=score] .opt{--nc:var(--note1);border:0;background:linear-gradient(to bottom,rgba(255,255,255,.28),rgba(255,255,255,0) 26%),linear-gradient(to top left,rgba(90,60,20,.2),rgba(90,60,20,0) 22%),var(--fib),var(--nc);background-blend-mode:normal,normal,multiply;box-shadow:0 1px 1px rgba(31,27,22,.2),7px 9px 7px -8px rgba(31,27,22,.55);rotate:-.7deg}
-html[data-skin=score] .opt:nth-child(2){--nc:var(--note2);rotate:.5deg}
-html[data-skin=score] .opt:nth-child(3){--nc:var(--note3);rotate:-.3deg}
-html[data-skin=score] .opt:nth-child(4){--nc:var(--note4);rotate:.6deg}
-html[data-skin=score] .auto{border:1px solid transparent;border-image:var(--frame);background:var(--parch);margin:4px 0 8px 10px;height:auto}
+/* 下段: ピアノの下の部分。黒い塗りの上に、オプションは真鍮のペダル、弾くは鍵盤 */
+html[data-skin=score] .mf{background:linear-gradient(to bottom,rgba(255,255,255,.1),rgba(255,255,255,0) 7px),linear-gradient(to bottom,#2b2622,#110f0e 55%,#1b1715);border-top:1px solid #000;color:#e9dfc8}
+html[data-skin=score] .opts{gap:10px;padding:0 14px 4px}
+/* ペダル: ラベルと値は真鍮に彫った文字。押すと (選び直すと) 奥へ踏み込まれる */
+html[data-skin=score] .opt{border:0;height:58px;justify-content:flex-end;align-items:center;gap:1px;padding:0 6px 8px;text-align:center;color:#2b1e08;background:url(img/pedal.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6));transform-origin:50% 0}
+html[data-skin=score] .opt b{max-width:100%;text-shadow:0 1px 0 rgba(255,246,216,.6)}
+html[data-skin=score] .opt:hover{background-color:transparent;filter:drop-shadow(0 4px 3px rgba(0,0,0,.6)) brightness(1.07)}
+html[data-skin=score] .opt:active{transform:perspective(140px) rotateX(26deg)}
+html[data-skin=score] .opt.tick{animation:pedal .34s cubic-bezier(.2,.7,.2,1)}
+@keyframes pedal{35%{transform:perspective(140px) rotateX(26deg)}}
+html[data-skin=score] .auto{border:1px solid transparent;border-image:var(--frame);background:var(--parch);margin:10px 0 10px 12px;height:auto;color:var(--fg)}
 html[data-skin=score] .acts{padding-bottom:0}
+/* 弾く: 金文字の鍵盤蓋と、その下の鍵盤 */
+html[data-skin=score] .play{--kh:30px;position:relative;height:calc(54px + var(--kh));padding-bottom:var(--kh);color:#e0bd68;background:linear-gradient(to bottom,#35302b,#0e0c0b 58%,#1d1916);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 1px 0 0 rgba(255,255,255,.06)}
+html[data-skin=score] .play::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--kh);background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0) 6px),url(img/octave.svg) 0 0/auto 100% repeat-x;transform-origin:50% 0;transition:transform .12s ease}
+html[data-skin=score] .play:active:not(:disabled)::after{transform:scaleY(.93)}
+html[data-skin=score] .play>b:first-of-type{font-family:var(--disp);font-size:22px;letter-spacing:.3em;text-shadow:0 1px 0 #000,0 0 12px rgba(224,189,104,.25)}
+html[data-skin=score] .play .lb{color:#c4a865}
+html[data-skin=score] .play .lv{color:#e8c878}
 /* 手書き風の枠線: パネル・難易度のボタン・普通のボタン */
 /* 枠は border-image で描く: 角の線のはみ出しが、ボタンの大きさに関係なく同じ形で残る */
 html[data-skin=score] .card{border:1px solid transparent;border-image:url(img/frame.svg) 20/20px/0 stretch;background:var(--parch)}
@@ -424,10 +434,16 @@ html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 1
  html[data-skin=score] .dsel button::after{content:"";position:absolute;left:4px;right:6px;bottom:1px;height:7px;background:var(--line2);-webkit-mask:url(img/uline.svg) 0 0/100% 100% no-repeat;mask:url(img/uline.svg) 0 0/100% 100% no-repeat;transition:background-color .18s}
  html[data-skin=score] .dsel button[aria-pressed=true]{background:none;color:var(--fg)}
  html[data-skin=score] .dsel button[aria-pressed=true]::after{height:12px;bottom:-2px;background:var(--dc);-webkit-mask-image:url(img/uline2.svg);mask-image:url(img/uline2.svg)}
- html[data-skin=score] .opts{padding:6px 10px}
- html[data-skin=score] .opt{height:44px;align-self:center}
- html[data-skin=score] .auto{margin:8px 6px 8px 10px}
+ html[data-skin=score] .mf{height:76px}
+ html[data-skin=score] .opts{padding:0 12px 10px;gap:12px}
+ html[data-skin=score] .opt{height:auto;min-width:118px;padding:0 16px 8px}
+ html[data-skin=score] .auto{margin:12px 8px 12px 10px}
+ html[data-skin=score] .play{--kh:24px;height:auto}
+ html[data-skin=score] .keys{color:#cbbfa6}
+ html[data-skin=score] .keys kbd{border-color:rgba(233,223,200,.4);color:#e9dfc8}
 }
+
+@media (max-height:520px) and (max-width:899px), (max-height:520px) and (max-aspect-ratio:1/1){html[data-skin=score] .opt{height:50px;padding-bottom:6px}html[data-skin=score] .opts{padding-bottom:6px}html[data-skin=score] .play{--kh:16px;height:58px}html[data-skin=score] .play>b:first-of-type{font-size:18px}html[data-skin=score] .auto{margin:8px 0 8px 8px}}
 
 /* ---------- 動き (軽め。OS で「視差効果を減らす」にしていれば止める) ---------- */
 .hb,.opt,.auto,.play,.hc,.kf button,.cl,.dsel button,.btn,.seg button,.tabs button,.ib,.rm,.fold,.colh .lb{transition:background-color .18s ease,color .18s ease,transform .12s ease,filter .18s ease}
@@ -436,7 +452,7 @@ html[data-skin=score] .pbt .lb{border-bottom:0;background:url(img/uline.svg) 0 1
 @media (hover:hover){
  .opt:hover,.hb:hover,.auto:hover:not(:disabled),.kf button:hover:not([aria-pressed=true]),.hc:hover:not(.on),.rm:hover,.fold:hover:not(:disabled){background-color:var(--line3)}
  .play:hover:not(:disabled){filter:brightness(1.08)}
- html[data-skin=score] .play:hover:not(:disabled){filter:brightness(1.35)}
+ html[data-skin=score] .play:hover:not(:disabled){filter:brightness(1.12)}
 }
 @keyframes wipe{from{background-size:0 100%}}
 @keyframes nudge{from{transform:translateX(-10px);opacity:.3}}
