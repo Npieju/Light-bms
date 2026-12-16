@@ -1597,11 +1597,11 @@ function paintScore(b){
   for(let y=96;y+32<ky-28;y+=step){b.fillStyle=ink(.15);for(let i=0;i<5;i++)b.fillRect(l,y+i*8,r-l,1);
    b.fillStyle=ink(.2);b.fillRect(l,y,1.4,33);b.fillRect(r-1.4,y,1.4,33);for(let x=l+(r-l)/3;x<r-20;x+=(r-l)/3)b.fillRect(x,y,1,33)}}
  // レーン: 白い譜面の紙をページの上に置く (影)
- b.save();b.shadowColor='rgba(60,38,12,.4)';b.shadowBlur=22;b.fillStyle='#e6d9bc';b.fillRect(sx0,0,sx1-sx0,HY);b.restore();
+ b.save();b.shadowColor='rgba(60,38,12,.4)';b.shadowBlur=22;b.fillStyle='#fbf7ec';b.fillRect(sx0,0,sx1-sx0,HY);b.restore();
  const pp=pat('parch');if(pp){b.globalAlpha=.32;b.fillStyle=pp;b.fillRect(sx0,0,sx1-sx0,HY);b.globalAlpha=1}
- // レーンは紙より一段暗い地にして、象牙のノーツを浮かせる。「レーンの暗さ」を上げるほど暗く
- b.fillStyle=`rgba(60,44,22,${S.dim/100*.22})`;b.fillRect(AX,0,AW,HY);
- for(const l of G.lanes){const t=ltype(l);if(t=='w')continue;b.fillStyle=t=='b'?'rgba(40,30,18,.13)':'rgba(150,50,36,.12)';b.fillRect(G.lx[l],0,G.lw[l],HY)}
+ // レーンは明るい紙のまま (ノーツは影で浮かせる)。「レーンの暗さ」は初期値より上げると少しずつ暗く
+ b.fillStyle=`rgba(60,44,22,${Math.max(0,S.dim-55)/45*.2})`;b.fillRect(AX,0,AW,HY);
+ for(const l of G.lanes){const t=ltype(l);if(t=='w')continue;b.fillStyle=t=='b'?'rgba(31,27,22,.06)':'rgba(150,50,36,.08)';b.fillRect(G.lx[l],0,G.lw[l],HY)}
  b.fillStyle=ink(.2);G.lanes.slice(1).forEach(l=>b.fillRect(G.lx[l]-GAP/2-.5,0,1,HY));
  // 紙の縁の二重線
  b.fillStyle=ink(.6);b.fillRect(sx0,0,1.3,HY);b.fillRect(sx1-1.3,0,1.3,HY);b.fillStyle=ink(.25);b.fillRect(sx0+3,0,.8,HY);b.fillRect(sx1-3.8,0,.8,HY);
@@ -1638,13 +1638,15 @@ const NC={w:{top:'#fffdf6',bot:'#e9ddc0',line:'#1f1b16',head:'#1f1b16',hi:'rgba(
  b:{top:'#3d362f',bot:'#0e0b09',line:'#000',head:'#e0bd68',hi:'rgba(255,255,255,.2)',body:'#2a2420'},
  s:{top:'#c64a3b',bot:'#8a281d',line:'#4f130c',head:'#fff4dc',hi:'rgba(255,255,255,.25)',body:'#b23a2a'}};
 const NS=new Map();
+// ノーツは下に影を落として、明るい紙から浮かせる
+function noteAt(t,x,y,w,nh){cx.save();cx.shadowColor='rgba(45,28,10,.55)';cx.shadowBlur=6;cx.shadowOffsetY=3;cx.drawImage(noteSprite(t,w,nh),x-1,y-nh-1,w+2,nh+2);cx.restore()}
 function noteSprite(t,w,h){
  const k=t+'|'+Math.round(w)+'|'+h+'|'+dpr;let c=NS.get(k);if(c)return c;
  c=document.createElement('canvas');c.width=Math.ceil((w+2)*dpr);c.height=Math.ceil((h+2)*dpr);
  const g=c.getContext('2d'),P=NC[t];g.scale(dpr,dpr);g.translate(1,1);
  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,P.top);gr.addColorStop(1,P.bot);g.fillStyle=gr;g.fillRect(0,0,w,h);
  g.fillStyle=P.hi;g.fillRect(1.5,1.5,w-3,1);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(1.5,h-2.5,w-3,1);
- g.strokeStyle=P.line;g.lineWidth=1.2;g.strokeRect(.6,.6,w-1.2,h-1.2);
+ g.strokeStyle=P.line;g.lineWidth=1.6;g.strokeRect(.8,.8,w-1.6,h-1.6);
  const ry=Math.max(2.4,h*.28),rx=Math.min(w*.22,ry*1.5);
  g.save();g.translate(w/2,h/2);g.rotate(-.38);g.fillStyle=P.head;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.fill();g.restore();
  NS.set(k,c);if(NS.size>48)NS.delete(NS.keys().next().value);return c;
@@ -1671,8 +1673,8 @@ function draw(){
   if(n.done)continue;
   const t=ltype(n.l),x=G.lx[n.l]+2,w=G.lw[n.l]-4;let y=n.hold?HY:yOf(n.b,n.t);
   if(SK.deco){// 楽譜スキン: 鍵の頭の形のノーツに音符の玉。ロングノーツは細い帯の両側にインクの線
-   if(n.e!=null){const ye=Math.max(-20,yOf(n.e,n.et)),bx=x+w*.2,bw=w*.6;cx.globalAlpha=n.hold?.95:.75;cx.fillStyle=NC[t].body;cx.fillRect(bx,ye,bw,y-ye);cx.fillStyle='rgba(31,27,22,.55)';cx.fillRect(bx,ye,1,y-ye);cx.fillRect(bx+bw-1,ye,1,y-ye);cx.globalAlpha=1;cx.drawImage(noteSprite(t,w,nh),x-1,ye-nh-1,w+2,nh+2)}
-   if(y>-nh)cx.drawImage(noteSprite(t,w,nh),x-1,y-nh-1,w+2,nh+2);
+   if(n.e!=null){const ye=Math.max(-20,yOf(n.e,n.et)),bx=x+w*.2,bw=w*.6;cx.globalAlpha=n.hold?.95:.75;cx.fillStyle=NC[t].body;cx.fillRect(bx,ye,bw,y-ye);cx.fillStyle='rgba(31,27,22,.55)';cx.fillRect(bx,ye,1,y-ye);cx.fillRect(bx+bw-1,ye,1,y-ye);cx.globalAlpha=1;noteAt(t,x,ye,w,nh)}
+   if(y>-nh)noteAt(t,x,y,w,nh);
    continue}
   cx.fillStyle=SK.note[t];
   if(n.e!=null){const ye=Math.max(-20,yOf(n.e,n.et));cx.globalAlpha=n.hold?.75:.42;cx.fillRect(x+w*.12,ye,w*.76,y-ye);cx.globalAlpha=1;rr(x,ye-nh,w,nh,Math.min(nr,nh/3));cx.fill()}
