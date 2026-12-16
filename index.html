@@ -752,6 +752,8 @@ const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:
 const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
+// スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
+if(!S.kfPicked&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)S.kf=4;
 const bests=store.get('best3',{});
 const saveS=()=>store.set('set',S);
 
@@ -1199,7 +1201,7 @@ function renderMenu(scroll){
 const wideMQ=matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
 function placeCanvas(){const pv=wideMQ.matches&&!$('menu').hidden&&G.mode=='menu',host=pv?$('pv'):$('app');if(cv.parentNode!==host)host.insertBefore(cv,host.firstChild)}
 wideMQ.addEventListener('change',placeCanvas);
-$('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;sfx('tap',[...$('kf').querySelectorAll('button')].indexOf(b));saveS();renderMenu(true)});
+$('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;S.kfPicked=true;sfx('tap',[...$('kf').querySelectorAll('button')].indexOf(b));saveS();renderMenu(true)});
 $('songs').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.act=='bms'){openSet('bms');return}
