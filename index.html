@@ -1561,8 +1561,8 @@ function finish(){
 
 /* ================= 描画 ================= */
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
-// 4KEY は外側 2 列を白鍵、内側 2 列を黒鍵として扱う (左右対称)
-const isW=l=>G.ch&&G.ch.keys==4?l==1||l==4:l%2;
+// 白鍵と黒鍵は交互 (4KEY は ド・ド#・レ・レ# と同じ 白・黒・白・黒。5KEY は さらに ミ)
+const isW=l=>l%2;
 const ltype=l=>l==0?'s':isW(l)?'w':'b';
 const wOf=l=>l==0?S.sw:isW(l)?S.ww:S.bw;
 let GAP=0;
