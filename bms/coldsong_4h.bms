@@ -5,7 +5,7 @@
 #TITLE 寒さの歌
 #SUBTITLE [4KEY HYPER]
 #ARTIST H.パーセル
-#SUBARTIST 「アーサー王」より（歌の旋律は声の音色）
+#SUBARTIST 「アーサー王」より（歌の旋律はチェロ）
 #BPM 45.0
 #PLAYLEVEL 3
 #DIFFICULTY 3
@@ -115,21 +115,21 @@
 #WAV2J p4b75.flac
 #WAV2K p3b77.flac
 #WAV2L p4b77.flac
-#WAV2M vo48b1.flac
-#WAV2N vo50b1.flac
-#WAV2O vo50c1.flac
-#WAV2P vo51b1.flac
-#WAV2Q vo52b1.flac
-#WAV2R vo53b1.flac
-#WAV2S vo54b1.flac
-#WAV2T vo55b1.flac
-#WAV2U vo55c1.flac
-#WAV2V vo56c1.flac
-#WAV2W vo57b1.flac
-#WAV2X vo58b1.flac
-#WAV2Y vo59b1.flac
-#WAV2Z vo60b1.flac
-#WAV30 vo60c1.flac
+#WAV2M vc48b1.flac
+#WAV2N vc50b1.flac
+#WAV2O vc50c1.flac
+#WAV2P vc51b1.flac
+#WAV2Q vc52b1.flac
+#WAV2R vc53b1.flac
+#WAV2S vc54b1.flac
+#WAV2T vc55b1.flac
+#WAV2U vc55c1.flac
+#WAV2V vc56c1.flac
+#WAV2W vc57b1.flac
+#WAV2X vc58b1.flac
+#WAV2Y vc59b1.flac
+#WAV2Z vc60b1.flac
+#WAV30 vc60c1.flac
 
 *---------------------- MAIN DATA FIELD
 

@@ -5,7 +5,7 @@
 #TITLE 子守歌
 #SUBTITLE [9KEY HYPER]
 #ARTIST F.シューベルト
-#SUBARTIST D.498（歌の旋律は声の音色）
+#SUBARTIST D.498（歌の旋律はヴァイオリン）
 #BPM 60.0
 #PLAYLEVEL 3
 #DIFFICULTY 3
@@ -97,21 +97,21 @@
 #WAV1Y p3c75.flac
 #WAV1Z p4c75.flac
 #WAV20 p1d75.flac
-#WAV21 vo63c1.flac
-#WAV22 vo67b1.flac
-#WAV23 vo68a1.flac
-#WAV24 vo68b1.flac
-#WAV25 vo68c1.flac
-#WAV26 vo70a1.flac
-#WAV27 vo70b1.flac
-#WAV28 vo70c1.flac
-#WAV29 vo72b1.flac
-#WAV2A vo72c1.flac
-#WAV2B vo73b1.flac
-#WAV2C vo73c1.flac
-#WAV2D vo75a1.flac
-#WAV2E vo75c1.flac
-#WAV2F vo77a1.flac
+#WAV21 vn63c1.flac
+#WAV22 vn67b1.flac
+#WAV23 vn68a1.flac
+#WAV24 vn68b1.flac
+#WAV25 vn68c1.flac
+#WAV26 vn70a1.flac
+#WAV27 vn70b1.flac
+#WAV28 vn70c1.flac
+#WAV29 vn72b1.flac
+#WAV2A vn72c1.flac
+#WAV2B vn73b1.flac
+#WAV2C vn73c1.flac
+#WAV2D vn75a1.flac
+#WAV2E vn75c1.flac
+#WAV2F vn77a1.flac
 
 *---------------------- MAIN DATA FIELD
 

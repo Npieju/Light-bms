@@ -5,7 +5,7 @@
 #TITLE 君を愛す
 #SUBTITLE [4KEY HYPER]
 #ARTIST E.グリーグ
-#SUBARTIST Op.5-3（歌の旋律は声の音色）
+#SUBARTIST Op.5-3（歌の旋律はヴァイオリン）
 #BPM 90.0
 #PLAYLEVEL 4
 #DIFFICULTY 3
@@ -156,29 +156,29 @@
 #WAV3O p3c75.flac
 #WAV3P p2d75.flac
 #WAV3Q p2b79.flac
-#WAV3R vo62a0.flac
-#WAV3S vo62b0.flac
-#WAV3T vo62b1.flac
-#WAV3U vo63b0.flac
-#WAV3V vo63b1.flac
-#WAV3W vo64b0.flac
-#WAV3X vo65b0.flac
-#WAV3Y vo65b1.flac
-#WAV3Z vo66b1.flac
-#WAV40 vo67a1.flac
-#WAV41 vo67b0.flac
-#WAV42 vo67b1.flac
-#WAV43 vo69b1.flac
-#WAV44 vo69b2.flac
-#WAV45 vo70b0.flac
-#WAV46 vo70b1.flac
-#WAV47 vo70b2.flac
-#WAV48 vo72c1.flac
-#WAV49 vo72c2.flac
-#WAV4A vo74b2.flac
-#WAV4B vo74c1.flac
-#WAV4C vo74d1.flac
-#WAV4D vo75c2.flac
+#WAV3R vn62a0.flac
+#WAV3S vn62b0.flac
+#WAV3T vn62b1.flac
+#WAV3U vn63b0.flac
+#WAV3V vn63b1.flac
+#WAV3W vn64b0.flac
+#WAV3X vn65b0.flac
+#WAV3Y vn65b1.flac
+#WAV3Z vn66b1.flac
+#WAV40 vn67a1.flac
+#WAV41 vn67b0.flac
+#WAV42 vn67b1.flac
+#WAV43 vn69b1.flac
+#WAV44 vn69b2.flac
+#WAV45 vn70b0.flac
+#WAV46 vn70b1.flac
+#WAV47 vn70b2.flac
+#WAV48 vn72c1.flac
+#WAV49 vn72c2.flac
+#WAV4A vn74b2.flac
+#WAV4B vn74c1.flac
+#WAV4C vn74d1.flac
+#WAV4D vn75c2.flac
 
 *---------------------- MAIN DATA FIELD
 

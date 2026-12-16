@@ -5,7 +5,7 @@
 #TITLE 死と乙女
 #SUBTITLE [9KEY HYPER]
 #ARTIST F.シューベルト
-#SUBARTIST D.531（歌の旋律は声の音色）
+#SUBARTIST D.531（歌の旋律はヴァイオリン）
 #BPM 66.0
 #PLAYLEVEL 2
 #DIFFICULTY 3
@@ -136,28 +136,28 @@
 #WAV33 p3c74.flac
 #WAV34 p3b75.flac
 #WAV35 p3c75.flac
-#WAV36 vo50c1.flac
-#WAV37 vo57d1.flac
-#WAV38 vo62b1.flac
-#WAV39 vo62c1.flac
-#WAV3A vo64d1.flac
-#WAV3B vo65b1.flac
-#WAV3C vo65c1.flac
-#WAV3D vo67b1.flac
-#WAV3E vo67c1.flac
-#WAV3F vo67d1.flac
-#WAV3G vo69a1.flac
-#WAV3H vo69b1.flac
-#WAV3I vo69c1.flac
-#WAV3J vo70b1.flac
-#WAV3K vo70c1.flac
-#WAV3L vo72b1.flac
-#WAV3M vo72c1.flac
-#WAV3N vo73b1.flac
-#WAV3O vo73c1.flac
-#WAV3P vo74b1.flac
-#WAV3Q vo74c1.flac
-#WAV3R vo75c2.flac
+#WAV36 vn50c1.flac
+#WAV37 vn57d1.flac
+#WAV38 vn62b1.flac
+#WAV39 vn62c1.flac
+#WAV3A vn64d1.flac
+#WAV3B vn65b1.flac
+#WAV3C vn65c1.flac
+#WAV3D vn67b1.flac
+#WAV3E vn67c1.flac
+#WAV3F vn67d1.flac
+#WAV3G vn69a1.flac
+#WAV3H vn69b1.flac
+#WAV3I vn69c1.flac
+#WAV3J vn70b1.flac
+#WAV3K vn70c1.flac
+#WAV3L vn72b1.flac
+#WAV3M vn72c1.flac
+#WAV3N vn73b1.flac
+#WAV3O vn73c1.flac
+#WAV3P vn74b1.flac
+#WAV3Q vn74c1.flac
+#WAV3R vn75c2.flac
 
 *---------------------- MAIN DATA FIELD
 

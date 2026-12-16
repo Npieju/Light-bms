@@ -510,7 +510,7 @@ def auto_segs(raw, meas, pick, tpts, target=120, tail=True):
 
 
 def A(id, title, artist, sub='', tempo=None, target=120, tracks=None, meas=None, pick=None, segs=None,
-      pedal='auto', charts='NHA', extra='nhpq', take=None, source='', start=0, tail=True, gain=1.0):
+      pedal='auto', charts='NHA', extra='nhpq', take=None, source='', start=0, tail=True, gain=1.0, voice=None):
     """start: ここ (4 分音符いくつ目) より前を使わない (長い序奏を省くとき)。tail=False: おしまいをつながず頭だけ (何楽章もある楽譜)"""
     path = MIDI_DIR / f'{id}.mid'
     mf = mido.MidiFile(path)
@@ -520,6 +520,20 @@ def A(id, title, artist, sub='', tempo=None, target=120, tracks=None, meas=None,
     tracks = tracks or auto_tracks(path)
     raw, _, midtempo = read_midi(path)
     raw = [r for r in raw if r[3] in tracks]
+    # 歌の旋律 (声のトラックのうち一番高いもの) は旋律を聞かせる楽器で弾く。合唱の音色 (vo) はほかの声部だけ。
+    # 楽器は音域で選ぶ (高い声はフルート、低い声はチェロ、ほかはヴァイオリン)。voice で指定もできる
+    vo = [t for t, r in tracks.items() if r[1] == 'vo']
+    if vo:
+        avg = {t: sum(r[2] for r in raw if r[3] == t) / max(1, sum(1 for r in raw if r[3] == t)) for t in vo}
+        top = max(vo, key=avg.get)
+        inst = voice or ('fl' if avg[top] >= 75 else 'vc' if avg[top] < 58 else 'vn')
+        tracks = {**tracks, top: (tracks[top][0], inst)}
+        name = {'fl': 'フルート', 'vc': 'チェロ', 'vn': 'ヴァイオリン', 'tp': 'トランペット', 'ob': 'オーボエ', 'cl': 'クラリネット'}[inst]
+        if len(vo) > 1:
+            note = f'（旋律は{name}、ほかの声部は合唱の音色）'
+            sub = re.sub(r'（歌は声の音色）|（合唱）', note, sub) if re.search(r'（歌は声の音色）|（合唱）', sub) else sub + note
+        else:
+            sub = re.sub(r'（歌の旋律は声の音色）', f'（歌の旋律は{name}）', sub) if '声の音色' in sub else sub + f'（歌の旋律は{name}）'
     if tempo is None:
         tempo = 'midi' if any(v != 60 for q, v in midtempo) else 100
     tpts = (midtempo or [(F(0), 120)]) if tempo == 'midi' else (
@@ -840,11 +854,11 @@ AUTO2 = [
 AUTO3 = [
     A('hallelujah', 'ハレルヤ・コーラス', 'G.F.ヘンデル', 'オラトリオ「メサイア」HWV 56 より（管弦楽）', gain=0.77, tempo=96, source='Mutopia #459 (Joshua Koo) Public Domain'),
     A('schubertave', 'アヴェ・マリア', 'F.シューベルト', 'エレンの歌 第3番 D.839（歌の旋律は声の音色）', tempo=50, tracks={1: ('R', 'vo'), 2: ('M', 'pf'), 3: ('L', 'pf')}, extra='nhp', source='Mutopia #1054 (Ph. Raynaud) Public Domain'),
-    A('marseillaise', 'ラ・マルセイエーズ', 'C.J.ルージェ・ド・リール', 'フランス国歌（歌とチェンバロ）', tempo='midi', source='Mutopia #1891 (Coyau) Public Domain'),
+    A('marseillaise', 'ラ・マルセイエーズ', 'C.J.ルージェ・ド・リール', 'フランス国歌、チェンバロ伴奏', voice='tp', tempo='midi', source='Mutopia #1891 (Coyau) Public Domain'),
     A('miserere', 'ミゼレーレ', 'G.アレグリ', '（合唱）', tempo=100, extra='nhp', source='Mutopia #2158 (Jay Nelsestuen) CC BY-SA 4.0'),
     A('diesirae', '怒りの日', 'W.A.モーツァルト', 'レクイエム K.626 より', gain=0.85, tempo='midi', source='Mutopia #364 (Martin Norbäck) Public Domain'),
     A('sempreLibera', 'ああ、そはかの人か〜花から花へ', 'G.ヴェルディ', '「椿姫」第1幕より（ピアノ版）', tempo=100, source='Mutopia #1399 (Alberto Corella) Public Domain'),
-    A('deutschlandlied', 'ドイツの歌', 'F.J.ハイドン', '皇帝讃歌の旋律（ドイツ国歌、合唱）', tempo='midi', extra='nhp', source='Mutopia #638 (Klaus Rettinghaus) CC BY 4.0'),
+    A('deutschlandlied', 'ドイツの歌', 'F.J.ハイドン', '皇帝讃歌の旋律、ドイツ国歌', tempo='midi', extra='nhp', source='Mutopia #638 (Klaus Rettinghaus) CC BY 4.0'),
     A('wtc6', '平均律クラヴィーア曲集 第1巻 前奏曲 ニ短調', 'J.S.バッハ', 'BWV 851', tempo='midi', source='Mutopia #538 (Davide Castellone) Public Domain'),
     A('goldberg30', 'ゴルトベルク変奏曲 第30変奏', 'J.S.バッハ', 'BWV 988 クオドリベット', tempo=66, extra='nhp', source='Mutopia #1422 (Hajo Dezelski) CC BY-SA 3.0'),
     A('wtc3', '平均律クラヴィーア曲集 第1巻 前奏曲 嬰ハ長調', 'J.S.バッハ', 'BWV 848', tempo='midi', source='Mutopia #561 (Davide Castellone) Public Domain'),

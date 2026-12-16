@@ -5,7 +5,7 @@
 #TITLE アヴェ・マリア
 #SUBTITLE [9KEY HYPER]
 #ARTIST F.シューベルト
-#SUBARTIST エレンの歌 第3番 D.839（歌の旋律は声の音色）
+#SUBARTIST エレンの歌 第3番 D.839（歌の旋律はヴァイオリン）
 #BPM 50.0
 #PLAYLEVEL 3
 #DIFFICULTY 3
@@ -138,32 +138,32 @@
 #WAV36 p3b78.flac
 #WAV37 p3b79.flac
 #WAV38 p3b80.flac
-#WAV39 vo65b1.flac
-#WAV3A vo65c1.flac
-#WAV3B vo67a1.flac
-#WAV3C vo67b1.flac
-#WAV3D vo67c1.flac
-#WAV3E vo69a1.flac
-#WAV3F vo69b1.flac
-#WAV3G vo69c1.flac
-#WAV3H vo70a1.flac
-#WAV3I vo70b1.flac
-#WAV3J vo70c1.flac
-#WAV3K vo71a1.flac
-#WAV3L vo71b1.flac
-#WAV3M vo71c1.flac
-#WAV3N vo72a1.flac
-#WAV3O vo72b1.flac
-#WAV3P vo72c1.flac
-#WAV3Q vo73b1.flac
-#WAV3R vo73c1.flac
-#WAV3S vo74a1.flac
-#WAV3T vo74b1.flac
-#WAV3U vo74c1.flac
-#WAV3V vo75b1.flac
-#WAV3W vo76b1.flac
-#WAV3X vo77b1.flac
-#WAV3Y vo77c2.flac
+#WAV39 vn65b1.flac
+#WAV3A vn65c1.flac
+#WAV3B vn67a1.flac
+#WAV3C vn67b1.flac
+#WAV3D vn67c1.flac
+#WAV3E vn69a1.flac
+#WAV3F vn69b1.flac
+#WAV3G vn69c1.flac
+#WAV3H vn70a1.flac
+#WAV3I vn70b1.flac
+#WAV3J vn70c1.flac
+#WAV3K vn71a1.flac
+#WAV3L vn71b1.flac
+#WAV3M vn71c1.flac
+#WAV3N vn72a1.flac
+#WAV3O vn72b1.flac
+#WAV3P vn72c1.flac
+#WAV3Q vn73b1.flac
+#WAV3R vn73c1.flac
+#WAV3S vn74a1.flac
+#WAV3T vn74b1.flac
+#WAV3U vn74c1.flac
+#WAV3V vn75b1.flac
+#WAV3W vn76b1.flac
+#WAV3X vn77b1.flac
+#WAV3Y vn77c2.flac
 
 *---------------------- MAIN DATA FIELD
 
