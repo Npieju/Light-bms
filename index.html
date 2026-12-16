@@ -1597,10 +1597,11 @@ function paintScore(b){
   for(let y=96;y+32<ky-28;y+=step){b.fillStyle=ink(.15);for(let i=0;i<5;i++)b.fillRect(l,y+i*8,r-l,1);
    b.fillStyle=ink(.2);b.fillRect(l,y,1.4,33);b.fillRect(r-1.4,y,1.4,33);for(let x=l+(r-l)/3;x<r-20;x+=(r-l)/3)b.fillRect(x,y,1,33)}}
  // レーン: 白い譜面の紙をページの上に置く (影)
- b.save();b.shadowColor='rgba(60,38,12,.4)';b.shadowBlur=22;b.fillStyle='#fbf7ec';b.fillRect(sx0,0,sx1-sx0,HY);b.restore();
+ b.save();b.shadowColor='rgba(60,38,12,.4)';b.shadowBlur=22;b.fillStyle='#e6d9bc';b.fillRect(sx0,0,sx1-sx0,HY);b.restore();
  const pp=pat('parch');if(pp){b.globalAlpha=.32;b.fillStyle=pp;b.fillRect(sx0,0,sx1-sx0,HY);b.globalAlpha=1}
- b.fillStyle=`rgba(${SK.field},${S.dim/100*.6})`;b.fillRect(AX,0,AW,HY);
- for(const l of G.lanes){const t=ltype(l);if(t=='w')continue;b.fillStyle=t=='b'?SK.lane.b:SK.lane.s;b.fillRect(G.lx[l],0,G.lw[l],HY)}
+ // レーンは紙より一段暗い地にして、象牙のノーツを浮かせる。「レーンの暗さ」を上げるほど暗く
+ b.fillStyle=`rgba(60,44,22,${S.dim/100*.22})`;b.fillRect(AX,0,AW,HY);
+ for(const l of G.lanes){const t=ltype(l);if(t=='w')continue;b.fillStyle=t=='b'?'rgba(40,30,18,.13)':'rgba(150,50,36,.12)';b.fillRect(G.lx[l],0,G.lw[l],HY)}
  b.fillStyle=ink(.2);G.lanes.slice(1).forEach(l=>b.fillRect(G.lx[l]-GAP/2-.5,0,1,HY));
  // 紙の縁の二重線
  b.fillStyle=ink(.6);b.fillRect(sx0,0,1.3,HY);b.fillRect(sx1-1.3,0,1.3,HY);b.fillStyle=ink(.25);b.fillRect(sx0+3,0,.8,HY);b.fillRect(sx1-3.8,0,.8,HY);
