@@ -185,7 +185,7 @@ PMSLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in PMSCH.items()}
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
 DUR = [0.25, 0.8, 2.4, 4.8]
-INST_ORDER = ['p', 'vn', 'va', 'vc', 'cb', 'st', 'og', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'ti']
+INST_ORDER = ['p', 'vn', 'va', 'vc', 'cb', 'st', 'og', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'ti', 'gt', 'hp', 'vo']
 
 
 PDUR = [0.35, 1.0, 2.2]  # ピアノの長さの段階 (これより長いものは自然に減衰するまで)

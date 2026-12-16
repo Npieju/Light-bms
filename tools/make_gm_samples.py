@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/samples.txt のうちピアノ以外のキー音 (vn/st/vc/og + MIDI番号 + 長さ a〜d) を
+"""tools/samples.txt のうちピアノ以外のキー音 (vn/st/vc/og/gt など + MIDI番号 + 長さ a〜d) を
 GM サウンドフォントで鳴らして作る。要 fluidsynth と FluidR3_GM.sf2 (MIT ライセンス)。
 使い方: python3 tools/make_gm_samples.py [sf2 のパス]
 
@@ -20,9 +20,11 @@ DUR = [0.25, 0.8, 2.4, 4.8]       # gen_charts.py と同じ
 INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2),
         'va': (41, None, 0.35), 'cb': (43, None, 0.35), 'fl': (73, None, 0.3), 'ob': (68, None, 0.3),
         'cl': (71, None, 0.3), 'bn': (70, None, 0.3), 'hr': (60, None, 0.4), 'tp': (56, None, 0.3),
-        'tb': (57, None, 0.35), 'ti': (47, None, 0.8)}
+        'tb': (57, None, 0.35), 'ti': (47, None, 0.8), 'gt': (24, None, 0.6), 'hp': (46, None, 0.8),
+        'vo': (52, None, 0.4)}
 TARGET = 0.055
-CHANNEL = {code: i + (1 if i >= 9 else 0) for i, code in enumerate(INST)}  # 10 チャンネル目は打楽器なので飛ばす
+# 楽器ごとのチャンネル (16 を超えたら使い回す。音は 1 つずつ鳴らすので、鳴らす直前に音色を切り替える)。10 チャンネル目は打楽器なので飛ばす
+CHANNEL = {code: (i % 15) + (1 if i % 15 >= 9 else 0) for i, code in enumerate(INST)}
 GAP = 1.5
 
 names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-d]\d$', n)]
@@ -42,6 +44,8 @@ for n in names:
     code, m, k, v = re.match(r'^([a-z]{2})(\d+)([a-d])(\d)$', n).groups()
     ch, hold = CHANNEL[code], DUR['abcd'.index(k)]
     on, off = round(t * tps), round((t + hold) * tps)
+    tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=on - now))
+    now = on
     tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=VEL[int(v)], time=on - now))
     tr.append(mido.Message('note_off', channel=ch, note=int(m), velocity=0, time=off - on))
     now = off

@@ -199,11 +199,6 @@
   "sonatina-1.midi",
   "clementi"
  ],
- "kuhlau": [
-  "sonatine-1-allegro.ly",
-  "sonatine-1-allegro.midi",
-  "kuhlau"
- ],
  "elite": [
   "EliteSyncopations.ly",
   "EliteSyncopations.midi",
@@ -454,11 +449,6 @@
   "06-impertinence.midi",
   "impertinence"
  ],
- "sauvages": [
-  "sauvages.ly",
-  "sauvages.midi",
-  "sauvages"
- ],
  "melodie": [
   "schumann-op68-01-melodie.ly",
   "schumann-op68-01-melodie.midi",
@@ -584,16 +574,6 @@
   "Field_Nocturne_5.midi",
   "field"
  ],
- "innocence": [
-  "25EF-05.ly",
-  "25EF-05.midi",
-  "innocence"
- ],
- "bergeronnette": [
-  "25EF-11.ly",
-  "25EF-11.midi",
-  "bergeronnette"
- ],
  "eroica": [
   "ScoreMvtI.ly",
   "ScoreMvtI.midi",
@@ -603,11 +583,6 @@
   "Score.ly",
   "Score-3.midi",
   "horn4"
- ],
- "tendres": [
-  "plaintes.ly",
-  "plaintes.midi",
-  "tendres"
  ],
  "italian": [
   "piano.ly",
@@ -664,16 +639,6 @@
   "actii.midi",
   "entracte"
  ],
- "candeur": [
-  "25EF-01.ly",
-  "25EF-01.midi",
-  "candeur"
- ],
- "tendrefleur": [
-  "25EF-10.ly",
-  "25EF-10.midi",
-  "tendrefleur"
- ],
  "k545b": [
   "K545-2.ly",
   "K545-2.midi",
@@ -704,11 +669,6 @@
   "25EF-06.midi",
   "progres"
  ],
- "burgballade": [
-  "25EF-15.ly",
-  "25EF-15.midi",
-  "burgballade"
- ],
  "promenade": [
   "promenade-1.ly",
   "promenade-1.midi",
@@ -718,11 +678,6 @@
   "vivaldi-op3-6-1.ly",
   "vivaldi-op3-6-1.midi",
   "estro6"
- ],
- "kuhlau2": [
-  "sonatine-1-rondo.ly",
-  "sonatine-1-rondo.midi",
-  "kuhlau2"
  ],
  "cprelude17": [
   "Chop-28-17.ly",
@@ -784,19 +739,824 @@
   "HandsacrosstheSea.midi",
   "handsacross"
  ],
- "pastorale": [
-  "25EF-03.ly",
-  "25EF-03.midi",
-  "pastorale"
- ],
- "adieu": [
-  "25EF-12.ly",
-  "25EF-12.midi",
-  "adieu"
- ],
  "sonata19b": [
   "LVB_Sonate_49no1_2.ly",
   "LVB_Sonate_49no1_2.midi",
   "sonata19b"
+ ],
+ "queennight": [
+  "MF14-ArieScore.ly",
+  "MF14-ArieScore.midi",
+  "queennight"
+ ],
+ "achichfuhl": [
+  "MF17-ArieScore.ly",
+  "MF17-ArieScore.midi",
+  "achichfuhl"
+ ],
+ "priests": [
+  "MF9-MarschScore.ly",
+  "MF9-MarschScore.midi",
+  "priests"
+ ],
+ "heiligen": [
+  "magicflute-15-aria.ly",
+  "magicflute-15-aria.midi",
+  "heiligen"
+ ],
+ "alhambra": [
+  "recuerdos-a4.ly",
+  "recuerdos-a4.midi",
+  "alhambra"
+ ],
+ "hallelujah": [
+  "combined-score.ly",
+  "combined-score.midi",
+  "hallelujah"
+ ],
+ "sempreLibera": [
+  "Traviata_06.ly",
+  "Traviata_06.midi",
+  "sempreLibera"
+ ],
+ "funeral": [
+  "chp-op-35-4-scholz-fi-let.ly",
+  "chp-op-35-4-scholz-fi-let.midi",
+  "funeral"
+ ],
+ "erlkonig": [
+  "Erlkoenig.ly",
+  "Erlkoenig.midi",
+  "erlkonig"
+ ],
+ "pavane": [
+  "GF_pavane50.ly",
+  "GF_pavane50.midi",
+  "pavane"
+ ],
+ "brandenburg1": [
+  "score.ly",
+  "score.midi",
+  "brandenburg1"
+ ],
+ "hardtimes": [
+  "hardtimes.ly",
+  "hardtimes.midi",
+  "hardtimes"
+ ],
+ "pathetique1": [
+  "pathetique-1.ly",
+  "pathetique-1.midi",
+  "pathetique1"
+ ],
+ "allemande1004": [
+  "bwv-1004_1.ly",
+  "bwv-1004_1.midi",
+  "allemande1004"
+ ],
+ "passacaglia": [
+  "bwv582.ly",
+  "bwv582-1.midi",
+  "passacaglia"
+ ],
+ "dissonance": [
+  "k465-score.ly",
+  "k465-score.midi",
+  "dissonance"
+ ],
+ "kreutzer1": [
+  "Violinsonata_No9_1.ly",
+  "Violinsonata_No9_1.midi",
+  "kreutzer1"
+ ],
+ "sym25b": [
+  "Symphony25_2.ly",
+  "Symphony25_2.midi",
+  "sym25b"
+ ],
+ "volkslied": [
+  "SongWW_opus53no5.ly",
+  "SongWW_opus53no5.midi",
+  "volkslied"
+ ],
+ "partita1": [
+  "13hub.ly",
+  "13hub.midi",
+  "partita1"
+ ],
+ "caprice23": [
+  "Caprice_23.ly",
+  "Caprice_23-1.midi",
+  "caprice23"
+ ],
+ "bourreeem": [
+  "bourree.ly",
+  "bourree.midi",
+  "bourreeem"
+ ],
+ "cprelude6": [
+  "chopin_prelude_op28_no6.ly",
+  "chopin_prelude_op28_no6.midi",
+  "cprelude6"
+ ],
+ "cprelude1": [
+  "Chop-28-1.ly",
+  "Chop-28-1.midi",
+  "cprelude1"
+ ],
+ "aufdemwasser": [
+  "SchubertF-D774_AufDemWasserZuSingen.ly",
+  "SchubertF-D774_AufDemWasserZuSingen.midi",
+  "aufdemwasser"
+ ],
+ "cprelude10": [
+  "Chop-28-10.ly",
+  "Chop-28-10.midi",
+  "cprelude10"
+ ],
+ "ansylvia": [
+  "AnSylvia.ly",
+  "AnSylvia.midi",
+  "ansylvia"
+ ],
+ "vsonata7": [
+  "Violinsonata_No7_1.ly",
+  "Violinsonata_No7_1.midi",
+  "vsonata7"
+ ],
+ "gigue1006": [
+  "bwv-1006_7.ly",
+  "bwv-1006_7.midi",
+  "gigue1006"
+ ],
+ "ichliebedich": [
+  "grieg-ich-liebe-dich.ly",
+  "grieg-ich-liebe-dich.midi",
+  "ichliebedich"
+ ],
+ "toccata910": [
+  "bwv910.ly",
+  "bwv910.midi",
+  "toccata910"
+ ],
+ "rimskyetude": [
+  "rimsky-korsakov-op11-4.ly",
+  "rimsky-korsakov-op11-4.midi",
+  "rimskyetude"
+ ],
+ "apresunreve": [
+  "apres.ly",
+  "apres.midi",
+  "apresunreve"
+ ],
+ "sonata25b": [
+  "LVB_Sonate_79_2.ly",
+  "LVB_Sonate_79_2.midi",
+  "sonata25b"
+ ],
+ "sheherazade68": [
+  "schumann-op68-32-sheherazade.ly",
+  "schumann-op68-32-sheherazade.midi",
+  "sheherazade68"
+ ],
+ "schubertave": [
+  "SchubertF-D839_AveMaria.ly",
+  "SchubertF-D839_AveMaria.midi",
+  "schubertave"
+ ],
+ "deutschlandlied": [
+  "Deutschlandlied.ly",
+  "Deutschlandlied.midi",
+  "deutschlandlied"
+ ],
+ "swanee": [
+  "oldfolks.ly",
+  "oldfolks-2.midi",
+  "swanee"
+ ],
+ "cellosuite3": [
+  "bwv1009-viola.ly",
+  "bwv1009-viola.midi",
+  "cellosuite3"
+ ],
+ "wtc10": [
+  "bwv855a.ly",
+  "bwv855a.midi",
+  "wtc10"
+ ],
+ "quartet14": [
+  "quartet_o131.ly",
+  "quartet_o131-3.midi",
+  "quartet14"
+ ],
+ "wtc5": [
+  "bwv850a.ly",
+  "bwv850a.midi",
+  "wtc5"
+ ],
+ "traviatawaltz": [
+  "Traviata_03.ly",
+  "Traviata_03.midi",
+  "traviatawaltz"
+ ],
+ "zingarelle": [
+  "Traviata_11.ly",
+  "Traviata_11.midi",
+  "zingarelle"
+ ],
+ "k331var1": [
+  "KV331_1_2_var1.ly",
+  "KV331_1_2_var1.midi",
+  "k331var1"
+ ],
+ "sicilienne": [
+  "faure-sicilienne-guitare-doigtee.ly",
+  "faure-sicilienne-guitare-doigtee.midi",
+  "sicilienne"
+ ],
+ "heidenroslein": [
+  "SchubertF-D257-Heidenroeslein.ly",
+  "SchubertF-D257-Heidenroeslein-1.midi",
+  "heidenroslein"
+ ],
+ "bvc2": [
+  "violin_concerto_2.ly",
+  "violin_concerto_2.midi",
+  "bvc2"
+ ],
+ "french3": [
+  "bach-french-suite-3-courante.ly",
+  "bach-french-suite-3-courante.midi",
+  "french3"
+ ],
+ "sonata1a": [
+  "LVB_Sonate_02no1_1.ly",
+  "LVB_Sonate_02no1_1.midi",
+  "sonata1a"
+ ],
+ "chromatic": [
+  "bwv903fan.ly",
+  "bwv903fan.midi",
+  "chromatic"
+ ],
+ "scriabin11": [
+  "Scriabin_prelude_op11no1.ly",
+  "Scriabin_prelude_op11no1.midi",
+  "scriabin11"
+ ],
+ "quartet4": [
+  "QuartetOpus18_No4_1.ly",
+  "QuartetOpus18_No4_1.midi",
+  "quartet4"
+ ],
+ "sonata6b": [
+  "lvb_sonate_10no2_2.ly",
+  "lvb_sonate_10no2_2.midi",
+  "sonata6b"
+ ],
+ "albumblatt": [
+  "No03_Albumblatt.ly",
+  "No03_Albumblatt.midi",
+  "albumblatt"
+ ],
+ "haffner": [
+  "score.ly",
+  "score-17.midi",
+  "haffner"
+ ],
+ "sonata5a": [
+  "LVB_Sonate_10no1_1.ly",
+  "LVB_Sonate_10no1_1.midi",
+  "sonata5a"
+ ],
+ "huntquartet": [
+  "k458-score.ly",
+  "k458-score.midi",
+  "huntquartet"
+ ],
+ "romanze282": [
+  "schumann-romanze-op28-2-letter.ly",
+  "schumann-romanze-op28-2-letter.midi",
+  "romanze282"
+ ],
+ "prelude45": [
+  "chopin_prelude_op45.ly",
+  "chopin_prelude_op45.midi",
+  "prelude45"
+ ],
+ "prelude544": [
+  "bwv544.ly",
+  "bwv544-3.midi",
+  "prelude544"
+ ],
+ "fuga1001": [
+  "bwv-1001_2.ly",
+  "bwv-1001_2.midi",
+  "fuga1001"
+ ],
+ "sonata19a": [
+  "LVB_Sonate_49no1_1.ly",
+  "LVB_Sonate_49no1_1.midi",
+  "sonata19a"
+ ],
+ "littleprelude1": [
+  "bwv924_prelude_c_major_mutopia.ly",
+  "bwv924_prelude_c_major_mutopia.midi",
+  "littleprelude1"
+ ],
+ "marseillaise": [
+  "Marseillaise1792.ly",
+  "Marseillaise1792.midi",
+  "marseillaise"
+ ],
+ "wtc6": [
+  "bwv851a.ly",
+  "bwv851a.midi",
+  "wtc6"
+ ],
+ "contrapunctus1": [
+  "contrapunctusI.ly",
+  "contrapunctusI.midi",
+  "contrapunctus1"
+ ],
+ "giselle": [
+  "giselle.ly",
+  "giselle.midi",
+  "giselle"
+ ],
+ "cellosuite6": [
+  "bwv-1012-1.ly",
+  "bwv-1012-1.midi",
+  "cellosuite6"
+ ],
+ "pc3": [
+  "Concerto_No3.ly",
+  "Concerto_No3.midi",
+  "pc3"
+ ],
+ "midsummer5": [
+  "Sommernachtstraum.ly",
+  "Sommernachtstraum.midi",
+  "midsummer5"
+ ],
+ "partita2": [
+  "21hub.ly",
+  "21hub.midi",
+  "partita2"
+ ],
+ "gondellied306": [
+  "LiederOhneWorte_-_Op30_No6.ly",
+  "LiederOhneWorte_-_Op30_No6.midi",
+  "gondellied306"
+ ],
+ "musicaljoke": [
+  "k522-mv1.ly",
+  "k522-mv1.midi",
+  "musicaljoke"
+ ],
+ "bminormass": [
+  "score.ly",
+  "score.midi",
+  "bminormass"
+ ],
+ "tempest2": [
+  "LVB_Sonate_31no2_2.ly",
+  "LVB_Sonate_31no2_2.midi",
+  "tempest2"
+ ],
+ "widmung": [
+  "schumann-widmung.ly",
+  "schumann-widmung.midi",
+  "widmung"
+ ],
+ "august": [
+  "Tschaikowsky-op37.8.ly",
+  "Tschaikowsky-op37.8.midi",
+  "august"
+ ],
+ "sonata24b": [
+  "LVB_Sonate_78_2.ly",
+  "LVB_Sonate_78_2.midi",
+  "sonata24b"
+ ],
+ "coldsong": [
+  "WhatPowerArtThou.ly",
+  "WhatPowerArtThou.midi",
+  "coldsong"
+ ],
+ "curiose": [
+  "SchumannOp15No02.ly",
+  "SchumannOp15No02.midi",
+  "curiose"
+ ],
+ "horntrio": [
+  "Piano.ly",
+  "Piano-4.midi",
+  "horntrio"
+ ],
+ "bittendes": [
+  "SchumannOp15No04.ly",
+  "SchumannOp15No04.midi",
+  "bittendes"
+ ],
+ "preludio1006": [
+  "bwv-1006_1.ly",
+  "bwv-1006_1.midi",
+  "preludio1006"
+ ],
+ "wiegenlied": [
+  "schubert_wiegen_lied.ly",
+  "schubert_wiegen_lied.midi",
+  "wiegenlied"
+ ],
+ "minuetam": [
+  "BWV-120.ly",
+  "BWV-120.midi",
+  "minuetam"
+ ],
+ "cprelude19": [
+  "Chop-28-19.ly",
+  "Chop-28-19.midi",
+  "cprelude19"
+ ],
+ "fuga2": [
+  "fuga2.ly",
+  "fuga2.midi",
+  "fuga2"
+ ],
+ "morceau": [
+  "morceau-de-concert.ly",
+  "morceau-de-concert.midi",
+  "morceau"
+ ],
+ "k457b": [
+  "sonata2.ly",
+  "sonata2.midi",
+  "k457b"
+ ],
+ "andantek315": [
+  "k315-score.ly",
+  "k315-score.midi",
+  "andantek315"
+ ],
+ "hornquintet": [
+  "score.ly",
+  "score-3.midi",
+  "hornquintet"
+ ],
+ "giguek574": [
+  "k574.ly",
+  "k574.midi",
+  "giguek574"
+ ],
+ "miserere": [
+  "miserere-mei-deus.ly",
+  "miserere-mei-deus.midi",
+  "miserere"
+ ],
+ "goldberg30": [
+  "bwv-988-v30.ly",
+  "bwv-988-v30.midi",
+  "goldberg30"
+ ],
+ "brahmslullaby": [
+  "Wiegenlied_piano_SATB.ly",
+  "Wiegenlied_piano_SATB.midi",
+  "brahmslullaby"
+ ],
+ "fidelio": [
+  "fidelio.ly",
+  "fidelio.midi",
+  "fidelio"
+ ],
+ "aveverum": [
+  "AveverumM.ly",
+  "AveverumM.midi",
+  "aveverum"
+ ],
+ "caprice1": [
+  "Caprice_1.ly",
+  "Caprice_1.midi",
+  "caprice1"
+ ],
+ "nocturne93": [
+  "chopin_nocturne_op9_n3.ly",
+  "chopin_nocturne_op9_n3.midi",
+  "nocturne93"
+ ],
+ "french5": [
+  "french-suite-5-gigue.ly",
+  "french-suite-5-gigue.midi",
+  "french5"
+ ],
+ "ballade4": [
+  "ballade-4.ly",
+  "ballade-4.midi",
+  "ballade4"
+ ],
+ "english2": [
+  "bach-english-suite-2-bourree-1.ly",
+  "bach-english-suite-2-bourree-1.midi",
+  "english2"
+ ],
+ "turkishb": [
+  "Six_Variations_Opus76.ly",
+  "Six_Variations_Opus76.midi",
+  "turkishb"
+ ],
+ "fledermaus": [
+  "Ich-lade-gern-mir-Gaeste-ein.ly",
+  "Ich-lade-gern-mir-Gaeste-ein.midi",
+  "fledermaus"
+ ],
+ "carasposa": [
+  "CaraSposa.ly",
+  "CaraSposa.midi",
+  "carasposa"
+ ],
+ "prelude999": [
+  "Bach_Prelude_BWV999.ly",
+  "Bach_Prelude_BWV999.midi",
+  "prelude999"
+ ],
+ "bayadere": [
+  "bayadere-acteII.ly",
+  "bayadere-acteII.midi",
+  "bayadere"
+ ],
+ "bachvce": [
+  "score.ly",
+  "score-1.midi",
+  "bachvce"
+ ],
+ "kegelstatt": [
+  "k498-piano.ly",
+  "k498-piano-1.midi",
+  "kegelstatt"
+ ],
+ "siciliano": [
+  "bach_siciliano_bmv_1031.ly",
+  "bach_siciliano_bmv_1031.midi",
+  "siciliano"
+ ],
+ "caprichoarabe": [
+  "capricho-arabe.ly",
+  "capricho-arabe.midi",
+  "caprichoarabe"
+ ],
+ "minuetgm": [
+  "anna-magdalena-05.ly",
+  "anna-magdalena-05.midi",
+  "minuetgm"
+ ],
+ "consolation1": [
+  "liszt-consolation-no1.ly",
+  "liszt-consolation-no1.midi",
+  "consolation1"
+ ],
+ "k309": [
+  "KV309_1.ly",
+  "KV309_1.midi",
+  "k309"
+ ],
+ "romanticpieces": [
+  "score.ly",
+  "score-1.midi",
+  "romanticpieces"
+ ],
+ "nouvelle1": [
+  "TroisNouvellesEtudes_Chopin_n1.ly",
+  "TroisNouvellesEtudes_Chopin_n1.midi",
+  "nouvelle1"
+ ],
+ "bourree1006": [
+  "bwv-1006_6.ly",
+  "bwv-1006_6.midi",
+  "bourree1006"
+ ],
+ "mazurka61": [
+  "Mazurka-Op6-No1.ly",
+  "Mazurka-Op6-No1.midi",
+  "mazurka61"
+ ],
+ "kingcotton": [
+  "KingCotton.ly",
+  "KingCotton.midi",
+  "kingcotton"
+ ],
+ "marinersong": [
+  "schumann-op68-36-chant-de-marins-italiens.ly",
+  "schumann-op68-36-chant-de-marins-italiens.midi",
+  "marinersong"
+ ],
+ "ssromance": [
+  "Piano.ly",
+  "Piano.midi",
+  "ssromance"
+ ],
+ "diesirae": [
+  "score.ly",
+  "score.midi",
+  "diesirae"
+ ],
+ "wtc3": [
+  "bwv848a.ly",
+  "bwv848a.midi",
+  "wtc3"
+ ],
+ "chaconne": [
+  "bwv-1004_5.ly",
+  "bwv-1004_5.midi",
+  "chaconne"
+ ],
+ "goldberg1": [
+  "bwv-988-v01.ly",
+  "bwv-988-v01.midi",
+  "goldberg1"
+ ],
+ "ricercar6": [
+  "ricercare6.ly",
+  "ricercare6.midi",
+  "ricercar6"
+ ],
+ "forelle": [
+  "forelle.ly",
+  "forelle.midi",
+  "forelle"
+ ],
+ "dehvieni": [
+  "score.ly",
+  "score.midi",
+  "dehvieni"
+ ],
+ "ichgrolle": [
+  "Ich_grolle_nicht.ly",
+  "Ich_grolle_nicht.midi",
+  "ichgrolle"
+ ],
+ "bvc1": [
+  "violin_concerto_1.ly",
+  "violin_concerto_1.midi",
+  "bvc1"
+ ],
+ "gretchen": [
+  "gretchen.ly",
+  "gretchen.midi",
+  "gretchen"
+ ],
+ "fuga1": [
+  "wtk1-fugue1.ly",
+  "wtk1-fugue1.midi",
+  "fuga1"
+ ],
+ "caprice3": [
+  "Caprice_3.ly",
+  "Caprice_3.midi",
+  "caprice3"
+ ],
+ "andiemusik": [
+  "AnDieMusik.ly",
+  "AnDieMusik-1.midi",
+  "andiemusik"
+ ],
+ "razumovsky3": [
+  "Quartet_Opus_59No3_2.ly",
+  "Quartet_Opus_59No3_2.midi",
+  "razumovsky3"
+ ],
+ "deathmaiden": [
+  "SchubertF-D531_DerTodUndDasMaedchen.ly",
+  "SchubertF-D531_DerTodUndDasMaedchen.midi",
+  "deathmaiden"
+ ],
+ "gassenhauer": [
+  "Trio_op11_1.ly",
+  "Trio_op11_1.midi",
+  "gassenhauer"
+ ],
+ "godsave": [
+  "seven_variations_opuswoo78.ly",
+  "seven_variations_opuswoo78.midi",
+  "godsave"
+ ],
+ "horn1": [
+  "ScoreMvtI.ly",
+  "ScoreMvtI.midi",
+  "horn1"
+ ],
+ "cprelude8": [
+  "Chop-28-8.ly",
+  "Chop-28-8.midi",
+  "cprelude8"
+ ],
+ "organsonata6": [
+  "Mendelssohn_op65_6.ly",
+  "Mendelssohn_op65_6.midi",
+  "organsonata6"
+ ],
+ "horn2": [
+  "ScoreMvtI.ly",
+  "ScoreMvtI.midi",
+  "horn2"
+ ],
+ "cprelude22": [
+  "Chop-28-22.ly",
+  "Chop-28-22.midi",
+  "cprelude22"
+ ],
+ "lisztballade2": [
+  "ballade.ly",
+  "ballade.midi",
+  "lisztballade2"
+ ],
+ "imp1421": [
+  "SchubertF-D935-1-Impromptu.ly",
+  "SchubertF-D935-1-Impromptu-1.midi",
+  "imp1421"
+ ],
+ "enfantillages": [
+  "enfantillages_pittoresques.ly",
+  "enfantillages_pittoresques-3.midi",
+  "enfantillages"
+ ],
+ "mazurka331": [
+  "Mazurka-Op33-No1.ly",
+  "Mazurka-Op33-No1.midi",
+  "mazurka331"
+ ],
+ "etude109": [
+  "chopin-op-10-09-wfi.ly",
+  "chopin-op-10-09-wfi.midi",
+  "etude109"
+ ],
+ "jagerlied": [
+  "schumann-op68-07-chanson-du-chasseur.ly",
+  "schumann-op68-07-chanson-du-chasseur.midi",
+  "jagerlied"
+ ],
+ "invincible": [
+  "TheInvincibleEagle.ly",
+  "TheInvincibleEagle.midi",
+  "invincible"
+ ],
+ "ifyeloveme": [
+  "tallis-love.ly",
+  "tallis-love.midi",
+  "ifyeloveme"
+ ],
+ "rach231": [
+  "rach-prelude23-01.ly",
+  "rach-prelude23-01.midi",
+  "rach231"
+ ],
+ "firstloss": [
+  "schumann-op68-16-premier-chagrin.ly",
+  "schumann-op68-16-premier-chagrin.midi",
+  "firstloss"
+ ],
+ "scriabin16": [
+  "scriabine-op16-no1.ly",
+  "scriabine-op16-no1.midi",
+  "scriabin16"
+ ],
+ "rach239": [
+  "rach-prelude23-09.ly",
+  "rach-prelude23-09.midi",
+  "rach239"
+ ],
+ "fairest": [
+  "JPSFotFConductorScore.ly",
+  "JPSFotFConductorScore.midi",
+  "fairest"
+ ],
+ "horn3": [
+  "score.ly",
+  "score-3.midi",
+  "horn3"
+ ],
+ "berceusedolly": [
+  "faure_dolly_berceuse.ly",
+  "faure_dolly_berceuse.midi",
+  "berceusedolly"
+ ],
+ "presto1001": [
+  "bwv-1001_4.ly",
+  "bwv-1001_4.midi",
+  "presto1001"
+ ],
+ "peacherine": [
+  "peacherine.ly",
+  "peacherine.midi",
+  "peacherine"
+ ],
+ "brahmswaltz3": [
+  "brahms-vals3.ly",
+  "brahms-vals3.midi",
+  "brahmswaltz3"
+ ],
+ "menuettk2": [
+  "menuet_k2.ly",
+  "menuet_k2.midi",
+  "menuettk2"
  ]
 }
