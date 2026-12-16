@@ -1631,6 +1631,23 @@ function paintBg(){
  b.fillStyle=SK.base;b.fillRect(AX-6,HY,AW+12,H-HY);
  if(H-KH>HY+1){b.fillStyle=SK.gapc;b.fillRect(AX,HY+4,AW,H-KH-HY-4);b.fillStyle=SK.gapl;b.fillRect(AX,H-KH-2,AW,1)}
 }
+/* 楽譜スキンのノーツ: 白鍵は象牙に黒い符頭、黒鍵は黒檀に金の符頭、スクラッチは朱に象牙の符頭。
+   鍵の頭のように上に光・下に影の段、インクの縁取り。種類と大きさごとに 1 度だけ描いて使い回す */
+const NC={w:{top:'#fffdf6',bot:'#e9ddc0',line:'#1f1b16',head:'#1f1b16',hi:'rgba(255,255,255,.95)',body:'#f6eedb'},
+ b:{top:'#3d362f',bot:'#0e0b09',line:'#000',head:'#e0bd68',hi:'rgba(255,255,255,.2)',body:'#2a2420'},
+ s:{top:'#c64a3b',bot:'#8a281d',line:'#4f130c',head:'#fff4dc',hi:'rgba(255,255,255,.25)',body:'#b23a2a'}};
+const NS=new Map();
+function noteSprite(t,w,h){
+ const k=t+'|'+Math.round(w)+'|'+h+'|'+dpr;let c=NS.get(k);if(c)return c;
+ c=document.createElement('canvas');c.width=Math.ceil((w+2)*dpr);c.height=Math.ceil((h+2)*dpr);
+ const g=c.getContext('2d'),P=NC[t];g.scale(dpr,dpr);g.translate(1,1);
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,P.top);gr.addColorStop(1,P.bot);g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle=P.hi;g.fillRect(1.5,1.5,w-3,1);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(1.5,h-2.5,w-3,1);
+ g.strokeStyle=P.line;g.lineWidth=1.2;g.strokeRect(.6,.6,w-1.2,h-1.2);
+ const ry=Math.max(2.4,h*.28),rx=Math.min(w*.22,ry*1.5);
+ g.save();g.translate(w/2,h/2);g.rotate(-.38);g.fillStyle=P.head;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.fill();g.restore();
+ NS.set(k,c);if(NS.size>48)NS.delete(NS.keys().next().value);return c;
+}
 const font=(w,px,j)=>{cx.font=`${w} ${px}px ${j?SK.jfont:SK.font}`;if('fontStretch' in cx)cx.fontStretch=j?SK.stretch:'normal'};
 function draw(){
  cx.setTransform(dpr,0,0,dpr,0,0);cx.drawImage(bg,0,0,W,H);
@@ -1652,6 +1669,10 @@ function draw(){
   if(cst?n.t>sv+vsec+.5:n.b>cb+vb+.5)break;
   if(n.done)continue;
   const t=ltype(n.l),x=G.lx[n.l]+2,w=G.lw[n.l]-4;let y=n.hold?HY:yOf(n.b,n.t);
+  if(SK.deco){// 楽譜スキン: 鍵の頭の形のノーツに音符の玉。ロングノーツは細い帯の両側にインクの線
+   if(n.e!=null){const ye=Math.max(-20,yOf(n.e,n.et)),bx=x+w*.2,bw=w*.6;cx.globalAlpha=n.hold?.95:.75;cx.fillStyle=NC[t].body;cx.fillRect(bx,ye,bw,y-ye);cx.fillStyle='rgba(31,27,22,.55)';cx.fillRect(bx,ye,1,y-ye);cx.fillRect(bx+bw-1,ye,1,y-ye);cx.globalAlpha=1;cx.drawImage(noteSprite(t,w,nh),x-1,ye-nh-1,w+2,nh+2)}
+   if(y>-nh)cx.drawImage(noteSprite(t,w,nh),x-1,y-nh-1,w+2,nh+2);
+   continue}
   cx.fillStyle=SK.note[t];
   if(n.e!=null){const ye=Math.max(-20,yOf(n.e,n.et));cx.globalAlpha=n.hold?.75:.42;cx.fillRect(x+w*.12,ye,w*.76,y-ye);cx.globalAlpha=1;rr(x,ye-nh,w,nh,Math.min(nr,nh/3));cx.fill()}
   if(y>-nh){rr(x,y-nh,w,nh,Math.min(nr,nh/3));cx.fill();if(nh>8){cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(x+3,y-3,w-6,2)}}
