@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LightKeys 収録曲の BMS 譜面を生成する。
+"""Klavierstück 収録曲の BMS 譜面を生成する。
 
 曲は楽譜 (tools/midi/*.mid) の音をそのまま使い、midi_songs.py で演奏の表情 (強弱・テンポ・音の長さ) を付ける。
 難易度ごとに「どの音を自分で叩くか」だけを変える (叩かない音は BGM として自動で鳴る)。
