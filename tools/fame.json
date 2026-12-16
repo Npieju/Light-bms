@@ -7,7 +7,8 @@
 "hallelujah": {
 "score": 21916.5,
 "article": "Messiah (Handel)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "greensleeves": {
 "score": 21094.2,
@@ -37,7 +38,8 @@
 "joy": {
 "score": 16212.7,
 "article": "Ode to Joy",
-"cat": "Vocal"
+"cat": "Piano",
+"song": true
 },
 "newworld2": {
 "score": 16209.8,
@@ -47,7 +49,8 @@
 "schubertave": {
 "score": 16019.1,
 "article": "Ave Maria (Schubert)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "moonlight1": {
 "score": 15576.6,
@@ -62,7 +65,8 @@
 "marseillaise": {
 "score": 14224.3,
 "article": "La Marseillaise",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "gymnopedie": {
 "score": 13664.3,
@@ -72,7 +76,8 @@
 "miserere": {
 "score": 12374.0,
 "article": "Miserere (Allegri)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "toccata": {
 "score": 12163.6,
@@ -82,7 +87,8 @@
 "diesirae": {
 "score": 12077.5,
 "article": "Requiem (Mozart)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "eroica": {
 "score": 12045.1,
@@ -102,7 +108,8 @@
 "deutschlandlied": {
 "score": 10392.3,
 "article": "Deutschlandlied",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "summer": {
 "score": 10018.2,
@@ -307,7 +314,8 @@
 "brahmslullaby": {
 "score": 4032.8,
 "article": "Wiegenlied (Brahms)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "cprelude7": {
 "score": 4016.1,
@@ -327,7 +335,8 @@
 "erlkonig": {
 "score": 3800.2,
 "article": "Erlkönig (Schubert)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "winter3": {
 "score": 3756.8,
@@ -462,7 +471,8 @@
 "aveverum": {
 "score": 2561.2,
 "article": "Ave verum corpus (Mozart)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "gnossienne3": {
 "score": 2559.6,
@@ -472,7 +482,8 @@
 "forelle": {
 "score": 2484.2,
 "article": "Die Forelle",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "january": {
 "score": 2451.6,
@@ -487,7 +498,8 @@
 "hardtimes": {
 "score": 2372.2,
 "article": "Hard Times Come Again No More",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "fireworks": {
 "score": 2360.2,
@@ -512,7 +524,8 @@
 "dehvieni": {
 "score": 2285.4,
 "article": "Don Giovanni",
-"cat": "Vocal"
+"cat": "Guitar",
+"song": true
 },
 "pathetique1": {
 "score": 2246.6,
@@ -567,7 +580,8 @@
 "ichgrolle": {
 "score": 2055.8,
 "article": "Dichterliebe",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "sunrise": {
 "score": 2050.0,
@@ -657,7 +671,8 @@
 "achichfuhl": {
 "score": 1692.9,
 "article": "The Magic Flute",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "zingarelle": {
 "score": 1677.0,
@@ -712,7 +727,8 @@
 "gretchen": {
 "score": 1431.3,
 "article": "Gretchen am Spinnrade",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "intermezzo": {
 "score": 1423.2,
@@ -767,7 +783,8 @@
 "heidenroslein": {
 "score": 1235.9,
 "article": "Heidenröslein",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "february": {
 "score": 1225.8,
@@ -827,7 +844,8 @@
 "andiemusik": {
 "score": 1078.8,
 "article": "An die Musik",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "clarinetquintet": {
 "score": 1072.5,
@@ -862,7 +880,8 @@
 "fledermaus": {
 "score": 1032.2,
 "article": "Die Fledermaus",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "k397": {
 "score": 1031.7,
@@ -887,7 +906,8 @@
 "widmung": {
 "score": 976.3,
 "article": "Myrthen",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "cprelude20": {
 "score": 974.1,
@@ -907,7 +927,8 @@
 "carasposa": {
 "score": 944.3,
 "article": "Rinaldo (opera)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "razumovsky3": {
 "score": 930.7,
@@ -957,7 +978,8 @@
 "deathmaiden": {
 "score": 830.8,
 "article": "Der Tod und das Mädchen",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "partita1": {
 "score": 825.8,
@@ -1062,7 +1084,8 @@
 "coldsong": {
 "score": 681.3,
 "article": "King Arthur (opera)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "kegelstatt": {
 "score": 680.4,
@@ -1152,7 +1175,8 @@
 "queennight": {
 "score": 529.6,
 "article": "Der Hölle Rache kocht in meinem Herzen",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "merrypeasant": {
 "score": 528.2,
@@ -1177,7 +1201,8 @@
 "aufdemwasser": {
 "score": 494.4,
 "article": "Auf dem Wasser zu singen",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "sonata6b": {
 "score": 469.7,
@@ -1237,7 +1262,8 @@
 "wiegenlied": {
 "score": 425.0,
 "article": "Wiegenlied, D 498 (Schubert)",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "horn2": {
 "score": 420.6,
@@ -1247,7 +1273,8 @@
 "ansylvia": {
 "score": 418.9,
 "article": "An Sylvia",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "haffner": {
 "score": 406.9,
@@ -1377,7 +1404,8 @@
 "ichliebedich": {
 "score": 300.0,
 "article": "Edvard Grieg",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "enfantillages": {
 "score": 300.0,
@@ -1512,7 +1540,8 @@
 "apresunreve": {
 "score": 221.3,
 "article": "Gabriel Fauré",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "fuga1001": {
 "score": 217.9,
@@ -1652,7 +1681,8 @@
 "ifyeloveme": {
 "score": 141.7,
 "article": "If Ye Love Me",
-"cat": "Vocal"
+"cat": "Instrumental",
+"song": true
 },
 "rach231": {
 "score": 137.6,

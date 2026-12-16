@@ -1109,9 +1109,9 @@ function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const 
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
 // 曲フォルダ: 収録曲は有名な順 (tools/fame.json) に I (有名なピアノ曲 50) / II (次の 150) / III (残り) と、楽器の分類
-// (Piano / Instrumental 弦・管・オルガン / Vocal 歌 / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は I)
+// (鳴らす楽器で Piano / Instrumental (弦・管・オルガンなど) / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は I)
 const MINE='読み込んだ曲';
-const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Vocal'],['Guitar']];
+const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar']];
 const inFold=c=>S.folder==MINE?c.group!='収録曲':c.group=='収録曲'&&(S.folder=='ALL'||(c.fd||[]).includes(S.folder));
 const foldName=id=>id==MINE?'Imported':id;
 function foldList(){
