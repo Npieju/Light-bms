@@ -7,7 +7,7 @@
 レーン配置はビームサーチで決める。音の高さに沿った位置、旋律の上下とレーンの左右の一致、
 速い同一レーン連打 (縦連) の回避、ロングノーツ中のレーン占有を評価する。
 
-出力: bms/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _7i.bme, _9.pms, _9a.pms, bms/index.json, tools/samples.txt
+出力: bms/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, bms/index.json, tools/samples.txt
 キー音 (FLAC): p<強さ0-6><長さa-d><MIDI>.flac (ピアノ)、<楽器><MIDI><長さa-d><強さ0-2>.flac (弦・オルガン)
 """
 import json, re
@@ -57,12 +57,18 @@ DIFFS = {
               rng={'mel': (1, 9), 'bass': (1, 9)}),
     'q': dict(keys=9, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
               rng={'mel': (1, 9), 'mel2': (1, 9), 'bass': (1, 9), 'acc': (1, 9)}),
+    # 14KEY (DP: 7 鍵を左右に 2 つ。スクラッチなし): ピアノのように左手 (バス・伴奏) を左の 7 列、右手 (旋律と内声) を右の 7 列に、
+    # それぞれ音の高さ順 (左が低い) に置く。HYPER は左手を拍の頭のバスと間引いた伴奏に、ANOTHER はほぼ全部の音
+    'd': dict(keys=14, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'mel2': 0.2, 'bass': (0.25, 1), 'acc': 0.5},
+              rng={'mel': (8, 14), 'mel2': (8, 14), 'bass': (1, 7), 'acc': (1, 7)}),
+    'D': dict(keys=14, name='ANOTHER', diff=4, rank=2, take={'mel': 0.06, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
+              rng={'mel': (8, 14), 'mel2': (8, 14), 'bass': (1, 7), 'acc': (1, 7)}),
     'I': dict(keys=7, name='INSANE', diff=5, rank=2, take={'mel': 0.05, 'mel2': 0.05, 'bass': 0.1, 'acc': 0.05},
               rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (0, 0), 'acc': (1, 7)}),
 }
 
 
-MAXCHORD = {4: 2, 5: 3, 7: 4, 9: 4}
+MAXCHORD = {4: 2, 5: 3, 7: 4, 9: 4, 14: 6}
 
 
 def pick_playable(ev, b2t, take, maxchord=4):
@@ -111,7 +117,7 @@ def assign(notes, rng, beam=48):
         lo, hi = ideal[n['v']]
         return a + min(1, max(0, (n['m'] - lo) / (hi - lo))) * (b - a)
     # 状態: (cost, 各レーン最終時刻, 各レーン最終音, LN 占有終了, 声部ごとの直前 (音,レーン,時刻), 履歴)
-    states = [(0.0, (-9.0,) * 10, (None,) * 10, (-9.0,) * 10, {}, None)]
+    states = [(0.0, (-9.0,) * 16, (None,) * 16, (-9.0,) * 16, {}, None)]
     for q in sorted(groups):
         g = sorted(groups[q], key=lambda n: (rng[n['v']][0], n['m']))
         t = g[0]['t']
@@ -171,11 +177,14 @@ def assign(notes, rng, beam=48):
 
 KEYCH = {0: '16', 1: '11', 2: '12', 3: '13', 4: '14', 5: '15', 6: '18', 7: '19'}
 LNCH = {k: '5' + v[1] for k, v in KEYCH.items()}
+# 14KEY (DP): 1〜7 列 = 1P の 11〜15・18・19、8〜14 列 = 2P の 21〜25・28・29 (ロングノーツは 5x / 6x)
+DPCH = {**{k: v for k, v in KEYCH.items() if k}, **{k + 7: '2' + v[1] for k, v in KEYCH.items() if k}}
+DPLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in DPCH.items()}
 B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 b36 = lambda i: B36[i // 36] + B36[i % 36]
 lcm = lambda a, b: a * b // gcd(a, b)
 FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme', 'n': '_4.bms', 'h': '_4h.bms',
-        'p': '_9.pms', 'q': '_9a.pms'}
+        'p': '_9.pms', 'q': '_9a.pms', 'd': '_14.bme', 'D': '_14a.bme'}
 # 9KEY は 7KEY の HYPER / ANOTHER と同じ音を叩く (曲ごとの指定もそのまま使う)
 TAKE_ALIAS = {'p': 'H', 'q': 'A'}
 # PMS のチャンネル: 1〜5 列 = 11〜15、6〜9 列 = 22〜25 (ロングノーツは 51〜55, 62〜65)
@@ -223,7 +232,7 @@ def build(song, dk):
         if e['ln']:
             e['gap'] = min(F(1, 2), e['d'] / 4)
             e['et_ln'] = b2t(e['q'] + e['d'] - e['gap'])
-    assign(play, D['rng'])
+    assign(play, D['rng'], beam=24 if D['keys'] == 14 else 48)
     for e in ev:
         e['samp'] = samp_name(e, b2t)
         if not e['play']:
@@ -256,7 +265,7 @@ def build(song, dk):
             put(e['q'], '01', wid[e['samp']])
         else:
             notes += 1
-            kc, lc = (PMSCH, PMSLN) if D['keys'] == 9 else (KEYCH, LNCH)
+            kc, lc = (PMSCH, PMSLN) if D['keys'] == 9 else (DPCH, DPLN) if D['keys'] == 14 else (KEYCH, LNCH)
             if e['ln']:
                 put(e['q'], lc[e['lane']], wid[e['samp']])
                 put(e['q'] + e['d'] - e['gap'], lc[e['lane']], wid[e['samp']])
@@ -287,7 +296,7 @@ def build(song, dk):
     level = max(1, round(raw - 11)) if dk == 'I' else max(1, min(12, round(raw)))
     total = max(260, round(7.605 * notes / (0.01 * notes + 6.5)))
     head = [
-        '*---------------------- HEADER FIELD', f'*RAWLEVEL {raw:.3f}', '#PLAYER 1', '#GENRE CLASSIC',
+        '*---------------------- HEADER FIELD', f'*RAWLEVEL {raw:.3f}', '#PLAYER 3' if D['keys'] == 14 else '#PLAYER 1', '#GENRE CLASSIC',
         f'#TITLE {song.title}', f"#SUBTITLE [{D['keys']}KEY {D['name']}]", f'#ARTIST {song.artist}',
         f'#SUBARTIST {song.sub}' if song.sub else '#SUBARTIST',
         f'#BPM {song.bpm}', f'#PLAYLEVEL {level}', f"#DIFFICULTY {D['diff']}", f"#RANK {D['rank']}",
@@ -331,22 +340,33 @@ def folders():
     (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
 
 
+def dks(s):
+    """曲の譜面の種類: 5/7KEY (charts)、4/9KEY (extra)、14KEY (9KEY ANOTHER を作る曲は HYPER と ANOTHER、ほかは HYPER)"""
+    ex = getattr(s, 'extra', 'nhpq')
+    return s.charts + ex + ('dD' if 'q' in ex else 'd')
+
+
 def main(ids):
     """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
     最後に、全曲の譜面ファイルから一覧 (bms/index.json) と使うキー音 (tools/samples.txt) を書く"""
     OUT.mkdir(exist_ok=True)
     known = {s.id for s in SONGS}
+    import os
+    only = os.environ.get('ONLY')  # 例: ONLY=dD で 14KEY の譜面だけ作り直す (ほかの譜面は残す)
     for f in list(OUT.glob('*.bms')) + list(OUT.glob('*.bme')) + list(OUT.glob('*.pms')):
         sid = f.name.rsplit('_', 1)[0]
+        if only and sid in known and not any(f.name == sid + FILE[d] for d in only):
+            continue
         if sid not in known or (ids and sid in ids) or not ids:
             f.unlink()
     for s in SONGS:
         if not ids or s.id in ids:
-            for dk in s.charts + getattr(s, 'extra', 'nhpq'):
-                build(s, dk)
+            for dk in dks(s):
+                if not only or dk in only:
+                    build(s, dk)
     index, need, missing = [], set(), []
     for s in SONGS:
-        for dk in s.charts + getattr(s, 'extra', 'nhpq'):
+        for dk in dks(s):
             name = s.id + FILE[dk]
             if not (OUT / name).exists():
                 missing.append(name); continue

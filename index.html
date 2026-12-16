@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、トルコ行進曲、幻想即興曲、月光、四季などクラシックの名曲を、楽譜どおりの音と強弱・テンポの表情つきで弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMAL・HYPER・ANOTHERの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
+<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、トルコ行進曲、幻想即興曲、月光、四季などクラシックの名曲を、楽譜どおりの音と強弱・テンポの表情つきで弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・14KEY（ダブルプレー）・スクラッチ、NORMAL・HYPER・ANOTHERの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Klee+One:wght@400;600&family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -696,6 +696,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
       <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
       <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
       <div><dt>9KEY</dt><dd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></dd></div>
+      <div><dt>14KEY</dt><dd><kbd>Z</kbd><kbd>S</kbd><kbd>X</kbd><kbd>D</kbd><kbd>C</kbd><kbd>F</kbd><kbd>V</kbd>　<kbd>M</kbd><kbd>K</kbd><kbd>,</kbd><kbd>L</kbd><kbd>.</kbd><kbd>;</kbd><kbd>/</kbd></dd></div>
       <div><dt>スクラッチ</dt><dd><kbd>A</kbd> / <kbd>SHIFT</kbd>（オートスクラッチ OFF 時）</dd></div>
       <div><dt>ロングノーツ</dt><dd>押したまま、終わりで離す</dd></div>
       <div><dt>プレイ中</dt><dd id="hplay"></dd></div>
@@ -876,7 +877,7 @@ function parseBMS(text,pms){
   else if(k=='BPM')H.bpm=+v||130;
   else if(k=='TITLE')H.title=v;else if(k=='SUBTITLE')H.sub=v;else if(k=='ARTIST')H.artist=v;
   else if(k=='PLAYLEVEL')H.level=v;else if(k=='RANK')H.rank=+v;else if(k=='TOTAL')H.total=+v;
-  else if(k=='LNOBJ')H.lnobj=v.toUpperCase();else if(k=='DIFFICULTY')H.diff=+v;
+  else if(k=='LNOBJ')H.lnobj=v.toUpperCase();else if(k=='DIFFICULTY')H.diff=+v;else if(k=='PLAYER')H.player=+v;
  }
  const len=[];let maxM=0;
  for(const r of raw){maxM=Math.max(maxM,r.m);if(r.ch=='02')len[r.m]=parseFloat(r.s)||1}
@@ -895,6 +896,8 @@ function parseBMS(text,pms){
  for(const p of pts){const t=cur.t+(p.b-cur.b)*60/cur.bpm;if(p.k==0)segs.push(cur={b:p.b,t,bpm:p.v});else{const bpm=cur.bpm;segs.push({b:p.b,t,bpm:0});segs.push(cur={b:p.b,t:t+p.v/48*60/bpm,bpm})}}
  const b2t=b=>{let s=segs[0];for(const g of segs){if(g.b>b)break;if(g.b<b||s.b<b)s=g}return s.bpm?s.t+(b-s.b)*60/s.bpm:s.t};
  const notes=[],bgm=[],lnOpen={},last={};
+ // 14KEY (DP, #PLAYER 3): 2P 側 (21〜25・28・29、ロングノーツ 61〜69) を 8〜14 列に
+ const dp=!pms&&H.player==3;
  for(const o of objs){
   const c=o.ch;
   if(pms){
@@ -905,6 +908,10 @@ function parseBMS(text,pms){
    continue;
   }
   const l1=KEYMAP['1'+c[1]];
+  if(dp&&l1&&(c[0]=='2'||c[0]=='6')){const l=l1+7;
+   if(c[0]=='2'){if(H.lnobj&&o.v==H.lnobj){const p=last[l];if(p&&p.e==null)p.e=o.b;continue}const n={b:o.b,l,v:o.v};notes.push(n);last[l]=n}
+   else if(lnOpen[l]){lnOpen[l].e=o.b;lnOpen[l]=null}else{const n={b:o.b,l,v:o.v,e:null};notes.push(n);lnOpen[l]=n}
+   continue}
   if(c=='01'||(c[0]=='2'&&l1!=null)){bgm.push({b:o.b,v:o.v});continue}
   if(c[0]=='1'&&l1!=null){
    if(H.lnobj&&o.v==H.lnobj){const p=last[l1];if(p&&p.e==null)p.e=o.b;continue}
@@ -917,7 +924,7 @@ function parseBMS(text,pms){
  for(const n of notes){n.t=b2t(n.b);n.et=n.e!=null&&n.e>n.b?b2t(n.e):null;if(n.et==null)n.e=null}
  for(const n of bgm)n.t=b2t(n.b);
  notes.sort((a,c)=>a.t-c.t);bgm.sort((a,c)=>a.t-c.t);
- return {H,notes,bgm,segs,ms,keys:pms?9:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
+ return {H,notes,bgm,segs,ms,keys:pms?9:dp?14:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
 }
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 
@@ -1431,8 +1438,9 @@ addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer
 /* ================= ゲーム ================= */
 const WIN=[.035,.075,.13,.2],RANKS=[.6,.8,1,1.25];
 const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'];
-const CODES={9:{KeyA:1,KeyS:2,KeyD:3,KeyF:4,Space:5,KeyJ:6,KeyK:7,KeyL:8,Semicolon:9},4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
-const KLAB={9:['','A','S','D','F','SPC','J','K','L',';'],4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
+// 14KEY は IIDX のダブルプレーと同じ並び (1P: Z S X D C F V、2P: M K , L . ; /)
+const CODES={14:{KeyZ:1,KeyS:2,KeyX:3,KeyD:4,KeyC:5,KeyF:6,KeyV:7,KeyM:8,KeyK:9,Comma:10,KeyL:11,Period:12,Semicolon:13,Slash:14},9:{KeyA:1,KeyS:2,KeyD:3,KeyF:4,Space:5,KeyJ:6,KeyK:7,KeyL:8,Semicolon:9},4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
+const KLAB={14:['','Z','S','X','D','C','F','V','M','K',',','L','.',';','/'],9:['','A','S','D','F','SPC','J','K','L',';'],4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
 let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 const G={mode:'menu',ch:null,notes:[],bgm:[],lanes:[],lx:{},lw:{},q:{},qi:{},held:{},holdN:{},fl:{},lastV:{},buf:{},parts:[],jd:null,toast:null,
  start:0,lat:0,bi:0,ai:0,endT:0,cnt:[0,0,0,0,0],fast:0,slow:0,ex:0,combo:0,max:0,gauge:20,inc:1,win:WIN,paused:false,auto:true,silent:true,dh:0,gt:GT.normal,failed:false};
@@ -1577,16 +1585,17 @@ function finish(){
 /* ================= 描画 ================= */
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 // 白鍵と黒鍵は交互 (4KEY は ド・ド#・レ・レ# と同じ 白・黒・白・黒。5KEY は さらに ミ)
-const isW=l=>l%2;
+const isW=l=>(G.ch&&G.ch.keys==14&&l>7?l-7:l)%2;  // 14KEY は左右それぞれ 白・黒・白…
 const ltype=l=>l==0?'s':isW(l)?'w':'b';
 const wOf=l=>l==0?S.sw:isW(l)?S.ww:S.bw;
 let GAP=0;
 function layout(){
  W=cv.clientWidth;H=cv.clientHeight;if(!W||!H||!G.ch)return;
  dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr|0;cv.height=H*dpr|0;
- const L=G.lanes,tot=L.reduce((s,l)=>s+wOf(l),0)+S.gap*(L.length-1),k=Math.min(1,(W-4)/tot);
+ // 14KEY は左右の 7 鍵の間を少しあける
+ const L=G.lanes,mid=G.ch.keys==14?S.ww*.6:0,tot=L.reduce((s,l)=>s+wOf(l),0)+S.gap*(L.length-1)+mid,k=Math.min(1,(W-4)/tot);
  GAP=S.gap*k;AW=tot*k;AX=(W-AW)*S.pos/100;let x=AX;
- for(const l of L){G.lw[l]=wOf(l)*k;G.lx[l]=x;x+=G.lw[l]+GAP}
+ for(const l of L){G.lw[l]=wOf(l)*k;G.lx[l]=x;x+=G.lw[l]+GAP+(mid&&l==7?mid*k:0)}
  KH=Math.max(30,H*S.kh/100);HY=H-KH-(H-KH)*S.lift/100;
  paintBg();
 }
