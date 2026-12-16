@@ -579,7 +579,7 @@ SONGS = [
       segs=[(0, 140)], tempo=[(0, 66)], meas=4, tracks=PIANO, pedal='harm',
       source='Mutopia #5 (Tobias Erbsland) Public Domain'),
     S('mountain', '山の魔王の宮殿にて', 'E.グリーグ', '「ペール・ギュント」第1組曲 Op.46 より（ピアノ版、繰り返しを一部省略）',
-      segs=[(0, 68), (100, 352)], tempo=[(0, 110, 184), (336, 184)], meas=4, tracks=PIANO, pedal='midi', charts='NHAI',
+      segs=[(0, 68), (100, 352)], tempo=[(0, 110, 184), (336, 184)], meas=4, tracks=PIANO, pedal='midi',
       source='Mutopia #1888 (Coyau) Public Domain'),
     S('turkish', 'トルコ行進曲', 'W.A.モーツァルト', 'ピアノ・ソナタ第11番 イ長調 K.331 第3楽章（繰り返しを省略）',
       segs=[(0, 17), (33, 65), (95, 145), (159, 193), (223, 257), (351, 432)], tempo=[(0, 132)], meas=2, pick=1,

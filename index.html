@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>LightKeys</title>
-<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、トルコ行進曲、幻想即興曲、月光、四季などクラシックの名曲を、楽譜どおりの音と強弱・テンポの表情つきで弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMALからINSANEまでの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
+<meta name="claude:search" content="スマホやタブレットのブラウザで遊べるBMSプレイヤー型の音楽ゲーム。落ちてくるノーツを叩くとノーツごとのピアノのキー音が鳴り、きらきら星、カノン、エリーゼのために、バッハの前奏曲、山の魔王の宮殿にて、トルコ行進曲、幻想即興曲、月光、四季などクラシックの名曲を、楽譜どおりの音と強弱・テンポの表情つきで弾ける。4KEY・5KEY・7KEY・9KEY（PMS）・スクラッチ、NORMAL・HYPER・ANOTHERの譜面、RANDOMやMIRROR、ハイスピード、ゲージ種類、鍵盤ごとのレーン幅やSUDDEN+・LIFTの表示設定に対応し、手持ちのBMSも読み込める。音ゲー、ビートマニア風、キー音付きリズムゲーム。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Klee+One:wght@400;600&family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -749,7 +749,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,ins:false},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
@@ -1100,7 +1100,8 @@ function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(
 const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
-const inKf=c=>S.kf=='all'||c.keys==S.kf;
+// INSANE (難易度 5) の譜面は設定で表示を選んだときだけ並べる
+const inKf=c=>(S.kf=='all'||c.keys==S.kf)&&(S.ins||c.H.diff!=5);
 function groupsOf(){
  const groups=[];
  for(const c of CH){if(!inKf(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
@@ -1236,6 +1237,7 @@ const OPTS=[
  {t:'play',id:'scroll',n:'スクロール',seg:[['bpm','BPM に合わせる'],['const','一定の速さ']]},
  {t:'play',id:'off',n:'判定タイミング',min:-200,max:200,step:1,f:v=>(v>0?'+':'')+v+' ms',note:'叩くのが遅れて SLOW が多いときは ＋ に'},
  {t:'play',id:'asc',n:'オートスクラッチ',tog:1},
+ {t:'play',id:'ins',get n(){return `${DC[5]?DC[5].r:'INSANE'} の譜面を選曲画面に出す（手持ちの BMS）`},tog:1},
  {t:'play',id:'bgm',n:'選曲画面の BGM（ジムノペディ）',tog:1},
  {t:'play',id:'sfx',n:'操作の効果音',tog:1},
  {t:'view',id:'pos',n:'レーンの横位置',min:0,max:100,step:1,f:v=>v<34?'左寄り '+v:v>66?'右寄り '+v:'中央 '+v},
