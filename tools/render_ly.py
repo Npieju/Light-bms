@@ -126,7 +126,7 @@ def render(song):
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         shutil.copytree(ROOT / 'ly' / (folder[0] if folder else song), d, dirs_exist_ok=True)
-        files = list(d.glob('*.ly')) + list(d.glob('*.ily'))
+        files = [f for f in d.iterdir() if f.suffix in ('.ly', '.ily', '.lyi', '.lyp')]
         for f in files:
             subprocess.run(['convert-ly', '-e', '-d', str(f)], capture_output=True)
         for f in files:

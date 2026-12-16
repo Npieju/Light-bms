@@ -287,7 +287,7 @@ def build(song, dk):
     level = max(1, round(raw - 11)) if dk == 'I' else max(1, min(12, round(raw)))
     total = max(260, round(7.605 * notes / (0.01 * notes + 6.5)))
     head = [
-        '*---------------------- HEADER FIELD', '#PLAYER 1', '#GENRE CLASSIC',
+        '*---------------------- HEADER FIELD', f'*RAWLEVEL {raw:.3f}', '#PLAYER 1', '#GENRE CLASSIC',
         f'#TITLE {song.title}', f"#SUBTITLE [{D['keys']}KEY {D['name']}]", f'#ARTIST {song.artist}',
         f'#SUBARTIST {song.sub}' if song.sub else '#SUBARTIST',
         f'#BPM {song.bpm}', f'#PLAYLEVEL {level}', f"#DIFFICULTY {D['diff']}", f"#RANK {D['rank']}",
@@ -313,6 +313,44 @@ def build(song, dk):
     return name, samples
 
 
+DIFN = ['', 'BEGINNER', 'NORMAL', 'HYPER', 'ANOTHER', 'INSANE']
+
+
+def tier(raw):
+    """譜面の難しさ (raw) → 難易度 1〜5 (BEGINNER/pp 〜 INSANE/ff)"""
+    return 1 if raw < 3.5 else 2 if raw < 6.5 else 3 if raw < 9.5 else 4 if raw < 12.5 else 5
+
+
+def classify(song):
+    """難易度 (#DIFFICULTY) を譜面の実際の難しさで付け直す。同じ曲・同じキー数の譜面どうしは
+    易しい順に必ず別の難易度にする。INSANE (ff) は ★ 表記 (☆12 の上が ★1)"""
+    groups = {}
+    for dk in song.charts + getattr(song, 'extra', 'nhpq'):
+        f = OUT / (song.id + FILE[dk])
+        if not f.exists():
+            continue
+        t = f.read_bytes().decode('cp932')
+        m = re.search(r'^\*RAWLEVEL ([\d.]+)', t, re.M)
+        if not m:
+            continue
+        groups.setdefault(DIFFS[dk]['keys'], []).append([float(m.group(1)), f, t, dk])
+    for g in groups.values():
+        g.sort(key=lambda x: x[0])
+        d = [tier(r) for r, *_ in g]
+        for i in range(1, len(d)):
+            d[i] = max(d[i], d[i - 1] + 1)
+        if d and d[-1] > 5:
+            d[-1] = 5
+            for i in range(len(d) - 2, -1, -1):
+                d[i] = min(d[i], d[i + 1] - 1)
+        for (raw, f, t, dk), di in zip(g, d):
+            lv = max(1, round(raw - 11)) if di == 5 else max(1, min(12, round(raw)))
+            t = re.sub(r'^#PLAYLEVEL .*$', f'#PLAYLEVEL {lv}', t, flags=re.M)
+            t = re.sub(r'^#DIFFICULTY .*$', f'#DIFFICULTY {di}', t, flags=re.M)
+            t = re.sub(r'^#SUBTITLE \[(\d+KEY) [A-Z]+\]', lambda m: f'#SUBTITLE [{m.group(1)} {DIFN[di]}]', t, flags=re.M)
+            f.write_bytes(t.encode('cp932'))
+
+
 def main(ids):
     """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
     最後に、全曲の譜面ファイルから一覧 (bms/index.json) と使うキー音 (tools/samples.txt) を書く"""
@@ -326,6 +364,7 @@ def main(ids):
         if not ids or s.id in ids:
             for dk in s.charts + getattr(s, 'extra', 'nhpq'):
                 build(s, dk)
+            classify(s)
     index, need, missing = [], set(), []
     for s in SONGS:
         for dk in s.charts + getattr(s, 'extra', 'nhpq'):

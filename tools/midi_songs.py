@@ -498,7 +498,8 @@ def auto_segs(raw, meas, pick, tpts, target=120):
 
 
 def A(id, title, artist, sub='', tempo=None, target=120, tracks=None, meas=None, pick=None, segs=None,
-      pedal='auto', charts='NHA', extra='nhpq', take=None, source=''):
+      pedal='auto', charts='NHA', extra='nhpq', take=None, source='', start=0):
+    """start: ここ (4 分音符いくつ目) より前を使わない (長い序奏を省くとき)"""
     path = MIDI_DIR / f'{id}.mid'
     mf = mido.MidiFile(path)
     ts = next((x for tr in mf.tracks for x in tr if x.type == 'time_signature'), None)
@@ -511,10 +512,15 @@ def A(id, title, artist, sub='', tempo=None, target=120, tracks=None, meas=None,
         tempo = 'midi' if any(v != 60 for q, v in midtempo) else 100
     tpts = (midtempo or [(F(0), 120)]) if tempo == 'midi' else (
         [(F(0), tempo)] if isinstance(tempo, (int, float)) else [(F(q), v) for q, v, *_ in tempo])
+    st = F(start)
+    if st:
+        raw = [(q - st, d, m, ti, v) for q, d, m, ti, v in raw if q >= st]
+        tpts = [(max(F(0), F(q) - st), v) for q, v in tpts if F(q) <= st][-1:] + [(F(q) - st, v) for q, v in tpts if F(q) > st]
     if pick is None:
         pick = detect_pick(raw, F(meas))
     if segs is None:
-        segs = auto_segs(raw, F(meas), F(pick), sorted(tpts), target)
+        segs = [(a + st, b + st) for a, b in auto_segs(raw, F(meas), F(pick), sorted(tpts), target)]
+    pick = (F(pick) + st) % F(meas)  # 小節線の位置は曲の頭から数える
     if isinstance(tempo, (int, float)):
         tempo = [(0, tempo)]
     song = MidiSong(id, title, artist, sub, segs=segs, tempo=tempo, tracks=tracks, meas=meas, pick=pick,
@@ -654,27 +660,27 @@ SONGS = [
 ]
 # ---------------------------------------------------------------- 曲を 100 曲に増やしたときの分 (区間・弱起・トラックは自動)
 AUTO = [
-    A('gymnopedie3', 'ジムノペディ 第3番', 'E.サティ', '', tempo=66, charts='NH', extra='nhp', source='Mutopia #39 (Evin Robertson) Public Domain'),
-    A('gnossienne', 'グノシエンヌ 第1番', 'E.サティ', '', tempo=63, charts='NH', extra='nhp', source='Mutopia #2035 (Knute Snortum) CC BY-SA 4.0'),
-    A('goldberg', 'ゴルトベルク変奏曲 アリア', 'J.S.バッハ', 'BWV 988', tempo=62, charts='NH', extra='nhp', source='Mutopia #979 (JD Erickson) CC BY-SA 3.0'),
-    A('traumerei', 'トロイメライ', 'R.シューマン', '「子供の情景」Op.15 より', tempo=76, charts='NH', extra='nhp', source='Mutopia #504 (Ying-Chun Liu) Public Domain'),
-    A('consolation', 'コンソレーション 第3番', 'F.リスト', 'S.172', tempo=64, charts='NH', extra='nhp', source='Mutopia #1647 (Ryan Prince) CC BY 3.0'),
-    A('sheep', '羊は安らかに草を食み', 'J.S.バッハ', 'カンタータ BWV 208 より', tempo=66, charts='NH', extra='nhp', source='Mutopia #1794 (Jeremy Visser) Public Domain'),
-    A('wachetauf', '目覚めよと呼ぶ声あり', 'J.S.バッハ', 'コラール前奏曲 BWV 645（オルガン）', tempo=72, charts='NH', extra='nhp', source='Mutopia #601 (Bart Golsteijn) CC BY-SA 2.5'),
-    A('newworld2', '家路（新世界より 第2楽章）', 'A.ドヴォルザーク', '交響曲第9番 ホ短調 Op.95 第2楽章', tempo='midi', charts='NH', extra='nhp', source='Mutopia #1793 (Keith OHara) CC BY-SA 3.0'),
-    A('winter2', '四季「冬」第2楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ヘ短調 RV297 第2楽章 Largo', tempo='midi', charts='NH', extra='nhp', source='Mutopia #351 CC BY-SA 3.0'),
-    A('aase', 'オーセの死', 'E.グリーグ', '「ペール・ギュント」第1組曲 Op.46 より（弦楽）', tempo='midi', charts='NH', extra='nhp', source='Mutopia #247 (Deborah Lowrey) Public Domain'),
-    A('nocturne721', 'ノクターン 第20番 ホ短調', 'F.ショパン', '夜想曲 Op.72-1（遺作）', tempo='midi', charts='NH', extra='nhp', source='Mutopia #509 (Benjamin D. Esham) CC BY-SA 4.0'),
-    A('nocturne91', 'ノクターン 第1番', 'F.ショパン', '夜想曲 変ロ短調 Op.9-1', tempo=100, charts='NH', extra='nhp', source='Mutopia #582 (Benjamin D. Esham) CC BY-SA 2.5'),
-    A('nocturne272', 'ノクターン 第8番', 'F.ショパン', '夜想曲 変ニ長調 Op.27-2', tempo='midi', charts='NH', extra='nhp', source='Mutopia #486 (Keith OHara) CC BY-SA 3.0'),
-    A('venetian', 'ヴェネツィアの舟歌', 'F.メンデルスゾーン', '無言歌集 Op.19-6', tempo=76, charts='NH', extra='nhp', source='Mutopia #1679 (Ryan Prince) CC BY 3.0'),
-    A('january', '1月「炉端にて」', 'P.チャイコフスキー', '「四季」Op.37a より', tempo='midi', charts='NH', extra='nhp', source='Mutopia #1171 (Till Rettig) Public Domain'),
-    A('oldfrench', '古いフランスの歌', 'P.チャイコフスキー', '「子供のアルバム」Op.39 より', tempo='midi', charts='NH', extra='nhp', source='Mutopia #2080 (David McNamara) Public Domain'),
-    A('imp903', '即興曲 変ト長調 Op.90-3', 'F.シューベルト', 'D.899 Op.90-3', tempo=110, charts='NH', extra='nhp', source='Mutopia #1193 (Ph. Raynaud) Public Domain'),
+    A('gymnopedie3', 'ジムノペディ 第3番', 'E.サティ', '', tempo=66, extra='nhp', source='Mutopia #39 (Evin Robertson) Public Domain'),
+    A('gnossienne', 'グノシエンヌ 第1番', 'E.サティ', '', tempo=63, extra='nhp', source='Mutopia #2035 (Knute Snortum) CC BY-SA 4.0'),
+    A('goldberg', 'ゴルトベルク変奏曲 アリア', 'J.S.バッハ', 'BWV 988', tempo=62, extra='nhp', source='Mutopia #979 (JD Erickson) CC BY-SA 3.0'),
+    A('traumerei', 'トロイメライ', 'R.シューマン', '「子供の情景」Op.15 より', tempo=76, extra='nhp', source='Mutopia #504 (Ying-Chun Liu) Public Domain'),
+    A('consolation', 'コンソレーション 第3番', 'F.リスト', 'S.172', tempo=64, extra='nhp', source='Mutopia #1647 (Ryan Prince) CC BY 3.0'),
+    A('sheep', '羊は安らかに草を食み', 'J.S.バッハ', 'カンタータ BWV 208 より', tempo=66, extra='nhp', source='Mutopia #1794 (Jeremy Visser) Public Domain'),
+    A('wachetauf', '目覚めよと呼ぶ声あり', 'J.S.バッハ', 'コラール前奏曲 BWV 645（オルガン）', tempo=72, extra='nhp', source='Mutopia #601 (Bart Golsteijn) CC BY-SA 2.5'),
+    A('newworld2', '家路（新世界より 第2楽章）', 'A.ドヴォルザーク', '交響曲第9番 ホ短調 Op.95 第2楽章', tempo='midi', extra='nhp', source='Mutopia #1793 (Keith OHara) CC BY-SA 3.0'),
+    A('winter2', '四季「冬」第2楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ヘ短調 RV297 第2楽章 Largo', tempo='midi', extra='nhp', source='Mutopia #351 CC BY-SA 3.0'),
+    A('aase', 'オーセの死', 'E.グリーグ', '「ペール・ギュント」第1組曲 Op.46 より（弦楽）', tempo='midi', extra='nhp', source='Mutopia #247 (Deborah Lowrey) Public Domain'),
+    A('nocturne721', 'ノクターン 第20番 ホ短調', 'F.ショパン', '夜想曲 Op.72-1（遺作）', tempo='midi', extra='nhp', source='Mutopia #509 (Benjamin D. Esham) CC BY-SA 4.0'),
+    A('nocturne91', 'ノクターン 第1番', 'F.ショパン', '夜想曲 変ロ短調 Op.9-1', tempo=100, extra='nhp', source='Mutopia #582 (Benjamin D. Esham) CC BY-SA 2.5'),
+    A('nocturne272', 'ノクターン 第8番', 'F.ショパン', '夜想曲 変ニ長調 Op.27-2', tempo='midi', extra='nhp', source='Mutopia #486 (Keith OHara) CC BY-SA 3.0'),
+    A('venetian', 'ヴェネツィアの舟歌', 'F.メンデルスゾーン', '無言歌集 Op.19-6', tempo=76, extra='nhp', source='Mutopia #1679 (Ryan Prince) CC BY 3.0'),
+    A('january', '1月「炉端にて」', 'P.チャイコフスキー', '「四季」Op.37a より', tempo='midi', extra='nhp', source='Mutopia #1171 (Till Rettig) Public Domain'),
+    A('oldfrench', '古いフランスの歌', 'P.チャイコフスキー', '「子供のアルバム」Op.39 より', tempo='midi', extra='nhp', source='Mutopia #2080 (David McNamara) Public Domain'),
+    A('imp903', '即興曲 変ト長調 Op.90-3', 'F.シューベルト', 'D.899 Op.90-3', tempo=110, extra='nhp', source='Mutopia #1193 (Ph. Raynaud) Public Domain'),
     A('arabesque2', 'アラベスク 第2番', 'C.ドビュッシー', '2 つのアラベスク L.66 より', tempo='midi', source='Mutopia #1994 (Knute Snortum) CC BY-SA 4.0'),
-    A('moment3', '楽興の時 第3番', 'F.シューベルト', 'D.780 Op.94-3', tempo='midi', charts='NH', extra='nhp', source='Mutopia #1023 (Claude Chaudron) Public Domain'),
-    A('brahms15', 'ワルツ 第15番', 'J.ブラームス', 'Op.39-15', tempo='midi', charts='NH', extra='nhp', source='Mutopia #794 (Brian D. Rude) Public Domain'),
-    A('bethena', 'ベシーナ', 'S.ジョプリン', 'コンサート・ワルツ', tempo=132, charts='NH', extra='nhp', source='Mutopia #463 (Magnus Lewis-Smith) Public Domain'),
+    A('moment3', '楽興の時 第3番', 'F.シューベルト', 'D.780 Op.94-3', tempo='midi', extra='nhp', source='Mutopia #1023 (Claude Chaudron) Public Domain'),
+    A('brahms15', 'ワルツ 第15番', 'J.ブラームス', 'Op.39-15', tempo='midi', extra='nhp', source='Mutopia #794 (Brian D. Rude) Public Domain'),
+    A('bethena', 'ベシーナ', 'S.ジョプリン', 'コンサート・ワルツ', tempo=132, extra='nhp', source='Mutopia #463 (Magnus Lewis-Smith) Public Domain'),
     A('k545a', 'ソナタ・ファシーレ 第1楽章', 'W.A.モーツァルト', 'ピアノ・ソナタ ハ長調 K.545 第1楽章', tempo='midi', source='Mutopia #998 (Alejandro Sierra) CC BY-SA 3.0'),
     A('k545c', 'ソナタ・ファシーレ 第3楽章', 'W.A.モーツァルト', 'ピアノ・ソナタ ハ長調 K.545 第3楽章', tempo=116, source='Mutopia #1027 (Alejandro Sierra) CC BY-SA 3.0'),
     A('clementi', 'ソナチネ 第1番 第1楽章', 'M.クレメンティ', 'Op.36-1', tempo='midi', source='Mutopia #804 (Brian D. Rude) Public Domain'),
@@ -707,7 +713,7 @@ AUTO = [
     A('autumn', '四季「秋」第1楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 ヘ長調 RV293 第1楽章', tempo='midi', source='Mutopia #350 CC BY-SA 3.0'),
     A('imp902', '即興曲 変ホ長調 Op.90-2', 'F.シューベルト', 'D.899 Op.90-2', tempo=168, source='Mutopia #1551 (Ph. Raynaud) Public Domain'),
     A('imp904', '即興曲 変イ長調 Op.90-4', 'F.シューベルト', 'D.899 Op.90-4', tempo=132, source='Mutopia #1552 (Ph. Raynaud) Public Domain'),
-    A('imp1422', '即興曲 変イ長調 Op.142-2', 'F.シューベルト', 'D.935 Op.142-2', tempo='midi', charts='NH', extra='nhp', source='Mutopia #1195 (Ph. Raynaud) Public Domain'),
+    A('imp1422', '即興曲 変イ長調 Op.142-2', 'F.シューベルト', 'D.935 Op.142-2', tempo='midi', extra='nhp', source='Mutopia #1195 (Ph. Raynaud) Public Domain'),
     A('mscherzo', 'スケルツォ ホ短調', 'F.メンデルスゾーン', 'Op.16-2', tempo=144, source='Mutopia #1653 (Andrew C. Norman) Public Domain'),
     A('sym25', '交響曲第25番 第1楽章', 'W.A.モーツァルト', 'ト短調 K.183 第1楽章', tempo='midi', source='Mutopia #1380 (Stelios Samelis) Public Domain'),
     A('k457', 'ピアノ・ソナタ ハ短調 第1楽章', 'W.A.モーツァルト', 'K.457 第1楽章', tempo='midi', source='Mutopia #356 (Will Oram) Public Domain'),
@@ -721,15 +727,125 @@ AUTO = [
     A('rach235', '前奏曲 ト短調', 'S.ラフマニノフ', 'Op.23-5', tempo='midi', source='Mutopia #2001 (Joram Berger) CC BY-SA 4.0'),
     A('baldmountain', '禿山の一夜', 'M.ムソルグスキー', '（ピアノ版）', tempo='midi', source='Mutopia #1892 (Robert Clausecker) CC BY 3.0'),
 ]
-SONGS += AUTO
+# ---------------------------------------------------------------- 曲を 200 曲に増やしたときの分
+AUTO2 = [
+    A('gymnopedie2', 'ジムノペディ 第2番', 'E.サティ', '', tempo=66, extra='nhp', source='Mutopia #38 (Evin Robertson) Public Domain'),
+    A('gnossienne2', 'グノシエンヌ 第2番', 'E.サティ', '', tempo=66, extra='nhp', source='Mutopia #2130 (Frédéric Duperray) CC BY-SA 4.0'),
+    A('gnossienne3', 'グノシエンヌ 第3番', 'E.サティ', '', tempo=60, extra='nhp', source='Mutopia #2131 (Frédéric Duperray) CC BY-SA 4.0'),
+    A('appassionata2', '熱情 第2楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第23番 ヘ短調 Op.57 第2楽章', tempo=56, extra='nhp', source='Mutopia #288 (Andreas Scherer) Public Domain'),
+    A('pathetique2', '悲愴 第2楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第8番 ハ短調 Op.13 第2楽章', tempo='midi', extra='nhp', source='Mutopia #295 (Chris Sawer) Public Domain'),
+    A('pathetique3', '悲愴 第3楽章', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第8番 ハ短調 Op.13 第3楽章', tempo='midi', source='Mutopia #296 (Chris Sawer) Public Domain'),
+    A('sonata20a', 'ピアノ・ソナタ第20番 第1楽章', 'L.v.ベートーヴェン', 'ト長調 Op.49-2 第1楽章', tempo='midi', source='Mutopia #776 (Stelios Samelis) Public Domain'),
+    A('sonata20b', 'ト調のメヌエット', 'L.v.ベートーヴェン', 'ピアノ・ソナタ第20番 ト長調 Op.49-2 第2楽章', tempo='midi', extra='nhp', source='Mutopia #777 (Stelios Samelis) Public Domain'),
+    A('sonata25c', 'ピアノ・ソナタ第25番 第3楽章', 'L.v.ベートーヴェン', 'ト長調 Op.79「かっこう」第3楽章', tempo='midi', source='Mutopia #957 (Stelios Samelis) Public Domain'),
+    A('fate2', '交響曲第5番「運命」第2楽章', 'L.v.ベートーヴェン', 'ハ短調 Op.67 第2楽章', tempo=46, extra='nhp', source='Mutopia #1437 (Stelios Samelis (adapted to v2.16 by Johannes Heinecke)) Public Domain'),
+    A('romance2', 'ロマンス 第2番', 'L.v.ベートーヴェン', 'ヴァイオリンと管弦楽のためのロマンス ヘ長調 Op.50', tempo=58, extra='nhp', source='Mutopia #911 (Stelios Samelis) Public Domain'),
+    A('romance1', 'ロマンス 第1番', 'L.v.ベートーヴェン', 'ヴァイオリンと管弦楽のためのロマンス ト長調 Op.40', tempo=66, extra='nhp', source='Mutopia #944 (Stelios Samelis) Public Domain'),
+    A('vconcerto3', 'ヴァイオリン協奏曲 ニ長調 第3楽章', 'L.v.ベートーヴェン', 'Op.61 第3楽章 ロンド', tempo='midi', source='Mutopia #1165 (Stelios Samelis) Public Domain'),
+    A('kreutzer', 'クロイツェル・ソナタ 第3楽章', 'L.v.ベートーヴェン', 'ヴァイオリン・ソナタ第9番 イ長調 Op.47 第3楽章', tempo=160, source='Mutopia #923 (Stelios Samelis) Public Domain'),
+    A('sym7a', '交響曲第7番 第1楽章', 'L.v.ベートーヴェン', 'イ長調 Op.92 第1楽章（序奏を省略）', tempo='midi', meas=3, start=248, source='Mutopia #891 (Stelios Samelis) Public Domain'),
+    A('ragepenny', '失われた小銭への怒り', 'L.v.ベートーヴェン', 'ロンド・ア・カプリッチョ ト長調 Op.129', tempo='midi', source='Mutopia #498 (Magnus Lewis-Smith) Public Domain'),
+    A('k331tema', 'ピアノ・ソナタ第11番 第1楽章 主題', 'W.A.モーツァルト', 'イ長調 K.331（トルコ行進曲付き）第1楽章', tempo=66, extra='nhp', source='Mutopia #614 (Stelios Samelis) Public Domain'),
+    A('k331menuet', 'ピアノ・ソナタ第11番 第2楽章 メヌエット', 'W.A.モーツァルト', 'イ長調 K.331（トルコ行進曲付き）第2楽章', tempo='midi', source='Mutopia #613 (Stelios Samelis) Public Domain'),
+    A('k545b', 'ソナタ・ファシーレ 第2楽章', 'W.A.モーツァルト', 'ピアノ・ソナタ ハ長調 K.545 第2楽章', tempo=66, extra='nhp', source='Mutopia #1007 (Alejandro Sierra) CC BY-SA 3.0'),
+    A('clarinetquintet', 'クラリネット五重奏曲 第1楽章', 'W.A.モーツァルト', 'イ長調 K.581 第1楽章', tempo='midi', source='Mutopia #337 (Maurizio Tomasi) Public Domain'),
+    A('cprelude3', '前奏曲 第3番', 'F.ショパン', 'ト長調 Op.28-3', tempo=150, source='Mutopia #2159 (Knute Snortum) CC BY-SA 4.0'),
+    A('cprelude4', '前奏曲 第4番', 'F.ショパン', 'ホ短調 Op.28-4', tempo='midi', extra='nhp', source='Mutopia #468 (Magnus Lewis-Smith) Public Domain'),
+    A('cprelude7', '前奏曲 第7番', 'F.ショパン', 'イ長調 Op.28-7', tempo=80, extra='nhp', source='Mutopia #470 (Magnus Lewis-Smith) Public Domain'),
+    A('raindrop', '雨だれの前奏曲', 'F.ショパン', '前奏曲 変ニ長調 Op.28-15', tempo='midi', extra='nhp', source='Mutopia #471 (Magnus Lewis-Smith) Public Domain'),
+    A('cprelude16', '前奏曲 第16番', 'F.ショパン', '変ロ短調 Op.28-16', tempo='midi', source='Mutopia #2176 (Knute Snortum) CC BY-SA 4.0'),
+    A('cprelude20', '前奏曲 第20番', 'F.ショパン', 'ハ短調 Op.28-20', tempo='midi', extra='nhp', source='Mutopia #472 (Magnus Lewis-Smith) Public Domain'),
+    A('cprelude24', '前奏曲 第24番', 'F.ショパン', 'ニ短調 Op.28-24', tempo='midi', source='Mutopia #2221 (Knute Snortum) CC BY-SA 4.0'),
+    A('aeolian', 'エオリアン・ハープ', 'F.ショパン', '練習曲 変イ長調 Op.25-1', tempo='midi', extra='nhp', source='Mutopia #489 (Roland Goretzki) Public Domain'),
+    A('waltz692', 'ワルツ 第10番', 'F.ショパン', 'ロ短調 Op.69-2（遺作）', tempo='midi', extra='nhp', source='Mutopia #511 (Roland Goretzki) Public Domain'),
+    A('ballade1', 'バラード 第1番', 'F.ショパン', 'ト短調 Op.23（中間を省略）', tempo='midi', source='Mutopia #1959 (Javier Ruiz-Alma) CC BY-SA 4.0'),
+    A('rach232', '前奏曲 変ロ長調', 'S.ラフマニノフ', 'Op.23-2', tempo='midi', source='Mutopia #1960 (Abel Cheung) CC BY-SA 4.0'),
+    A('rach236', '前奏曲 変ホ長調', 'S.ラフマニノフ', 'Op.23-6', tempo='midi', extra='nhp', source='Mutopia #1996 (Abel Cheung) CC BY-SA 4.0'),
+    A('scriabin21', '練習曲 嬰ハ短調', 'A.スクリャービン', 'Op.2-1', tempo=60, extra='nhp', source='Mutopia #1029 (Guy D. Lederfein) Public Domain'),
+    A('easywinners', 'ジ・イージー・ウィナーズ', 'S.ジョプリン', '', tempo=80, source='Mutopia #352 (Tom Harke) Public Domain'),
+    A('solace', 'ソレース', 'S.ジョプリン', 'メキシカン・セレナーデ', tempo=72, extra='nhp', source='Mutopia #482 (Magnus Lewis-Smith) Public Domain'),
+    A('searchlight', 'サーチライト・ラグ', 'S.ジョプリン', '', tempo=84, source='Mutopia #275 (Chris Sawer) Public Domain'),
+    A('elcapitan', 'エル・カピタン', 'J.P.スーザ', '（ピアノ版）', tempo=[(0, 180), (204, 120)], source='Mutopia #600 (Benjamin Bloomfield) Public Domain'),
+    A('washingtonpost', 'ワシントン・ポスト', 'J.P.スーザ', '（ピアノ版）', tempo='midi', source='Mutopia #1321 (Renato Biolcati Rinaldi) CC BY-SA 3.0'),
+    A('haydn1a', 'ピアノ・ソナタ ト長調 第1楽章', 'F.J.ハイドン', 'Hob.XVI:27 第1楽章', tempo='midi', source='Mutopia #185 (Bas Wassink) Public Domain'),
+    A('haydn1c', 'ピアノ・ソナタ ト長調 第3楽章', 'F.J.ハイドン', 'Hob.XVI:27 第3楽章', tempo='midi', source='Mutopia #187 (Bas Wassink) Public Domain'),
+    A('haydn2c', 'ピアノ・ソナタ 変ホ長調 第3楽章', 'F.J.ハイドン', 'Hob.XVI:28 第3楽章', tempo='midi', source='Mutopia #212 (Bas Wassink) Public Domain'),
+    A('fireworks', '王宮の花火の音楽より「歓喜」', 'G.F.ヘンデル', 'HWV 351 より', tempo='midi', source='Mutopia #1864 (Cyprien Lecourt) Public Domain'),
+    A('hgavotte', 'ガヴォット ト長調', 'G.F.ヘンデル', 'HWV 491', tempo='midi', source='Mutopia #151 (Bas Wassink) Public Domain'),
+    A('impertinence', 'インパーティネンス', 'G.F.ヘンデル', 'HWV 494', tempo='midi', source='Mutopia #154 (Bas Wassink) Public Domain'),
+    A('scarlatti3', 'ソナタ ト長調 K.455', 'D.スカルラッティ', '', tempo='midi', source='Mutopia #2104 (Knute Snortum) CC BY-SA 4.0'),
+    A('sauvages', '未開人', 'J.P.ラモー', 'クラヴサン曲集 より', tempo='midi', source='Mutopia #407 (Ludovic Sardain) Public Domain'),
+    A('tendres', 'やさしい嘆き', 'J.P.ラモー', 'クラヴサン曲集 より', tempo='midi', extra='nhp', source='Mutopia #414 (Ludovic Sardain) Public Domain'),
+    A('bachdouble', '2つのヴァイオリンのための協奏曲 第1楽章', 'J.S.バッハ', 'ニ短調 BWV 1043 第1楽章', tempo='midi', tracks={1: ('X', 'vn'), 2: ('X', 'vn'), 3: ('A', 'st'), 4: ('A', 'st'), 5: ('A', 'va'), 6: ('L', 'vc')}, source='Mutopia #3 (David Chan) Public Domain'),
+    A('brandenburg5', 'ブランデンブルク協奏曲第5番 第3楽章', 'J.S.バッハ', 'ニ長調 BWV 1050 第3楽章', tempo='midi', source='Mutopia #548 (Joshua Koo) Public Domain'),
+    A('italian', 'イタリア協奏曲 第1楽章', 'J.S.バッハ', 'ヘ長調 BWV 971 第1楽章', tempo=112, source='Mutopia #1826 (Boris Dušek and Jay Anderson) CC BY-SA 3.0'),
+    A('cellosuite1', '無伴奏チェロ組曲第1番 プレリュード', 'J.S.バッハ', 'ト長調 BWV 1007', tempo='midi', extra='nhp', source='Mutopia #517 (Andreas Scherer) Public Domain'),
+    A('impc', '即興曲 ハ短調 Op.90-1', 'F.シューベルト', 'D.899 Op.90-1', tempo='midi', extra='nhp', source='Mutopia #1192 (Ph. Raynaud) Public Domain'),
+    A('imp1423', '即興曲 変ロ長調 Op.142-3', 'F.シューベルト', 'D.935 Op.142-3「ロザムンデ」の主題による変奏曲', tempo='midi', source='Mutopia #1721 (Simon Otten) Public Domain'),
+    A('marchmil', '軍隊行進曲', 'F.シューベルト', '3 つの軍隊行進曲 D.733 より 第1番（ピアノ連弾）', tempo=132, source='Mutopia #1545 (Ph. Raynaud) Public Domain'),
+    A('quartettsatz', '弦楽四重奏曲第12番「四重奏断章」', 'F.シューベルト', 'ハ短調 D.703', tempo='midi', source='Mutopia #1196 (Ph. Raynaud) Public Domain'),
+    A('octet', '弦楽八重奏曲 第1楽章', 'F.メンデルスゾーン', '変ホ長調 Op.20 第1楽章', tempo=116, tracks={1: ('R', 'vn'), 2: ('A', 'vn'), 3: ('A', 'vn'), 4: ('A', 'vn'), 5: ('A', 'va'), 6: ('A', 'va'), 7: ('A', 'vc'), 8: ('L', 'vc')}, source='Mutopia #612 (Alexander Klein) CC BY-SA 4.0'),
+    A('tchvc', 'ヴァイオリン協奏曲 ニ長調 第1楽章', 'P.チャイコフスキー', 'Op.35 第1楽章', tempo='midi', source='Mutopia #466 (Will Oram) Public Domain'),
+    A('morningprayer', '朝の祈り', 'P.チャイコフスキー', '「子供のアルバム」Op.39 より', tempo='midi', extra='nhp', source='Mutopia #2032 (Rem Zolotykh) Public Domain'),
+    A('wildrider', '勇ましい騎手', 'R.シューマン', '「子供のためのアルバム」Op.68 より', tempo=180, source='Mutopia #655 (Philippe Hézaine) CC BY-SA 2.5'),
+    A('merrypeasant', '楽しき農夫', 'R.シューマン', '「子供のためのアルバム」Op.68 より', tempo=112, source='Mutopia #659 (Philippe Hézaine) CC BY-SA 2.5'),
+    A('soldiers', '兵士の行進', 'R.シューマン', '「子供のためのアルバム」Op.68 より', tempo=116, source='Mutopia #650 (Philippe Hézaine) CC BY-SA 2.5'),
+    A('melodie', 'メロディー', 'R.シューマン', '「子供のためのアルバム」Op.68 より', tempo=92, extra='nhp', source='Mutopia #647 (Philippe Hézaine) CC BY-SA 2.5'),
+    A('haschemann', '鬼ごっこ', 'R.シューマン', '「子供の情景」Op.15 より', tempo=132, source='Mutopia #365 (Ying-Chun Liu) CC BY 3.0'),
+    A('gluckes', '満足', 'R.シューマン', '「子供の情景」Op.15 より', tempo=76, extra='nhp', source='Mutopia #372 (Ying-Chun Liu) Public Domain'),
+    A('intermezzo', '間奏曲 イ長調', 'J.ブラームス', '6 つの小品 Op.118-2', tempo=66, extra='nhp', source='Mutopia #535 (Aron Fay) Public Domain'),
+    A('traviata', '「椿姫」前奏曲', 'G.ヴェルディ', '（ピアノ版）', tempo=52, extra='nhp', source='Mutopia #1213 (Alberto Corella) Public Domain'),
+    A('brindisi', '乾杯の歌', 'G.ヴェルディ', '「椿姫」より（ピアノ版）', tempo=104, source='Mutopia #1215 (Alberto Corella) Public Domain'),
+    A('entracte', '「カルメン」第2幕への間奏曲', 'G.ビゼー', 'アルカラの竜騎兵（ピアノ版）', tempo=112, source='Mutopia #649 (Alex O\'S) CC BY-SA 2.5'),
+    A('field', 'ノクターン 第5番', 'J.フィールド', '変ロ長調 H.37', tempo=72, extra='nhp', source='Mutopia #2137 (Alex Schreiber) CC BY-SA 4.0'),
+    A('promenade', 'プロムナード', 'M.ムソルグスキー', '「展覧会の絵」より', tempo='midi', extra='nhp', source='Mutopia #475 (Knute Snortum) CC BY-SA 4.0'),
+    A('american', '弦楽四重奏曲「アメリカ」第1楽章', 'A.ドヴォルザーク', 'ヘ長調 Op.96 第1楽章', tempo='midi', tracks={1: ('R', 'vn'), 2: ('A', 'vn'), 3: ('A', 'va'), 4: ('L', 'vc')}, source='Mutopia #2211 (Sébastien Manen) Public Domain'),
+    A('greensleeves', 'グリーンスリーヴス', 'イングランド民謡', '', tempo=108, extra='nhp', source='Mutopia #1265 (Ralf Axel Gehlert) Public Domain'),
+    A('candeur', '素直な心', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #202 (Bas Wassink) Public Domain'),
+    A('innocence', '無邪気', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', extra='nhp', source='Mutopia #214 (Bas Wassink) Public Domain'),
+    A('progres', '進歩', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #215 (Bas Wassink) Public Domain'),
+    A('courant', '清い流れ', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #216 (Bas Wassink) Public Domain'),
+    A('chasse', '狩', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #220 (Bas Wassink) Public Domain'),
+    A('tendrefleur', 'やさしい花', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', extra='nhp', source='Mutopia #221 (Bas Wassink) Public Domain'),
+    A('bergeronnette', 'せきれい', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #222 (Bas Wassink) Public Domain'),
+    A('burgballade', 'バラード', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #227 (Bas Wassink) Public Domain'),
+    A('babillarde', 'おしゃべり', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #229 (Bas Wassink) Public Domain'),
+    A('estro6', '「調和の霊感」第6番 第1楽章', 'A.ヴィヴァルディ', 'ヴァイオリン協奏曲 イ短調 Op.3-6 RV356 第1楽章', tempo=108, source='Mutopia #2048 (Felix Janda) Public Domain'),
+    A('eroica', '交響曲第3番「英雄」第1楽章', 'L.v.ベートーヴェン', '変ホ長調 Op.55 第1楽章', tempo='midi',
+      tracks={1: ('X', 'fl'), 2: ('X', 'ob'), 3: ('X', 'cl'), 4: ('A', 'bn'), 5: ('A', 'hr'), 6: ('A', 'tp'), 7: ('A', 'ti'), 8: ('A', 'st'),
+              9: ('X', 'vn'), 10: ('A', 'st'), 11: ('A', 'va'), 12: ('L', 'vc'), 13: ('A', 'cb')},
+      source='Mutopia #1655 (Jay Anderson) CC BY-SA 3.0'),
+    A('horn4', 'ホルン協奏曲第4番 第3楽章', 'W.A.モーツァルト', '変ホ長調 K.495 第3楽章 ロンド', tempo='midi', meas=3, start=1147,
+      tracks={3: ('R', 'hr'), 1: ('A', 'ob'), 2: ('A', 'hr'), 4: ('L', 'st')}, source='Mutopia #1736 (Jay Anderson) CC BY-SA 3.0'),
+    A('magnetic', 'マグネティック・ラグ', 'S.ジョプリン', '', tempo=100, source='Mutopia #441 (Kurt Holtrop) Public Domain'),
+    A('originalrags', 'オリジナル・ラグズ', 'S.ジョプリン', '', tempo=80, source='Mutopia #345 (Tom Harke) Public Domain'),
+    A('handsacross', '海を越えた握手', 'J.P.スーザ', '（ピアノ版）', tempo=240, source='Mutopia #609 (Benjamin Bloomfield) Public Domain'),
+    A('pastorale', '牧歌', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', extra='nhp', source='Mutopia #218 (Bas Wassink) Public Domain'),
+    A('adieu', '別れ', 'J.F.F.ブルクミュラー', '25 の練習曲 Op.100 より', tempo='midi', source='Mutopia #223 (Bas Wassink) Public Domain'),
+    A('sonata19b', 'ピアノ・ソナタ第19番 第2楽章', 'L.v.ベートーヴェン', 'ト短調 Op.49-1 第2楽章 ロンド', tempo='midi', source='Mutopia #913 (Stelios Samelis) Public Domain'),
+    A('kuhlau2', 'ソナチネ 第1番 第3楽章', 'F.クーラウ', 'Op.20-1 ロンド', tempo='midi', source='Mutopia #234 (Bas Wassink) Public Domain'),
+    A('cprelude17', '前奏曲 第17番', 'F.ショパン', '変イ長調 Op.28-17', tempo='midi', extra='nhp', source='Mutopia #2190 (Knute Snortum) CC BY-SA 4.0'),
+    A('sunrise', '弦楽四重奏曲「五度」第1楽章', 'F.J.ハイドン', 'ニ短調 Op.76-2 Hob.III:76 第1楽章', tempo='midi', tracks={1: ('R', 'vn'), 2: ('A', 'vn'), 3: ('A', 'va'), 4: ('L', 'vc')}, source='Mutopia #386 (Maurizio Tomasi) Public Domain'),
+    A('wichtige', '重大な出来事', 'R.シューマン', '「子供の情景」Op.15 より', tempo='midi', source='Mutopia #374 (Ying-Chun Liu) CC BY 3.0'),
+    A('february', '2月「謝肉祭」', 'P.チャイコフスキー', '「四季」Op.37a より', tempo=112, source='Mutopia #1398 (Till Rettig) Public Domain'),
+    A('consolation4', 'コンソレーション 第4番', 'F.リスト', 'S.172', tempo=56, extra='nhp', source='Mutopia #1650 (Ryan Prince) CC BY 3.0'),
+    A('polonaiseg', 'ポロネーズ ト短調', 'J.S.バッハ', 'BWV Anh.119（アンナ・マクダレーナ・バッハの音楽帳）', tempo=92, source='Mutopia #1016 (Steven McDougall) Public Domain'),
+    A('k457c', 'ピアノ・ソナタ ハ短調 第3楽章', 'W.A.モーツァルト', 'K.457 第3楽章', tempo='midi', source='Mutopia #358 (Will Oram) Public Domain'),
+    A('rach234', '前奏曲 ニ長調', 'S.ラフマニノフ', 'Op.23-4', tempo='midi', extra='nhp', source='Mutopia #1993 (Abel Cheung) CC BY-SA 4.0'),
+    A('brahmswaltz10', 'ワルツ 第10番', 'J.ブラームス', 'Op.39-10', tempo='midi', source='Mutopia #2164 (John Mamoun) Public Domain'),
+]
+
+SONGS += AUTO + AUTO2
 # 選曲画面の並び (標準): 曲名のよみの順。番号は数の順 (第2番 < 第10番)、四季は春・夏・秋・冬の順
-YOMI = {'air': 'じーせんじょうのありあ', 'clairdelune': 'つきのひかり', 'january': 'いちがつろばたにて'}  # よみを自動で作れない曲名
+YOMI = {'air': 'じーせんじょうのありあ', 'clairdelune': 'つきのひかり', 'january': 'いちがつろばたにて',
+        'february': 'にがつしゃにくさい', 'bachdouble': 'ふたつのゔぁいおりんのためのきょうそうきょく', 'octet': 'げんがくはちじゅうそうきょく'}  # よみを自動で作れない曲名
 
 
 def sort_key(song):
     t = song.title
     for i, w in enumerate('春夏秋冬'):
         t = t.replace(f'「{w}」', f'「{i}」')
+    t = t.replace('「', '').replace('」', '')  # かぎ括弧で始まる曲名も読みの順に
     try:
         import pykakasi
         y = YOMI.get(song.id) or ''.join(x['hira'] for x in pykakasi.kakasi().convert(t))
