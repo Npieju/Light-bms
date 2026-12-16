@@ -88,6 +88,8 @@ a{color:var(--fg)}
 .colh{height:44px;flex:none;display:flex;align-items:stretch;border-bottom:1px solid var(--line2)}
 .colh .lb{flex:1;display:flex;align-items:center;gap:10px;padding-left:16px;border-radius:0;text-align:left;white-space:nowrap;overflow:hidden}
 .colh .lb i{font-style:normal;color:var(--fg)}
+/* 曲のリストの並び (composer ↑ など): 曲数と同じ大きさ */
+.colh .lb .srt{font:inherit;color:inherit;opacity:.85}
 .colh .lb b{margin-left:auto;padding:0 12px;font-size:14px;color:var(--mut)}
 .ch{display:flex}
 .hc{width:44px;border-left:1px solid var(--line);border-radius:0;font-size:14px;font-weight:800;font-stretch:var(--wide);color:var(--dc)}
@@ -1121,7 +1123,8 @@ function foldList(){
 // 曲のリストの並び (S.ls): 「◯ 曲」を押すたびに 作曲家 → 作曲家 (逆) → 曲名 → 曲名 (逆) → 長さ → 長さ (逆) と切り替える。
 // 曲名の順は収録曲なら目録の順 (曲名のよみの順)、手持ちの BMS は曲名の文字の順。作曲家は姓 (イニシャルの後) のよみの順
 const LSORT=['comp+','comp-','title+','title-','len+','len-'];
-const LSN={'comp+':'作曲家 ア→ン','comp-':'作曲家 ン→ア','title+':'曲名 あ→ん','title-':'曲名 ん→あ','len+':'長さ 短→長','len-':'長さ 長→短'};
+const LSN={'comp+':'composer ↑','comp-':'composer ↓','title+':'title ↑','title-':'title ↓','len+':'length ↑','len-':'length ↓'};
+const LSR={'comp+':'作曲家の順','comp-':'作曲家の逆順','title+':'曲名の順','title-':'曲名の逆順','len+':'短い順','len-':'長い順'};
 const JA=new Intl.Collator('ja');
 const surname=a=>(a||'').replace(/^.*[.．]\s*/,'');
 const songLen=s=>Math.max(...s.charts.map(c=>(c._st||(c.notes?stats(c):{end:0})).end||0));
@@ -1198,8 +1201,8 @@ function renderMenu(scroll){
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
  const arw=S.sdir>0?'↑':'↓';
  $('cnt').disabled=false;
- $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:`<i>${LSN[S.ls]||LSN['title+']}</i>`);
- $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSN[S.ls]||LSN['title+']}）。押すと並びを切り替える`);
+ $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:`<span class="srt">${LSN[S.ls]||LSN['title+']}</span>`);
+ $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSR[S.ls]||LSR['title+']}）。押すと並びを切り替える`);
  $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{

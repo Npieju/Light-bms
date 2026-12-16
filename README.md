@@ -29,7 +29,7 @@ python3 -m http.server 8000
 - I: ピアノのために書かれた曲のうち有名な 50 曲（管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない）
 - II: 残りの曲のうち有名な 150 曲、III: その残り 150 曲、ALL: 全曲
 - 楽器の分類: Piano（ピアノ）、Instrumental（弦・管・オルガン）、Vocal（歌・合唱）、Guitar（ギター）。手持ちの BMS を読み込むと Imported
-- 曲のリストの上の「◯ 曲」を押すと並びが 作曲家 → 作曲家（逆）→ 曲名 → 曲名（逆）→ 長さ → 長さ（逆）と切り替わります（標準は曲名のよみの順）
+- 曲のリストの上の「◯ 曲」を押すと並びが composer ↑ → ↓ → title ↑ → ↓ → length ↑ → ↓（作曲家・曲名のよみ・長さの順と逆順）と切り替わります（標準は title ↑）
 - 有名さの点と分類は `tools/fame.json`、フォルダ分けは `tools/gen_charts.py`（`bms/folders.json` → 目録 `bms/catalog.json`）
 
 | 曲 | 4KEY NORMAL | 4KEY HYPER | 5KEY NORMAL | 7KEY HYPER | 7KEY ANOTHER | 9KEY HYPER | 9KEY ANOTHER |
