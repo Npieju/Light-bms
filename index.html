@@ -240,7 +240,7 @@ a{color:var(--fg)}
 @media (min-aspect-ratio:1/1) and (min-width:700px){#set{left:auto;top:0;width:min(420px,46vw);max-height:none;border-radius:var(--r) 0 0 var(--r);border-top:0;border-left:1px solid var(--line2);padding-top:max(14px,env(safe-area-inset-top))}}
 .sh{flex:none;display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sh h2{flex:1;margin:0 0 0 4px;font:800 22px/1.1 var(--disp);font-stretch:var(--cond)}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-left:0;border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-left:0;border-radius:var(--r);overflow:hidden;margin-bottom:10px}
 .tabs button{min-height:42px;border-left:1px solid var(--line);border-radius:0;color:var(--mut);font-weight:700;font-size:14px}
 .tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 .sbody{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:start;gap:0;padding:0 0 8px;-webkit-overflow-scrolling:touch}
@@ -640,7 +640,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
       <button class="opt" data-o="rand"><i class="kh" aria-hidden="true">Q</i><span class="lb" data-v="random">RANDOM</span><b id="o-rand"></b></button>
       <button class="opt" data-o="gauge"><i class="kh" aria-hidden="true">W</i><span class="lb" data-v="gauge">GAUGE</span><b id="o-gauge"></b></button>
       <button class="opt" data-o="hs"><i class="kh" aria-hidden="true">E</i><span class="lb" data-v="hs">HI-SPEED</span><b id="o-hs"></b></button>
-      <button class="opt" data-o="sud"><i class="kh" aria-hidden="true">R</i><span class="lb" data-v="sud">SUDDEN+</span><b id="o-sud"></b></button>
+      <button class="opt" data-o="set"><i class="kh" aria-hidden="true">R</i><span class="lb"></span><b>演奏設定</b></button>
     </div>
     <div class="acts">
       <button class="auto" id="autob" disabled data-v="auto">AUTO</button>
@@ -651,8 +651,8 @@ html[data-skin=score] #hprog{background:#e0bd68}
 
 <section id="set" hidden aria-label="設定">
   <div class="sh"><h2>設定</h2><button class="btn sm" id="setx">閉じる</button></div>
-  <p class="keyh" id="setkeys"><kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> タブ　<kbd>ESC</kbd> 閉じる</p>
-  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">プレイ</button><button role="tab" data-t="view" aria-selected="false">表示</button><button role="tab" data-t="bms" aria-selected="false" data-v="bmsTab">BMS</button></div>
+  <p class="keyh" id="setkeys"><kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd>〜<kbd>4</kbd> タブ　<kbd>ESC</kbd> 閉じる</p>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">演奏</button><button role="tab" data-t="detail" aria-selected="false">演奏詳細</button><button role="tab" data-t="bms" aria-selected="false" data-v="bmsTab">BMS</button><button role="tab" data-t="other" aria-selected="false">その他</button></div>
   <div class="sbody" id="sbody"></div>
   <input type="file" id="fi" multiple class="vh" tabindex="-1">
   <input type="file" id="fd" webkitdirectory multiple class="vh" tabindex="-1">
@@ -749,7 +749,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,ins:false},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
@@ -1101,7 +1101,7 @@ const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 // INSANE (難易度 5) の譜面は設定で表示を選んだときだけ並べる
-const inKf=c=>(S.kf=='all'||c.keys==S.kf)&&(S.ins||c.H.diff!=5);
+const inKf=c=>S.kf=='all'||c.keys==S.kf;
 function groupsOf(){
  const groups=[];
  for(const c of CH){if(!inKf(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
@@ -1149,7 +1149,7 @@ function renderMenu(scroll){
  }
  $('play').disabled=$('autob').disabled=!sel;
  $('o-rand').textContent=V.rand[S.rand];$('o-gauge').textContent=V.gauge[S.gauge];
- $('o-hs').innerHTML=`${S.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;$('o-sud').textContent=S.sud?S.sud+'%':'OFF';
+ $('o-hs').innerHTML=`${S.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
  if(!sel){
   $('songs').innerHTML=`<p class="msg">${esc(loadMsg||'譜面を読み込み中…')}</p>`+credH();
   $('cnt').textContent='';$('colh').innerHTML='';$('dt').hidden=true;$('foldn').textContent='—';$('fold').disabled=true;$('pdn').textContent=$('plv').textContent='';
@@ -1218,6 +1218,7 @@ $('fold').onclick=()=>{const gs=groupsOf();if(gs.length<2)return;const i=gs.find
 document.querySelector('.opts').addEventListener('click',e=>{
  const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
  if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}
+ if(o=='set'){openSet('play');return}
  sfx('open');openAdj(ADJ.indexOf(o),'menu');
 });
 // 下段のキーの案内は、押してもそのキーと同じに動く (マウスで操作できるように)
@@ -1234,12 +1235,11 @@ const OPTS=[
  {t:'play',id:'rand',get n(){return V.t.randN},get seg(){return Object.keys(RN).map(k=>[k,V.rand[k]])}},
  {t:'play',id:'gauge',get n(){return V.t.gaugeN},get seg(){return Object.keys(GT).map(k=>[k,V.gauge[k]])}},
  {t:'play',id:'hs',get n(){return V.t.hsN},min:.5,max:10,step:.25,f:v=>`${v.toFixed(2)}（見える時間 ${vis().toFixed(2)} 秒）`},
- {t:'play',id:'scroll',n:'スクロール',seg:[['bpm','BPM に合わせる'],['const','一定の速さ']]},
- {t:'play',id:'off',n:'判定タイミング',min:-200,max:200,step:1,f:v=>(v>0?'+':'')+v+' ms',note:'叩くのが遅れて SLOW が多いときは ＋ に'},
- {t:'play',id:'asc',n:'オートスクラッチ',tog:1},
- {t:'play',id:'ins',get n(){return `${DC[5]?DC[5].r:'INSANE'} の譜面を選曲画面に出す（手持ちの BMS）`},tog:1},
- {t:'play',id:'bgm',n:'選曲画面の BGM（ジムノペディ）',tog:1},
- {t:'play',id:'sfx',n:'操作の効果音',tog:1},
+ {t:'detail',id:'scroll',n:'スクロール',seg:[['bpm','BPM に合わせる'],['const','一定の速さ']]},
+ {t:'detail',id:'off',n:'判定タイミング',min:-200,max:200,step:1,f:v=>(v>0?'+':'')+v+' ms',note:'叩くのが遅れて SLOW が多いときは ＋ に'},
+ {t:'detail',id:'asc',n:'オートスクラッチ',tog:1},
+ {t:'other',id:'bgm',n:'選曲画面の BGM（ジムノペディ）',tog:1},
+ {t:'other',id:'sfx',n:'操作の効果音',tog:1},
  {t:'view',id:'pos',n:'レーンの横位置',min:0,max:100,step:1,f:v=>v<34?'左寄り '+v:v>66?'右寄り '+v:'中央 '+v},
  {t:'view',id:'side',n:'スクラッチの位置',seg:[['L','左（1P）'],['R','右（2P）']]},
  {t:'view',id:'ww',n:'白鍵の幅',min:20,max:200,step:1,f:v=>v+' px'},
@@ -1248,7 +1248,7 @@ const OPTS=[
  {t:'view',id:'gap',n:'レーンの間隔',min:0,max:16,step:1,f:v=>v+' px'},
  {t:'view',id:'kh',n:'鍵盤の高さ',min:5,max:40,step:1,f:v=>v+' %'},
  {t:'view',id:'lift',n:'LIFT（判定ラインを上げる）',min:0,max:50,step:1,f:v=>v+' %'},
- {t:'view',id:'sud',get n(){return V.t.sudN},min:0,max:80,step:1,f:v=>v+' %'},
+ {t:'play',id:'sud',get n(){return V.t.sudN},min:0,max:80,step:1,f:v=>v+' %'},
  {t:'view',id:'nh',n:'ノーツの太さ',min:4,max:40,step:1,f:v=>v+' px'},
  {t:'view',id:'jy',n:'判定表示の高さ',min:10,max:95,step:1,f:v=>v+' %'},
  {t:'view',id:'dim',n:'レーンの暗さ',min:0,max:100,step:1,f:v=>v+' %'},
@@ -1268,7 +1268,9 @@ const valText=o=>o.seg?o.seg.find(([k])=>k==S[o.id])?.[1]??'':o.tog?(S[o.id]?'ON
 function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
- if(tab=='view')h=optHTML(SKIN_OPT)+`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
+ if(tab=='other')h=optHTML(SKIN_OPT)+h;
+ // 演奏詳細: 演奏のこまかな設定と、レーン・表示の調整 (速さと上を隠すは「演奏」にあるので除く)
+ if(tab=='detail')h+=`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{if(id=='hs'||id=='sud')return '';const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
  if(tab=='bms')h=`<p class="note">${V.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
  $('sbody').innerHTML=h;markSet();
 }
@@ -1293,9 +1295,9 @@ let sc=0;
 const setRows=()=>[$('tabs'),...$('sbody').querySelectorAll(':scope>.o,:scope>.vl,:scope>.btn,:scope>.btns>.btn')];
 function markSet(){const rs=setRows();sc=Math.min(sc,rs.length-1);rs.forEach((r,i)=>r.classList.toggle('kc',i==sc))}
 function setKey(e){
- const k=e.code,rs=setRows(),r=rs[sc],TABS=['play','view','bms'];
+ const k=e.code,rs=setRows(),r=rs[sc],TABS=['play','detail','bms','other'];
  const go=t=>{tab=t;sfx('tap');renderSet()};
- if(/^(Digit|Numpad)[123]$/.test(k)){sc=0;go(TABS[+k.slice(-1)-1]);return true}
+ if(/^(Digit|Numpad)[1234]$/.test(k)){sc=0;go(TABS[+k.slice(-1)-1]);return true}
  if(k=='ArrowUp'||k=='ArrowDown'){sc=(sc+(k=='ArrowDown'?1:rs.length-1))%rs.length;markSet();rs[sc].scrollIntoView({block:'nearest'});sfx('move');return true}
  const d=k=='ArrowRight'?1:k=='ArrowLeft'?-1:0,act=k=='Enter'||k=='NumpadEnter'||k=='Space';
  if(!d&&!act)return false;
@@ -1318,7 +1320,7 @@ let ai=0,aAt=null;
 // from: 'menu' なら選曲画面のオプション欄から開いた (完了で選曲画面へ戻る)
 let adjFrom='set';
 function openAdj(i,from){adjFrom=from||'set';ai=i;aAt=null;$('set').hidden=true;$('menu').hidden=true;$('adj').hidden=false;placeCanvas();renderAdj();$('aok').focus()}
-function closeAdj(){$('adj').hidden=true;$('adj').classList.remove('ghost');if(adjFrom=='menu'){$('menu').hidden=false;renderMenu()}else openSet('view')}
+function closeAdj(){$('adj').hidden=true;$('adj').classList.remove('ghost');if(adjFrom=='menu'){$('menu').hidden=false;renderMenu()}else openSet('detail')}
 function renderAdj(){
  const o=OPTS.find(x=>x.id==ADJ[ai]),v=S[o.id];
  $('adj').dataset.at=aAt||AT[o.id]||'top';
@@ -1360,10 +1362,10 @@ function renderHelp(){
   +`<li><b>難易度を選ぶ</b><span>${V.grade?ds:`<span class="dyn">${ds}</span>（右ほど難しい）`}　列の見出しか数字</span></li>`
   +`<li><b>${V.t.play} でスタート</b><span>${V.t.step3}</span></li>`;
  $('hplay').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> ${V.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${V.t.sud}　<kbd>ESC</kbd> 一時停止`;
- $('hsel').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> ${V.t.autoJ}<br><kbd>0</kbd><kbd>4</kbd><kbd>5</kbd><kbd>7</kbd><kbd>9</kbd> キー数（0 は${V.t.all}）　<kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> ${V.t.random}・${V.t.gauge}・${V.t.hs}・${V.t.sud}　<kbd>S</kbd> 設定　<kbd>H</kbd> 遊び方`;
+ $('hsel').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> ${V.t.autoJ}<br><kbd>0</kbd><kbd>4</kbd><kbd>5</kbd><kbd>7</kbd><kbd>9</kbd> キー数（0 は${V.t.all}）　<kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> ${V.t.random}・${V.t.gauge}・${V.t.hs}・演奏設定　<kbd>S</kbd> 設定　<kbd>H</kbd> 遊び方`;
  $('hpause').innerHTML=`<kbd>ESC</kbd> つづける　<kbd>R</kbd> はじめから　<kbd>Q</kbd> 曲選択にもどる　<kbd>↑</kbd><kbd>↓</kbd> 選んで <kbd>ENTER</kbd>`;
  $('hres').innerHTML=`<kbd>ENTER</kbd> もう一度　<kbd>ESC</kbd> 曲選択`;
- $('hset').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> タブ　<kbd>ESC</kbd> 閉じる`;
+ $('hset').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd>〜<kbd>4</kbd> タブ　<kbd>ESC</kbd> 閉じる`;
  $('hp1').innerHTML=[[J[0],'2 点'],[J[1],'1 点'],[J[2],'0 点、コンボは続く'],[J[3]+' / '+J[4],'コンボが切れる'],[V.t.ex,V.t.exNote],[V.fast+' / '+V.slow,'早すぎ / 遅すぎ']].map(row).join('');
  $('hp2').innerHTML=[[g.aeasy,'終了時 60% 以上でクリア'],[g.easy+' / '+g.normal,'終了時 80% 以上でクリア'],[g.hard+' / '+g.exhard,'0% でその場で終了'],[V.t.lampT,V.lamp.slice(1).join(' ＜ ')]].map(row).join('');
 }
@@ -1768,7 +1770,7 @@ addEventListener('keydown',e=>{
   if(k=='KeyA'&&!e.repeat){start('auto');return}
   // 0 / 4 / 5 / 7 / 9 でキー数 (0 はすべて)、Q W E R で下段のオプション、S で設定、H で遊び方
   const dg=/^(?:Digit|Numpad)([04579])$/.exec(k);if(dg){const b=$('kf').querySelector(`[data-kf="${dg[1]=='0'?'all':dg[1]}"]`);if(b){e.preventDefault();b.click()}return}
-  const po={KeyQ:'rand',KeyW:'gauge',KeyE:'hs',KeyR:'sud'}[k];if(po){e.preventDefault();if(!e.repeat)document.querySelector(`.opt[data-o="${po}"]`).click();return}
+  const po={KeyQ:'rand',KeyW:'gauge',KeyE:'hs',KeyR:'set'}[k];if(po){e.preventDefault();if(!e.repeat)document.querySelector(`.opt[data-o="${po}"]`).click();return}
   if(k=='KeyS'&&!e.repeat){e.preventDefault();openSet();return}
   if(k=='KeyH'&&!e.repeat){e.preventDefault();openHelp();return}
  }
