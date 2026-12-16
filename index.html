@@ -63,7 +63,13 @@ a{color:var(--fg)}
 .fold{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:0 16px;text-align:left;border-radius:0}
 .fold b{display:flex;align-items:center;gap:6px;max-width:100%;font-size:16px;font-weight:700}
 .fold b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fold:disabled svg{display:none}
+.fold:disabled svg,.fold.dis svg{display:none}
+/* 曲フォルダはネイティブのドロップダウン: 見た目はボタンのまま、上に透明な select を重ねる */
+.fold{position:relative;cursor:pointer}
+#folds{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+.fold.dis,.fold.dis #folds{cursor:default}
+@media (max-width:600px){#foldn .fdn{display:none}}
+.fold:focus-within{outline:2px solid var(--acc,currentColor);outline-offset:-2px}
 .hb{min-width:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-left:1px solid var(--line);border-radius:0;padding:0 14px}
 .hb span{display:none;font-size:12px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
 /* キー数の絞り込み: [ALL] と、見出し KEYS の下に数字だけ [7][5]… (幅を節約)。
@@ -613,7 +619,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
 <section id="menu" aria-label="選曲">
   <header class="mh">
     <h1 class="brand">LightKeys<small data-v="brand">KEYSOUND BMS PLAYER</small></h1>
-    <button class="fold" id="fold"><span class="lb" data-v="folder">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b></button>
+    <label class="fold" id="fold"><span class="lb" data-v="folder">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b><select id="folds" aria-label="曲フォルダ"></select></label>
     <div class="kf" id="kf" role="group" aria-label="キー数で絞り込む" hidden></div>
     <button class="hb" id="helpb" aria-label="遊び方" aria-haspopup="dialog"><i class="kh" aria-hidden="true">H</i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.6"/><path d="M6.7 7a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1 .9-1 1.7"/><circle cx="9" cy="13.3" r=".5" fill="currentColor"/></svg><span>遊び方</span></button>
     <button class="hb" id="setb" aria-label="設定"><i class="kh" aria-hidden="true">S</i><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h10M14.5 3H17M1 13h3M7.5 13H17"/><circle cx="12.7" cy="3" r="1.8"/><circle cx="5.7" cy="13" r="1.8"/></svg><span>設定</span></button>
@@ -749,7 +755,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'I'},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
@@ -1043,7 +1049,7 @@ async function loadBuiltin(){
   if(cat){
    for(const e of cat){
     const c={H:{...e.H,wav:{},bpmx:{},stopx:{}},keys:e.keys,scr:e.scr,notes:null,bgm:null,segs:null,
-     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',get:getter};
+     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',fd:e.fd||[],get:getter};
     const i=CH.findIndex(x=>x.key==c.key);if(i>=0)CH[i]=c;else CH.push(c);
    }
    return;
@@ -1063,7 +1069,7 @@ async function importFiles(list){
   const c=addChart(text,'u:'+hash(text)+(/\.pms$/i.test(p)?'.pms':''),'読み込んだ曲',name=>getBuf('u:'+dir+name.toLowerCase(),()=>{const f=findFile(dir,name);return f?f.arrayBuffer():Promise.resolve(null)}));
   if(c){ok++;first=first||c}
  }
- if(first){S.sel=first.key;saveS()}
+ if(first){S.sel=first.key;S.folder=MINE;saveS()}
  bmsMsg=bms.length?`${ok} 譜面を読み込みました。`:`${V.t.fileKinds}が見つかりませんでした。`;
  renderMenu();renderSet();attract();
 }
@@ -1100,11 +1106,25 @@ function bestOf(c){const b=bests[c.key];if(!b)return null;const r=b.ex/Math.max(
 const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
-// INSANE (難易度 5) の譜面は設定で表示を選んだときだけ並べる
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
+// 曲フォルダ: 収録曲は有名な順 (tools/fame.json) に I (有名なピアノ曲 50) / II (次の 150) / III (残り) と、楽器の分類。
+// 手持ちの BMS は「読み込んだ曲」。S.folder に覚える (標準は I)
+const MINE='読み込んだ曲';
+const FOLDERS=[['ALL','ALL','全曲'],['I','I','ピアノの名曲'],['II','II','名曲'],['III','III','さらに'],
+ ['ピアノ','','ピアノ'],['弦楽・管楽・オルガン','','弦楽・管楽・オルガン'],['歌・合唱','','歌・合唱'],['ギター','','ギター']];
+const inFold=c=>S.folder==MINE?c.group!='収録曲':c.group=='収録曲'&&(S.folder=='ALL'||(c.fd||[]).includes(S.folder));
+const foldName=id=>{const f=FOLDERS.find(x=>x[0]==id);return f?(f[1]?f[1]+'　'+f[2]:f[2]):id};
+// ヘッダーには番号と名前を分けて出し、狭い画面では番号だけにする
+const foldHTML=id=>{const f=FOLDERS.find(x=>x[0]==id);return f&&f[1]?`${f[1]}<span class="fdn">　${esc(f[2])}</span>`:esc(foldName(id))};
+function foldList(){
+ const n=pred=>new Set(CH.filter(c=>pred(c)&&inKf(c)).map(c=>c.H.title+'\n'+c.H.artist)).size,out=[];
+ for(const [id] of FOLDERS){const k=n(c=>c.group=='収録曲'&&(id=='ALL'||(c.fd||[]).includes(id)));if(k)out.push([id,k])}
+ const m=n(c=>c.group!='収録曲');if(m)out.push([MINE,m]);
+ return out;
+}
 function groupsOf(){
  const groups=[];
- for(const c of CH){if(!inKf(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
+ for(const c of CH){if(!inKf(c)||!inFold(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
   let s=g.songs.find(x=>x.t==c.H.title&&x.a==c.H.artist);if(!s)g.songs.push(s={t:c.H.title,a:c.H.artist,charts:[]});s.charts.push(c)}
  for(const g of groups)for(const s of g.songs)s.charts.sort((a,b)=>dOf(a)-dOf(b)||a.keys-b.keys||(+a.H.level||0)-(+b.H.level||0));
  // 難易度の列の見出しを押したときは、その難易度のレベル順 (S.sd: 難易度, S.sdir: 1 低い順 / -1 高い順)。
@@ -1141,9 +1161,13 @@ function renderMenu(scroll){
  $('kf').hidden=kl.length<2;$('menu').dataset.kf=S.kf;
  $('kf').innerHTML=`<button class="all" data-kf="all" aria-pressed="${S.kf=='all'}">${V.t.all}<i class="kh" aria-hidden="true">0</i></button><div class="kn"><span class="lb" aria-hidden="true">${V.t.keys}</span>`
   +kl.map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}" aria-label="${k}KEY">${k}</button>`).join('')+'</div>';
+ const fl=foldList();
+ if(fl.length&&!fl.some(f=>f[0]==S.folder)){S.folder=(fl.find(f=>f[0]=='I')||fl[0])[0];saveS()}
+ $('folds').innerHTML=fl.map(([id,k])=>`<option value="${esc(id)}"${id==S.folder?' selected':''}>${esc(foldName(id))}（${k} 曲）</option>`).join('');
+ $('folds').disabled=fl.length<2;$('fold').classList.toggle('dis',fl.length<2);
  const groups=groupsOf();let sel=cur();
  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
- if(sel&&!inKf(sel)){
+ if(sel&&(!inKf(sel)||!inFold(sel))){
   const s=groups.flatMap(g=>g.songs).find(s=>s.t==sel.H.title&&s.a==sel.H.artist)||groups[0]?.songs[0];
   sel=s?nearest(s,S.dp):null;if(sel){S.sel=sel.key;saveS();attract()}
  }
@@ -1152,12 +1176,12 @@ function renderMenu(scroll){
  $('o-hs').innerHTML=`${S.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
  if(!sel){
   $('songs').innerHTML=`<p class="msg">${esc(loadMsg||'譜面を読み込み中…')}</p>`+credH();
-  $('cnt').textContent='';$('colh').innerHTML='';$('dt').hidden=true;$('foldn').textContent='—';$('fold').disabled=true;$('pdn').textContent=$('plv').textContent='';
+  $('cnt').textContent='';$('colh').innerHTML='';$('dt').hidden=true;$('foldn').textContent='—';$('pdn').textContent=$('plv').textContent='';
   placeCanvas();return;
  }
  $('dt').hidden=false;
  const g=groups.find(x=>x.songs.some(s=>s.charts.includes(sel)))||groups[0];curSongs=g.songs;
- $('foldn').textContent=g.name;$('fold').disabled=groups.length<2;
+ $('foldn').innerHTML=foldHTML(S.folder);
  const cols=[...new Set(g.songs.flatMap(s=>s.charts.map(dOf)))].sort((a,b)=>a-b),sd=dOf(sel);
  // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
@@ -1214,7 +1238,7 @@ $('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!
  S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
 $('cnt').addEventListener('click',()=>{if(S.sd<0)return;S.sd=-1;sfx('tap');saveS();renderMenu(true)});
 $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
-$('fold').onclick=()=>{const gs=groupsOf();if(gs.length<2)return;const i=gs.findIndex(g=>g.songs.some(s=>s.charts.includes(cur())));select(nearest(gs[(i+1)%gs.length].songs[0],S.dp),true)};
+$('folds').onchange=e=>{S.folder=e.target.value;S.sd=-1;sfx('tap');saveS();renderMenu(true);attract();e.target.blur()};
 document.querySelector('.opts').addEventListener('click',e=>{
  const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
  if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}

@@ -72,6 +72,7 @@ class MidiSong:
                  charts='NHA', take=None, source='', gain=1.0):
         self.__dict__.update(id=id, title=title, artist=artist, sub=sub, meas=F(meas), pick=F(pick),
                              charts=charts, take=take or {}, source=source, gain=gain)
+        self.tracks = tracks
         raw, rawped, midtempo = read_midi(MIDI_DIR / f'{id}.mid')
         if segs is None:  # 全曲 (最後の音の終わりを小節の区切りまで伸ばす)
             last = max(q + d for q, d, m, ti, v in raw if ti in tracks)

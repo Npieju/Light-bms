@@ -21,13 +21,16 @@ vm.createContext(ctx);
 vm.runInContext(code + '\nthis.parseBMS=parseBMS;this.stats=stats;', ctx);
 const decode = b => { try { return new TextDecoder('utf-8', {fatal: true}).decode(b) } catch (e) { return new TextDecoder('shift_jis').decode(b) } };
 const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'bms', 'index.json'), 'utf8'));
+// 曲フォルダ (gen_charts.py が tools/fame.json から作る)
+const fdf = path.join(ROOT, 'bms', 'folders.json');
+const folders = fs.existsSync(fdf) ? JSON.parse(fs.readFileSync(fdf, 'utf8')) : {};
 const out = [];
 for (const n of list) {
   const c = ctx.parseBMS(decode(fs.readFileSync(path.join(ROOT, 'bms', n))), /\.pms$/i.test(n));
   if (!c.notes.length) continue;
   const st = ctx.stats(c);
   const {wav, bpmx, stopx, ...H} = c.H;
-  out.push({n, H, keys: c.keys, scr: c.scr, nk: c.notes.filter(x => x.l != 0).length,
+  out.push({n, H, keys: c.keys, scr: c.scr, fd: folders[n.replace(/_[^_]*$/, '')] || [], nk: c.notes.filter(x => x.l != 0).length,
     ns: c.notes.filter(x => x.l == 0).length,
     st: {...st, end: Math.round(st.end * 100) / 100, avg: Math.round(st.avg * 1000) / 1000}});
 }

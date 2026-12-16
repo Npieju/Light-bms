@@ -313,6 +313,24 @@ def build(song, dk):
     return name, samples
 
 
+FOLDER_I = 50   # フォルダ I: 有名なピアノ曲
+FOLDER_II = 150  # フォルダ II: 残りのうち有名な順に。III はその残り
+
+
+def folders():
+    """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点と分類から作る。
+    I = 有名なピアノ曲 (ピアノのために書かれた曲) FOLDER_I 曲、II = 残りの曲を有名な順に FOLDER_II 曲、III = その残り。ほかに楽器の分類のフォルダ"""
+    fame = json.loads((ROOT / 'tools' / 'fame.json').read_text())
+    ids = sorted((s.id for s in SONGS), key=lambda i: -fame[i]['score'])
+    sub = {so.id: (so.sub, so.artist) for so in SONGS}
+    # I はピアノのために書かれた曲だけ (管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない)
+    one = [i for i in ids if fame[i]['cat'] == 'ピアノ' and not re.search('ピアノ版|オルガン', sub[i][0])
+           and '民謡' not in sub[i][1]][:FOLDER_I]
+    rest = [i for i in ids if i not in one]
+    fd = {i: ['I' if i in one else 'II' if rest.index(i) < FOLDER_II else 'III', fame[i]['cat']] for i in ids}
+    (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
+
+
 def main(ids):
     """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
     最後に、全曲の譜面ファイルから一覧 (bms/index.json) と使うキー音 (tools/samples.txt) を書く"""
@@ -337,6 +355,7 @@ def main(ids):
     (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')
+    folders()
     # 選曲画面用の目録 (起動時はこれだけを読む)
     import subprocess
     subprocess.run(['node', str(ROOT / 'tools' / 'make_catalog.js')], check=True)
