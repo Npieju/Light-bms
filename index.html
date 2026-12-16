@@ -61,7 +61,7 @@ a{color:var(--fg)}
 .mh{height:52px;flex:none;display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .brand{display:none}
 .fold{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding:0 16px;text-align:left;border-radius:0}
-.fold b{display:flex;align-items:center;gap:6px;max-width:100%;font-size:16px;font-weight:700}
+.fold b{display:flex;align-items:center;gap:6px;max-width:100%;font-size:14px;font-weight:600}
 .fold b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fold:disabled svg,.fold.dis svg{display:none}
 /* 曲フォルダはネイティブのドロップダウン: 見た目はボタンのまま、上に透明な select を重ねる */
@@ -353,7 +353,7 @@ html[data-skin=score] .sr.on .tt b{text-wrap:balance}
 html[data-skin=score] .sr.on .tt{flex:1 1 auto}
 html[data-skin=score] .sr.on .rm::after{display:none}
 html[data-skin=score] .brand{font-family:var(--disp);font-weight:800;letter-spacing:.02em}
-html[data-skin=score] .fold b{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.04em}
+html[data-skin=score] .fold b{font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.04em}
 html[data-skin=score] .big b{font-weight:600;letter-spacing:-.01em}
 html[data-skin=score] .play>b:first-of-type,html[data-skin=score] .auto{font-weight:700;letter-spacing:.12em}
 /* 五線: ヘッダーの下に薄く 5 本 */
@@ -1201,7 +1201,7 @@ function renderMenu(scroll){
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
  const arw=S.sdir>0?'↑':'↓';
  $('cnt').disabled=false;
- $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:`<span class="srt">${LSN[S.ls]||LSN['title+']}</span>`);
+ $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<span class="srt">${DC[S.sd].s} level ${arw}</span>`:`<span class="srt">${LSN[S.ls]||LSN['title+']}</span>`);
  $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSR[S.ls]||LSR['title+']}）。押すと並びを切り替える`);
  $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
