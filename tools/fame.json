@@ -44,7 +44,8 @@
 "newworld2": {
 "score": 16209.8,
 "article": "Symphony No. 9 (Dvořák)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 39%"
 },
 "schubertave": {
 "score": 16019.1,
@@ -60,13 +61,15 @@
 "winter": {
 "score": 15027.2,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（速いパッセージが濁る）"
 },
 "marseillaise": {
 "score": 14224.3,
 "article": "La Marseillaise",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"q": "ご指摘"
 },
 "gymnopedie": {
 "score": 13664.3,
@@ -93,7 +96,8 @@
 "eroica": {
 "score": 12045.1,
 "article": "Symphony No. 3 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（楽譜の MIDI に楽器の情報が無く、楽器を推測した）／半音のぶつかり 27%"
 },
 "danube": {
 "score": 11785.4,
@@ -139,7 +143,8 @@
 "fate2": {
 "score": 8802.9,
 "article": "Symphony No. 5 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（ホルン・トランペットなどの移調が楽譜に無い）"
 },
 "nachtmusik": {
 "score": 8738.7,
@@ -154,7 +159,8 @@
 "newworld": {
 "score": 8104.9,
 "article": "Symphony No. 9 (Dvořák)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 16%"
 },
 "moonlight": {
 "score": 7788.3,
@@ -356,7 +362,8 @@
 "tchvc": {
 "score": 3394.2,
 "article": "Violin Concerto (Tchaikovsky)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 15%"
 },
 "giselle": {
 "score": 3389.2,
@@ -421,7 +428,8 @@
 "fidelio": {
 "score": 2904.9,
 "article": "Fidelio",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 17%"
 },
 "ricercar6": {
 "score": 2871.2,
@@ -431,7 +439,8 @@
 "brandenburg1": {
 "score": 2803.2,
 "article": "Brandenburg Concertos",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 17%（ヴィオリーノ・ピッコロが記譜のまま）"
 },
 "quartet14": {
 "score": 2795.0,
@@ -519,7 +528,8 @@
 "caprice1": {
 "score": 2327.0,
 "article": "24 Caprices for Solo Violin (Paganini)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（速いパッセージが濁る）"
 },
 "dehvieni": {
 "score": 2285.4,
@@ -596,7 +606,8 @@
 "sym25": {
 "score": 2009.6,
 "article": "Symphony No. 25 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 18%"
 },
 "cprelude24": {
 "score": 2008.0,
@@ -636,7 +647,8 @@
 "caprice24": {
 "score": 1830.4,
 "article": "Caprice No. 24 (Paganini)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（速いパッセージが濁る）"
 },
 "midsummer5": {
 "score": 1801.3,
@@ -814,7 +826,8 @@
 "caprice3": {
 "score": 1163.5,
 "article": "24 Caprices for Solo Violin (Paganini)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（速いパッセージが濁る）"
 },
 "dissonance": {
 "score": 1159.5,
@@ -1029,7 +1042,8 @@
 "caprice23": {
 "score": 775.7,
 "article": "24 Caprices for Solo Violin (Paganini)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "ご指摘（速いパッセージが濁る）"
 },
 "sonata5": {
 "score": 754.2,
@@ -1145,7 +1159,8 @@
 "horn1": {
 "score": 581.8,
 "article": "Horn Concerto No. 1 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "楽譜の MIDI に楽器の情報が無く、楽器を推測した"
 },
 "cprelude1": {
 "score": 573.7,
@@ -1324,7 +1339,8 @@
 "romanticpieces": {
 "score": 357.9,
 "article": "Romantic Pieces (Dvořák)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 15%"
 },
 "lisztballade2": {
 "score": 356.5,
@@ -1717,7 +1733,8 @@
 "fairest": {
 "score": 113.2,
 "article": "The Fairest of the Fair",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"q": "半音のぶつかり 84%（移調楽器のパートが記譜のまま）"
 },
 "styrienne": {
 "score": 112.3,

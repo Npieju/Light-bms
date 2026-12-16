@@ -193,7 +193,10 @@ PMSLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in PMSCH.items()}
 
 
 # ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
-DUR = [0.25, 0.8, 2.4, 4.8]
+DUR = [0.25, 0.8, 2.4, 4.8, 0.09]  # a〜d、e はごく短い音 (単音楽器の速いパッセージ)
+# 一度に 1 音しか出せない楽器: 次の音が始まる前にキー音が鳴り終わるよう、次の音までの間隔で長さを選ぶ
+# (速いパッセージで前の音の余韻が次々に重なって濁らないように)
+MONO = {'vn', 'va', 'vc', 'cb', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'vo'}
 INST_ORDER = ['p', 'vn', 'va', 'vc', 'cb', 'st', 'og', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'ti', 'gt', 'hp', 'vo']
 
 
@@ -206,15 +209,17 @@ def samp_name(e, b2t):
     if i == 'pf':
         k = next((k for k, L in enumerate(PDUR) if sec <= L * 1.1), len(PDUR))
         return f"p{e['lay']}{'abcd'[k]}{e['m']}"
-    k = next((k for k, L in enumerate(DUR) if sec <= L * 1.15), len(DUR) - 1)
-    return f"{i}{e['m']}{'abcd'[k]}{(0, 0, 1, 1, 1, 2, 2)[e['lay']]}"
+    if i in MONO and e.get('ioi'):
+        sec = min(sec, e['ioi'])
+    k = 4 if i in MONO and sec <= 0.16 else next((k for k, L in enumerate(DUR[:4]) if sec <= L * 1.15), 3)
+    return f"{i}{e['m']}{'abcde'[k]}{(0, 0, 1, 1, 1, 2, 2)[e['lay']]}"
 
 
 def samp_key(s):
     m = re.match(r'p(\d)([a-d])(\d+)$', s)
     if m:
         return 0, int(m.group(3)), m.group(2) + m.group(1)
-    m = re.match(r'([a-z]{2})(\d+)([a-d])(\d)$', s)
+    m = re.match(r'([a-z]{2})(\d+)([a-e])(\d)$', s)
     return INST_ORDER.index(m.group(1)), int(m.group(2)), m.group(3) + m.group(4)
 
 
@@ -233,6 +238,15 @@ def build(song, dk):
             e['gap'] = min(F(1, 2), e['d'] / 4)
             e['et_ln'] = b2t(e['q'] + e['d'] - e['gap'])
     assign(play, D['rng'], beam=24 if D['keys'] == 14 else 48)
+    # 同じトラックの次の音までの時間 (単音楽器のキー音の長さに使う)
+    chord = {}  # トラックごとの、いま鳴り始めた音 (和音はまとめて)
+    for e in sorted(ev, key=lambda e: (e['tr'], e['q'])):
+        g = chord.get(e['tr'])
+        if g and e['q'] > g[0]['q']:
+            for p in g:
+                p['ioi'] = b2t(e['q']) - b2t(p['q'])
+            g = None
+        chord[e['tr']] = (g or []) + [e]
     for e in ev:
         e['samp'] = samp_name(e, b2t)
         if not e['play']:
@@ -330,13 +344,16 @@ def folders():
     """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点と分類から作る。
     I = 有名なピアノ曲 (ピアノのために書かれた曲) FOLDER_I 曲、II = 残りの曲を有名な順に FOLDER_II 曲、III = その残り。ほかに楽器の分類のフォルダ"""
     fame = json.loads((ROOT / 'tools' / 'fame.json').read_text())
-    ids = sorted((s.id for s in SONGS), key=lambda i: -fame[i]['score'])
+    # 隔離した曲 (fame.json の q: 音楽として成り立っていない) は Quarantine だけに入れる
+    quar = [s.id for s in SONGS if fame[s.id].get('q')]
+    ids = sorted((s.id for s in SONGS if s.id not in quar), key=lambda i: -fame[i]['score'])
     sub = {so.id: (so.sub, so.artist) for so in SONGS}
     # I はピアノのために書かれた曲だけ (歌の曲、管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない)
     one = [i for i in ids if fame[i]['cat'] == 'Piano' and not fame[i].get('song') and not re.search('ピアノ版|オルガン', sub[i][0])
            and '民謡' not in sub[i][1]][:FOLDER_I]
     rest = [i for i in ids if i not in one]
     fd = {i: ['I' if i in one else 'II' if rest.index(i) < FOLDER_II else 'III', fame[i]['cat']] for i in ids}
+    fd.update({i: ['Quarantine'] for i in quar})
     (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
 
 
