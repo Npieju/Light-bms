@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- アイコンとサムネイルを描くページ。tools/make_icons.js がブラウザで開いて PNG に書き出す。
      #app=大きさ (ホーム画面のアイコン)、#mask=大きさ (Android のマスク用)、#og (共有のサムネイル 1200x630)、#fav=大きさ (ファビコンの確認用)。
-     どれも文字は入れない (演奏画面の絵だけ) -->
+     絵は演奏画面を 3 レーン (白・黒・白) に寄せた「一打」: 白鍵のノーツが金の判定ラインに当たった瞬間。文字は入れない -->
 <style>html,body{margin:0;background:transparent}canvas{display:block}</style>
 </head>
 <body>
@@ -24,50 +24,25 @@ function note(g,t,x,y,w,h){
  const ry=h*.29,rx=Math.min(w*.22,ry*1.5);g.save();g.translate(x+w/2,y+h/2);g.rotate(-.38);g.fillStyle=P.head;g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.fill();g.restore();
 }
 
-// 5 レーンのミニ演奏画面を (x,y,W,H) に描く
-function mini(g,X,Y,W,H,o={}){
- const u=W/100,pat=PARCH.complete&&PARCH.naturalWidth?g.createPattern(PARCH,'repeat'):'#efe4cc';
- g.save();g.beginPath();g.rect(X,Y,W,H);g.clip();g.translate(X,Y);
- // 紙と端の焼け
- g.fillStyle=pat;g.fillRect(0,0,W,H);
- for(const [a,b] of [[0,W*.1],[W,W*.9]]){const gr=g.createLinearGradient(a,0,b,0);gr.addColorStop(0,'rgba(122,82,38,.35)');gr.addColorStop(1,'rgba(122,82,38,0)');g.fillStyle=gr;g.fillRect(Math.min(a,b),0,W*.1,H)}
- const L=o.lanes||5,lx0=W*(o.side??.17),lx1=W-lx0,lw=(lx1-lx0)/L,ky=H*.76,jy=ky-u*1.6;
- const isB=i=>i%2==1;
- // 外側の五線 (大きいときだけ)
- if(W>=300){g.fillStyle=ink(.14);for(const [a,b] of [[W*.03,lx0-u*3],[lx1+u*3,W*.97]])for(let sy=H*.1;sy<ky-u*14;sy+=u*16)for(let i=0;i<5;i++)g.fillRect(a,sy+i*u*1.4,b-a,Math.max(1,u*.18))}
- // 譜面の紙 (レーン)
- g.save();g.shadowColor='rgba(60,38,12,.4)';g.shadowBlur=u*4;g.fillStyle='#fbf7ec';g.fillRect(lx0-u,0,lx1-lx0+2*u,ky);g.restore();
- g.globalAlpha=.3;g.fillStyle=pat;g.fillRect(lx0-u,0,lx1-lx0+2*u,ky);g.globalAlpha=1;
- for(let i=0;i<L;i++)if(isB(i)){g.fillStyle=ink(.06);g.fillRect(lx0+i*lw,0,lw,ky)}
- g.fillStyle=ink(.22);for(let i=1;i<L;i++)g.fillRect(lx0+i*lw-u*.12,0,Math.max(1,u*.25),ky);
- g.fillStyle=ink(.6);g.fillRect(lx0-u,0,Math.max(1,u*.3),ky);g.fillRect(lx1+u-Math.max(1,u*.3),0,Math.max(1,u*.3),ky);
- // 拍の線と小節線
- g.fillStyle=ink(.08);for(const f of [.12,.33,.43])g.fillRect(lx0,H*f,lx1-lx0,Math.max(1,u*.2));
- g.fillStyle=ink(.45);for(const f of [.23,.53])g.fillRect(lx0-u,H*f,lx1-lx0+2*u,Math.max(1,u*.45));
- // キービーム (真ん中のレーンを今まさに弾いている)
- const hit=o.hit??2;const bg=g.createLinearGradient(0,jy,0,jy-H*.42);bg.addColorStop(0,'rgba(62,106,156,.32)');bg.addColorStop(1,'rgba(62,106,156,0)');g.fillStyle=bg;g.fillRect(lx0+hit*lw,jy-H*.42,lw,H*.42);
- // ノーツ
- const nh=Math.max(Math.min(u*4.2,lw*.3),4),nw=lw-u*1.2,nx=i=>lx0+i*lw+u*.6;
- const LN=o.ln??4;if(LN!=null&&LN<L){const top=H*.06,hy=H*.6,bx=nx(LN)+nw*.2,bw=nw*.6;g.globalAlpha=.85;g.fillStyle=NC[isB(LN)?'b':'w'].body;g.fillRect(bx,top+nh,bw,hy-top);g.globalAlpha=1;g.fillStyle=ink(.55);g.fillRect(bx,top+nh,Math.max(1,u*.25),hy-top);g.fillRect(bx+bw-Math.max(1,u*.25),top+nh,Math.max(1,u*.25),hy-top);note(g,isB(LN)?'b':'w',nx(LN),top,nw,nh);note(g,isB(LN)?'b':'w',nx(LN),hy,nw,nh)}
- for(const [i,f] of (o.notes||[[0,.16],[1,.38],[3,.1],[0,.62],[1,.03]]))if(i<L)note(g,isB(i)?'b':'w',nx(i),H*f,nw,nh);
- // 判定の線: インクと金
- g.fillStyle=ink(.85);g.fillRect(lx0,jy-u*.3,lx1-lx0,Math.max(1.5,u*.6));g.fillStyle='rgba(200,166,92,.95)';g.fillRect(lx0,jy-u*1.3,lx1-lx0,Math.max(1,u*.5));
- // 弾いた瞬間のノーツと金の粒
- note(g,isB(hit)?'b':'w',nx(hit),jy-nh*.95,nw,nh);
- g.fillStyle='rgba(200,150,50,.9)';for(const [dx,dy,s] of [[-.32,-1.8,1],[.3,-2.4,.9],[.42,-1.1,.7],[-.18,-3.1,.6],[.1,-3.6,.8],[-.45,-2.8,.5]]){const pxl=lx0+(hit+.5)*lw+dx*lw,py=jy-nh+dy*u*2.2,r=u*.9*s;g.fillRect(pxl-r,py-r,r*2,r*2)}
- // ピアノ: 黒塗りの台、外側の暗い鍵、弾ける鍵
- g.fillStyle='#16120f';g.fillRect(0,ky-u*1.2,W,H-ky+u*1.2);g.fillStyle='rgba(200,166,92,.45)';g.fillRect(0,ky-u*1.2,lx0-u,Math.max(1,u*.25));g.fillRect(lx1+u,ky-u*1.2,W-lx1-u,Math.max(1,u*.25));
- // 横に広いとき (サムネイル) は、レーンの外にも暗い鍵を続ける (本体のプレイ画面と同じ)
- if(W>=600){const wk=lw*.92,x0=lx0-u*1.5-wk*Math.ceil((lx0-u*1.5)/wk);g.save();g.beginPath();g.rect(0,ky,lx0-u*1.5,H);g.rect(lx1+u*1.5,ky,W,H);g.clip();
-  for(let x=x0;x<W;x+=wk){const gr=g.createLinearGradient(0,ky,0,H);gr.addColorStop(0,'#e7dec8');gr.addColorStop(1,'#d6c9ab');g.fillStyle=gr;g.fillRect(x+1,ky,wk-2,H-ky)}
-  for(let i=0,x=x0;x<W;i++,x+=wk)if([0,1,3,4,5].includes(i%7)){g.fillStyle='#14100d';g.fillRect(x+wk*.68,ky,wk*.64,(H-ky)*.6)}
-  g.fillStyle='rgba(22,18,15,.72)';g.fillRect(0,ky,W,H-ky);g.restore()}
- for(let i=0;i<L;i++){const x=lx0+i*lw,b=isB(i),dn=i==hit;const gr=g.createLinearGradient(0,ky,0,H);
-  if(b){gr.addColorStop(0,dn?'#4d443a':'#2d2722');gr.addColorStop(1,'#0e0b09')}else{gr.addColorStop(0,dn?'#ddd0b2':'#fffcf3');gr.addColorStop(1,dn?'#cbbd9c':'#ece2ca')}
-  g.fillStyle=gr;g.fillRect(x+u*.3,ky+(dn?u*.8:0),lw-u*.6,H-ky);
-  g.fillStyle=b?'rgba(255,255,255,.12)':'rgba(120,96,60,.3)';g.fillRect(x+u*.3,H-u*2.4,lw-u*.6,u*2.4)}
- g.restore();
-}
+const PAT=g=>PARCH.complete&&PARCH.naturalWidth?g.createPattern(PARCH,'repeat'):'#efe4cc';
+function paper(g,x,y,w,h,a=.35){g.fillStyle='#fbf7ec';g.fillRect(x,y,w,h);g.globalAlpha=a;g.fillStyle=PAT(g);g.fillRect(x,y,w,h);g.globalAlpha=1}
+function lac(g,x,y,w,h){const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#1d1814');gr.addColorStop(1,'#0e0b09');g.fillStyle=gr;g.fillRect(x,y,w,h)}
+function wkey(g,x,y,w,h,dn){const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,dn?'#ddd0b2':'#fffcf3');gr.addColorStop(1,dn?'#c9bb98':'#ebe0c6');g.fillStyle=gr;g.fillRect(x,y+(dn?h*.03:0),w,h);g.fillStyle='rgba(120,96,60,.3)';g.fillRect(x,y+h-h*.09,w,h*.09)}
+function bkey(g,x,y,w,h){const gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#2d2722');gr.addColorStop(.85,'#0e0b09');gr.addColorStop(1,'#2a2420');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x+w*.12,y+h-h*.1,w*.76,h*.03)}
+function gold(g,x,y,w,t){g.fillStyle='#1f1b16';g.fillRect(x,y,w,t*.9);g.fillStyle='rgba(214,178,94,.98)';g.fillRect(x,y-t*1.2,w,t)}
+function sparks(g,cx,cy,s,n=7){g.fillStyle='rgba(205,155,55,.95)';const P=[[-.9,-1.1,1],[.8,-1.5,.9],[1.15,-.6,.7],[-.4,-2.1,.6],[.25,-2.5,.8],[-1.2,-1.9,.55],[.55,-3.1,.5]];for(const [dx,dy,k] of P.slice(0,n)){const r=s*.09*k;g.fillRect(cx+dx*s-r,cy+dy*s*.6-r,r*2,r*2)}}
+function beam(g,x,y,w,h){const gr=g.createLinearGradient(0,y,0,y-h);gr.addColorStop(0,'rgba(62,106,156,.36)');gr.addColorStop(1,'rgba(62,106,156,0)');g.fillStyle=gr;g.fillRect(x,y-h,w,h)}
+function lnote(g,t,x,top,bot,w,h){const bx=x+w*.2,bw=w*.6;g.globalAlpha=.9;g.fillStyle=NC[t].body;g.fillRect(bx,top+h,bw,bot-top);g.globalAlpha=1;g.fillStyle=ink(.6);const lw=Math.max(1,w*.035);g.fillRect(bx,top+h,lw,bot-top);g.fillRect(bx+bw-lw,top+h,lw,bot-top);note(g,t,x,top,w,h);note(g,t,x,bot,w,h)}
+
+// 一打: 3 レーン (白黒白) に寄せる。S 四方に描く
+function v1(g,S){const L=3,lw=S/L,ky=S*.72,jy=ky-S*.012,nh=S*.105,nw=lw*.84,nx=i=>i*lw+lw*.08;
+ paper(g,0,0,S,ky);g.fillStyle=ink(.06);g.fillRect(lw,0,lw,ky);g.fillStyle=ink(.3);g.fillRect(lw-S*.002,0,S*.004,ky);g.fillRect(2*lw-S*.002,0,S*.004,ky);
+ g.fillStyle=ink(.45);g.fillRect(0,S*.3,S,S*.006);
+ beam(g,0,jy,lw,S*.45);
+ lnote(g,'w',nx(2),S*.02,S*.46,nw,nh);
+ note(g,'b',nx(1),S*.2,nw,nh);
+ gold(g,0,jy,S,S*.012);note(g,'w',nx(0),jy-nh*.95,nw,nh);sparks(g,lw*.5,jy-nh,S*.16);
+ lac(g,0,ky,S,S-ky);wkey(g,S*.006,ky+S*.012,lw-S*.012,S-ky,true);bkey(g,lw+S*.006,ky+S*.012,lw-S*.012,S-ky);wkey(g,2*lw+S*.006,ky+S*.012,lw-S*.012,S-ky,false)}
 
 // ファビコン: 小さくても見えるように、紙のレーン 3 本・ノーツ 2 つ・金の線・白黒白の鍵だけ
 function fav(g,S){
@@ -81,19 +56,25 @@ function fav(g,S){
 }
 
 async function draw(){
- await document.fonts.ready;await new Promise(r=>PARCH.complete?r():PARCH.onload=r);
+ await new Promise(r=>PARCH.complete?r():PARCH.onload=r);
  const [kind,n]=location.hash.slice(1).split('='),c=document.getElementById('c'),g=c.getContext('2d');
- if(kind=='og'){c.width=1200;c.height=630;
-  g.fillStyle=g.createPattern(PARCH,'repeat');g.fillRect(0,0,1200,630);
-  const v=g.createRadialGradient(600,315,200,600,315,760);v.addColorStop(0,'rgba(122,82,38,0)');v.addColorStop(1,'rgba(122,82,38,.42)');g.fillStyle=v;g.fillRect(0,0,1200,630);
-  // 文字は入れない。横に広い紙の真ん中に 5 レーンの演奏画面 (パソコンのプレイ画面のように)
-  g.save();g.shadowColor='rgba(40,25,10,.45)';g.shadowBlur=30;g.shadowOffsetY=10;g.fillStyle='#16120f';g.fillRect(172,36,856,558);g.restore();
-  mini(g,180,44,840,542,{side:.3});
+ if(kind=='og'){// 横長: 真ん中に一打、左右は五線の紙と、暗い鍵盤を延ばす
+  const W=1200,H=630,S=H,X=(W-S)/2,ky=S*.72;c.width=W;c.height=H;
+  g.fillStyle=PAT(g);g.fillRect(0,0,W,H);
+  for(const [a,b] of [[0,140],[W,W-140]]){const gr=g.createLinearGradient(a,0,b,0);gr.addColorStop(0,'rgba(122,82,38,.4)');gr.addColorStop(1,'rgba(122,82,38,0)');g.fillStyle=gr;g.fillRect(Math.min(a,b),0,140,H)}
+  g.fillStyle=ink(.15);for(const [a,b] of [[50,X-40],[X+S+40,W-50]])for(let y=70;y<ky-60;y+=95)for(let i=0;i<5;i++)g.fillRect(a,y+i*10,b-a,1.3);
+  lac(g,0,ky,W,H-ky);const wk=S/3*.62;g.save();g.beginPath();g.rect(0,ky,X-6,H);g.rect(X+S+6,ky,W,H);g.clip();
+  for(let i=0,x=X-6-wk*Math.ceil((X-6)/wk);x<W;i++,x+=wk){wkey(g,x+1.5,ky+8,wk-3,H-ky,false)}
+  for(let i=0,x=X-6-wk*Math.ceil((X-6)/wk);x<W;i++,x+=wk)if([0,1,3,4,5].includes(i%7))bkey(g,x+wk*.68,ky+8,wk*.64,(H-ky)*.6);
+  g.fillStyle='rgba(22,18,15,.7)';g.fillRect(0,ky,W,H-ky);g.restore();
+  g.save();g.shadowColor='rgba(40,25,10,.45)';g.shadowBlur=24;g.fillStyle='#fbf7ec';g.fillRect(X,0,S,ky);g.restore();
+  g.save();g.translate(X,0);v1(g,S);g.restore();
+  g.fillStyle=ink(.6);g.fillRect(X-2,0,2,ky);g.fillRect(X+S,0,2,ky);
  }else if(kind=='fav'){const S=+n||32;c.width=c.height=S;fav(g,S)}
  else{const S=+n||512;c.width=c.height=S;
-  if(kind=='mask'){// マスク用: 円で切られても大事な所が残るよう、少し内側に描く
-   g.fillStyle=g.createPattern(PARCH,'repeat');g.fillRect(0,0,S,S);g.fillStyle='#16120f';g.fillRect(0,S*.78,S,S*.22);const m=S*.1;mini(g,m,m*.6,S-2*m,S-m*1.1)}
-  else mini(g,0,0,S,S)}
+  if(kind=='mask'){// マスク用: 円で切られても大事な所が残るよう、内側に縮めて描き、上は紙・下は黒塗りで延ばす
+   const k=.7,m=S*(1-k)/2,ky=m+S*k*.72;paper(g,0,0,S,ky);lac(g,0,ky,S,S-ky);g.save();g.translate(m,m);v1(g,S*k);g.restore()}
+  else v1(g,S)}
  document.title='done';
 }
 draw();

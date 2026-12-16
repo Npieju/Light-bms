@@ -462,7 +462,7 @@ python3 -m http.server 8000
 - `tools/gen_charts.py` — 譜面の生成（`python3 tools/gen_charts.py`、要 `pip install mido`）。使うキー音の一覧を `tools/samples.txt` に書く
 - `tools/make_samples.py` — ピアノのキー音の生成（要 ffmpeg。Salamander の mp3 を置いたフォルダを引数に）
 - `tools/make_gm_samples.py` — ピアノ以外のキー音の生成（要 fluidsynth と FluidR3_GM.sf2）
-- `tools/icons.html` / `tools/make_icons.js` — アイコンとサムネイルを描いて書き出す（`node tools/make_icons.js`。Playwright が要る）。ホーム画面のアイコン `img/icon-*.png`、共有のサムネイル `img/og.png`、ファビコン `img/favicon-32.png`（SVG は `img/favicon.svg`）。どれも文字を入れない 5 レーンの演奏画面の絵
+- `tools/icons.html` / `tools/make_icons.js` — アイコンとサムネイルを描いて書き出す（`node tools/make_icons.js`。Playwright が要る）。ホーム画面のアイコン `img/icon-*.png`、共有のサムネイル `img/og.png`、ファビコン `img/favicon-32.png`（SVG は `img/favicon.svg`）。どれも文字を入れない、演奏画面を 3 レーン (白・黒・白) に寄せた「一打」の絵
 - `tools/make_paper.py` — 楽譜スキンの紙・革・蛍光ペンのテクスチャ `img/*.webp` を作る（手描きの枠・下線・罫線、ペダル、鍵盤は `img/*.svg` に直接書いてある）（乱数の種は固定なので毎回同じ画像になる）
 - `tools/make_catalog.js` — 選曲画面用の目録 `bms/catalog.json` を作る（起動時はこれだけを読み、譜面の本体は選んだときに読む。`gen_charts.py` の最後に自動で実行）
 - `tools/make_bgm.py` — 選曲画面の BGM の音符データ `bms/bgm.json` を作る（ジムノペディ第1番の書き起こしと、鳴らすキー音の割り当て。キー音を作ったあとに実行）
