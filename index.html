@@ -68,7 +68,6 @@ a{color:var(--fg)}
 .fold{position:relative;cursor:pointer}
 #folds{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
 .fold.dis,.fold.dis #folds{cursor:default}
-@media (max-width:600px){#foldn .fdn{display:none}}
 .fold:focus-within{outline:2px solid var(--acc,currentColor);outline-offset:-2px}
 .hb{min-width:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-left:1px solid var(--line);border-radius:0;padding:0 14px}
 .hb span{display:none;font-size:12px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
@@ -755,7 +754,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'I'},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'I',ls:'title+'},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
@@ -1049,7 +1048,7 @@ async function loadBuiltin(){
   if(cat){
    for(const e of cat){
     const c={H:{...e.H,wav:{},bpmx:{},stopx:{}},keys:e.keys,scr:e.scr,notes:null,bgm:null,segs:null,
-     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',fd:e.fd||[],get:getter};
+     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',fd:e.fd||[],_o:CH.length,get:getter};
     const i=CH.findIndex(x=>x.key==c.key);if(i>=0)CH[i]=c;else CH.push(c);
    }
    return;
@@ -1107,25 +1106,37 @@ const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
-// 曲フォルダ: 収録曲は有名な順 (tools/fame.json) に I (有名なピアノ曲 50) / II (次の 150) / III (残り) と、楽器の分類。
-// 手持ちの BMS は「読み込んだ曲」。S.folder に覚える (標準は I)
+// 曲フォルダ: 収録曲は有名な順 (tools/fame.json) に I (有名なピアノ曲 50) / II (次の 150) / III (残り) と、楽器の分類
+// (Piano / Instrumental 弦・管・オルガン / Vocal 歌 / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は I)
 const MINE='読み込んだ曲';
-const FOLDERS=[['ALL','ALL','全曲'],['I','I','ピアノの名曲'],['II','II','名曲'],['III','III','さらに'],
- ['ピアノ','','ピアノ'],['弦楽・管楽・オルガン','','弦楽・管楽・オルガン'],['歌・合唱','','歌・合唱'],['ギター','','ギター']];
+const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Vocal'],['Guitar']];
 const inFold=c=>S.folder==MINE?c.group!='収録曲':c.group=='収録曲'&&(S.folder=='ALL'||(c.fd||[]).includes(S.folder));
-const foldName=id=>{const f=FOLDERS.find(x=>x[0]==id);return f?(f[1]?f[1]+'　'+f[2]:f[2]):id};
-// ヘッダーには番号と名前を分けて出し、狭い画面では番号だけにする
-const foldHTML=id=>{const f=FOLDERS.find(x=>x[0]==id);return f&&f[1]?`${f[1]}<span class="fdn">　${esc(f[2])}</span>`:esc(foldName(id))};
+const foldName=id=>id==MINE?'Imported':id;
 function foldList(){
  const n=pred=>new Set(CH.filter(c=>pred(c)&&inKf(c)).map(c=>c.H.title+'\n'+c.H.artist)).size,out=[];
  for(const [id] of FOLDERS){const k=n(c=>c.group=='収録曲'&&(id=='ALL'||(c.fd||[]).includes(id)));if(k)out.push([id,k])}
  const m=n(c=>c.group!='収録曲');if(m)out.push([MINE,m]);
  return out;
 }
+// 曲のリストの並び (S.ls): 「◯ 曲」を押すたびに 作曲家 → 作曲家 (逆) → 曲名 → 曲名 (逆) → 長さ → 長さ (逆) と切り替える。
+// 曲名の順は収録曲なら目録の順 (曲名のよみの順)、手持ちの BMS は曲名の文字の順。作曲家は姓 (イニシャルの後) のよみの順
+const LSORT=['comp+','comp-','title+','title-','len+','len-'];
+const LSN={'comp+':'作曲家 ア→ン','comp-':'作曲家 ン→ア','title+':'曲名 あ→ん','title-':'曲名 ん→あ','len+':'長さ 短→長','len-':'長さ 長→短'};
+const JA=new Intl.Collator('ja');
+const surname=a=>(a||'').replace(/^.*[.．]\s*/,'');
+const songLen=s=>Math.max(...s.charts.map(c=>(c._st||(c.notes?stats(c):{end:0})).end||0));
+function sortSongs(songs){
+ const ls=LSORT.includes(S.ls)?S.ls:'title+',dir=ls.endsWith('-')?-1:1,o=s=>s.charts[0]._o;
+ const tc=(a,b)=>o(a)!=null&&o(b)!=null?o(a)-o(b):JA.compare(a.t,b.t);
+ const len=new Map(ls.startsWith('len')?songs.map(s=>[s,songLen(s)]):[]);
+ songs.sort(ls.startsWith('comp')?(a,b)=>dir*(JA.compare(surname(a.a),surname(b.a))||JA.compare(a.a,b.a))||tc(a,b)
+  :ls.startsWith('len')?(a,b)=>dir*(len.get(a)-len.get(b))||tc(a,b):(a,b)=>dir*tc(a,b));
+}
 function groupsOf(){
  const groups=[];
  for(const c of CH){if(!inKf(c)||!inFold(c))continue;let g=groups.find(x=>x.name==c.group);if(!g)groups.push(g={name:c.group,songs:[]});
   let s=g.songs.find(x=>x.t==c.H.title&&x.a==c.H.artist);if(!s)g.songs.push(s={t:c.H.title,a:c.H.artist,charts:[]});s.charts.push(c)}
+ for(const g of groups)sortSongs(g.songs);
  for(const g of groups)for(const s of g.songs)s.charts.sort((a,b)=>dOf(a)-dOf(b)||a.keys-b.keys||(+a.H.level||0)-(+b.H.level||0));
  // 難易度の列の見出しを押したときは、その難易度のレベル順 (S.sd: 難易度, S.sdir: 1 低い順 / -1 高い順)。
  // その難易度がない曲は後ろ、同じレベルは収録順のまま。レベルは列に出している譜面 (同じ難易度ならキー数の多い方) で見る
@@ -1163,7 +1174,7 @@ function renderMenu(scroll){
   +kl.map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}" aria-label="${k}KEY">${k}</button>`).join('')+'</div>';
  const fl=foldList();
  if(fl.length&&!fl.some(f=>f[0]==S.folder)){S.folder=(fl.find(f=>f[0]=='I')||fl[0])[0];saveS()}
- $('folds').innerHTML=fl.map(([id,k])=>`<option value="${esc(id)}"${id==S.folder?' selected':''}>${esc(foldName(id))}（${k} 曲）</option>`).join('');
+ $('folds').innerHTML=fl.map(([id,k])=>`<option value="${esc(id)}"${id==S.folder?' selected':''}>${esc(foldName(id))}</option>`).join('');
  $('folds').disabled=fl.length<2;$('fold').classList.toggle('dis',fl.length<2);
  const groups=groupsOf();let sel=cur();
  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
@@ -1181,14 +1192,14 @@ function renderMenu(scroll){
  }
  $('dt').hidden=false;
  const g=groups.find(x=>x.songs.some(s=>s.charts.includes(sel)))||groups[0];curSongs=g.songs;
- $('foldn').innerHTML=foldHTML(S.folder);
+ $('foldn').textContent=foldName(S.folder);
  const cols=[...new Set(g.songs.flatMap(s=>s.charts.map(dOf)))].sort((a,b)=>a-b),sd=dOf(sel);
  // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
  const arw=S.sdir>0?'↑':'↓';
- $('cnt').disabled=S.sd<0;
- $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:'');
- $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと収録順に戻す`:`${g.songs.length} 曲（収録順）`);
+ $('cnt').disabled=false;
+ $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<i>${V.t.sortBy(DC[S.sd].s)} ${arw}</i><b aria-hidden="true">×</b>`:`<i>${LSN[S.ls]||LSN['title+']}</i>`);
+ $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSN[S.ls]||LSN['title+']}）。押すと並びを切り替える`);
  $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
@@ -1236,7 +1247,7 @@ $('songs').addEventListener('click',e=>{
 $('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
  if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
  S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
-$('cnt').addEventListener('click',()=>{if(S.sd<0)return;S.sd=-1;sfx('tap');saveS();renderMenu(true)});
+$('cnt').addEventListener('click',()=>{if(S.sd>=0)S.sd=-1;else S.ls=LSORT[(LSORT.indexOf(S.ls)+1)%LSORT.length];sfx('tap');saveS();renderMenu(true)});
 $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
 $('folds').onchange=e=>{S.folder=e.target.value;S.sd=-1;sfx('tap');saveS();renderMenu(true);attract();e.target.blur()};
 document.querySelector('.opts').addEventListener('click',e=>{

@@ -1007,7 +1007,8 @@ YOMI = {'air': 'じーせんじょうのありあ', 'clairdelune': 'つきのひ
         'february': 'にがつしゃにくさい', 'bachdouble': 'ふたつのゔぁいおりんのためのきょうそうきょく', 'octet': 'げんがくはちじゅうそうきょく',
         'diesirae': 'いかりのひ', 'sempreLibera': 'ああそはかのひとかはなからはなへ', 'ricercar6': 'ろくせいのりちぇるかーれ',
         'ichliebedich': 'きみをあいす', 'littleprelude1': 'しょうぜんそうきょくはちょうちょう', 'fairest': 'いともうるわしきひと',
-        'caprichoarabe': 'あらびあふうきそうきょく', 'volkslied': 'むごんか「みんよう」', 'turkishb': 'むっつのへんそうきょく'}  # よみを自動で作れない曲名
+        'caprichoarabe': 'あらびあふうきそうきょく', 'volkslied': 'むごんか「みんよう」', 'turkishb': 'むっつのへんそうきょく',
+        'nouvelle1': 'みっつのあたらしいれんしゅうきょく', 'august': 'はちがつかりいれ'}  # よみを自動で作れない曲名
 
 
 def sort_key(song):

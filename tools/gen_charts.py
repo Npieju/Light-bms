@@ -324,7 +324,7 @@ def folders():
     ids = sorted((s.id for s in SONGS), key=lambda i: -fame[i]['score'])
     sub = {so.id: (so.sub, so.artist) for so in SONGS}
     # I はピアノのために書かれた曲だけ (管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない)
-    one = [i for i in ids if fame[i]['cat'] == 'ピアノ' and not re.search('ピアノ版|オルガン', sub[i][0])
+    one = [i for i in ids if fame[i]['cat'] == 'Piano' and not re.search('ピアノ版|オルガン', sub[i][0])
            and '民謡' not in sub[i][1]][:FOLDER_I]
     rest = [i for i in ids if i not in one]
     fd = {i: ['I' if i in one else 'II' if rest.index(i) < FOLDER_II else 'III', fame[i]['cat']] for i in ids}
