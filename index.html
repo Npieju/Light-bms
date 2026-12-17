@@ -1163,8 +1163,7 @@ const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar'
 const RATE_API_DEFAULT='';  // 評価のサーバ (server/ を公開した URL)。?api=URL でも指定できる (ブラウザに覚える)
 const RATE_API=DEV?(()=>{const q=new URLSearchParams(location.search);if(q.has('api'))store.set('api',q.get('api'));return (store.get('api','')||RATE_API_DEFAULT).replace(/\/$/,'')})():'';
 const TESTER=!DEV?'':store.get('tester')||(()=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);store.set('tester',id);return id})();
-const MYV=DEV?store.get('rate3',{}):{};   // 自分が押した数 {曲 id: {nice, ok, garbage}}
-const RQ=DEV?store.get('rateq',[]):[];   // まだ送っていない票 [{song, chart, rating, at}]
+const RQ=DEV?store.get('rateq',[]):[];   // まだ送っていない票 [{song, chart, rating, where (result/pause/menu), at}]
 let RSUM={};                         // みんなの票 (サーバの集計 + まだ届いていない自分の票)
 const rkey=c=>c.key.replace(/_[^_]*$/,'');
 const RVAL=['nice','ok','garbage'];
@@ -1188,8 +1187,8 @@ async function loadSum(){if(!DEV||!RATE_API)return;try{const r=await fetch(RATE_
 document.addEventListener('click',e=>{if(!DEV)return;const b=e.target.closest('.rate [data-r]');if(!b)return;e.stopPropagation();
  const c=CH.find(x=>x.key==b.closest('.rate').dataset.k);if(!c)return;
  const k=rkey(c),r=b.dataset.r;
- RQ.push({song:k,chart:c.key,rating:r,at:new Date().toISOString()});store.set('rateq',RQ);
- const m=MYV[k]=MYV[k]||{};m[r]=(m[r]||0)+1;store.set('rate3',MYV);
+ const box=b.closest('.rate').id,where=box=='rate'?'result':box=='prate'?'pause':'menu';
+ RQ.push({song:k,chart:c.key,rating:r,where,at:new Date().toISOString()});store.set('rateq',RQ);
  const n=RSUM[k]=RSUM[k]||{};n[r]=(n[r]||0)+1;
  sfx('tap');refreshRates(k);
  for(const id of RIDS){const x=$(id)?.querySelector(`[data-r="${r}"]`);if(x&&!$(id).hidden){x.classList.remove('hit');void x.offsetWidth;x.classList.add('hit');setTimeout(()=>x.classList.remove('hit'),350)}}
@@ -1390,7 +1389,7 @@ const valText=o=>o.seg?o.seg.find(([k])=>k==S[o.id])?.[1]??'':o.tog?(S[o.id]?'ON
 function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
- if(tab=='other'){const mine=r=>Object.values(MYV).reduce((a,x)=>a+(x[r]||0),0);h=optHTML(SKIN_OPT)+h+(!DEV?'':`<div class="o"><div><span>テスター（自分が押した票）</span><b>nice ${mine('nice')} / ok ${mine('ok')} / garbage ${mine('garbage')}</b></div><small>${RATE_API?`送信先 ${esc(RATE_API)}　送信待ち ${RQ.length} 票`:`サーバ未設定（${RQ.length} 票をこの端末に保存。?api=URL で指定）`}</small></div><div class="o"><div><label for="tname">名前（任意）</label></div><input id="tname" maxlength="40" value="${esc(S.tname||'')}" placeholder="票と一緒に送る名前"></div><div class="btns"><button class="btn sm" data-act="rcopy">票をコピー</button><button class="btn sm" data-act="rsend">いま送る</button></div>`)}
+ if(tab=='other'){h=optHTML(SKIN_OPT)+h+(!DEV?'':`<div class="o"><div><span>テスター（曲の評価）</span><b>送信待ち ${RQ.length} 票</b></div><small>${RATE_API?`送信先 ${esc(RATE_API)}`:'サーバ未設定（票はこの端末に保存。?api=URL で指定）'}</small></div><div class="o"><div><label for="tname">名前（任意）</label></div><input id="tname" maxlength="40" value="${esc(S.tname||'')}" placeholder="票と一緒に送る名前"></div><div class="btns"><button class="btn sm" data-act="rsend">いま送る</button></div>`)}
  // 演奏詳細: 演奏のこまかな設定と、レーン・表示の調整 (速さと上を隠すは「演奏」にあるので除く)
  if(tab=='detail')h+=`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{if(id=='hs'||id=='sud')return '';const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
  if(tab=='bms')h=`<p class="note">${V.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
@@ -1405,7 +1404,6 @@ $('sbody').addEventListener('click',e=>{
  const id=b.dataset.id,act=b.dataset.act;
  if(b.dataset.adj){openAdj(+b.dataset.adj);return}
  if(act=='adj'){openAdj(0);return}
- if(act=='rcopy'){const t=JSON.stringify({tester:TESTER,mine:MYV,pending:RQ},null,1);const bt=document.querySelector('[data-act=rcopy]');navigator.clipboard?.writeText(t).then(()=>{if(bt)bt.textContent='コピーしました'},()=>{});return}
  if(act=='rsend'){sendRates().then(()=>renderSet());return}
  if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();

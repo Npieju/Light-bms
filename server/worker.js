@@ -1,9 +1,10 @@
 // Klavierstück のテスター評価サーバ (Cloudflare Workers + D1)
 // 開発者モード (?dev) で遊ぶテスターが、曲が音楽として聴けるかを nice / ok / garbage のボタンで付ける (押すたびに 1 票)。
-//   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', at}]}  (1 回に 50 票まで)
-//                  本文は text/plain の JSON (CORS の事前確認を省くため)
-//   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (testers は票を入れた人の数)
-//   GET  /export?key=ADMIN_KEY   全件の CSV (tester, name, song, chart, rating, at)
+//   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', where, at}]}  (1 回に 50 票まで)
+//                  本文は text/plain の JSON (CORS の事前確認を省くため)。票ごとに受け取った時刻・押した時刻・
+//                  接続元の IP と国・ブラウザ・押した画面も記録する
+//   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (表示用の数。testers は票を入れた人の数)
+//   GET  /export?key=ADMIN_KEY[&song=曲 id][&since=日時][&format=json]   票の記録 (既定は CSV)
 // 受け付けるサイトは ORIGINS (カンマ区切り) だけ。
 const RVAL = new Set(['nice', 'ok', 'garbage']);
 
@@ -33,13 +34,17 @@ export default {
       const votes = Array.isArray(b.votes) ? b.votes : [];
       if (!/^[A-Za-z0-9-]{8,64}$/.test(tester) || !votes.length || votes.length > 50) return json({error: 'bad request'}, 400);
       const now = new Date().toISOString();
+      const ip = req.headers.get('CF-Connecting-IP') || '', country = (req.cf && req.cf.country) || '';
+      const ua = (req.headers.get('User-Agent') || '').slice(0, 300);
       const rows = [];
       for (const v of votes) {
         const song = String(v.song || ''), chart = String(v.chart || '').slice(0, 64);
         if (!/^[A-Za-z0-9]{1,40}$/.test(song) || !RVAL.has(v.rating)) return json({error: 'bad vote'}, 400);
-        const at = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v.at || '') ? v.at : now;
-        rows.push(env.DB.prepare('INSERT INTO votes (tester, name, song, chart, rating, at) VALUES (?, ?, ?, ?, ?, ?)')
-          .bind(tester, name, song, chart, v.rating, at));
+        const at = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v.at || '') ? v.at : null;
+        const place = ['result', 'pause', 'menu'].includes(v.where) ? v.where : null;
+        rows.push(env.DB.prepare(
+          'INSERT INTO votes (received_at, at, ip, country, ua, tester, name, song, chart, rating, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(now, at, ip, country, ua, tester, name, song, chart, v.rating, place));
       }
       await env.DB.batch(rows);
       return json({ok: true, n: rows.length});
@@ -56,9 +61,17 @@ export default {
 
     if (url.pathname === '/export' && req.method === 'GET') {
       if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({error: 'key'}, 403);
-      const {results} = await env.DB.prepare('SELECT tester, name, song, chart, rating, at FROM votes ORDER BY song, at').all();
+      const cols = ['id', 'received_at', 'at', 'ip', 'country', 'ua', 'tester', 'name', 'song', 'chart', 'rating', 'place'];
+      const where = [], args = [];
+      const song = url.searchParams.get('song'), since = url.searchParams.get('since');
+      if (song) { where.push('song = ?'); args.push(song) }
+      if (since) { where.push('received_at >= ?'); args.push(since) }
+      const {results} = await env.DB.prepare(
+        `SELECT ${cols.join(', ')} FROM votes ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY song, received_at, id`
+      ).bind(...args).all();
+      if (url.searchParams.get('format') === 'json') return json(results);
       const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const csv = 'tester,name,song,chart,rating,at\n' + results.map(r => [r.tester, r.name, r.song, r.chart, r.rating, r.at].map(q).join(',')).join('\n') + '\n';
+      const csv = cols.join(',') + '\n' + results.map(r => cols.map(c => q(r[c])).join(',')).join('\n') + '\n';
       return new Response(csv, {headers: {...cors, 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store'}});
     }
     return json({error: 'not found'}, 404);
