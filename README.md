@@ -33,7 +33,7 @@ python3 -m http.server 8000
 - 曲のリストの上の「◯ 曲」を押すと並びが composer ↑ → ↓ → title ↑ → ↓ → length ↑ → ↓（作曲家・曲名のよみ・長さの順と逆順）と切り替わります（標準は title ↑）
 - Quarantine（開発者モードだけ）: 音楽として成り立っていないと判断して隔離した曲（譜面とキー音は残し、ふつうの人には出さない）。理由は `tools/fame.json` の `q`。
   合奏曲で違うパートどうしが半音でぶつかっている時間の割合が高い曲（移調楽器のパートが記譜の高さのまま鳴っているなど）、楽譜の MIDI に楽器の情報が無く楽器を推測した曲、遊んでみて音楽になっていなかった曲
-- 開発者モード（URL の末尾に `?dev`。`?dev=0` で解除）: Quarantine フォルダが出て隔離した曲も遊べ、結果画面で曲に good / bad を付けられます。付けた評価は設定の「その他」から書き出せます（曲の id・曲名・評価。隔離する曲を決めるため）。ふつうに開いたときは、隔離した曲も評価のボタンも出ません
+- 開発者モード（URL の末尾に `?dev`。`?dev=0` で解除）: テスター用。Quarantine フォルダが出て隔離した曲も遊べ、結果画面・一時停止画面・選曲画面で曲に nice / ok / garbage を付けられます。評価はサーバ（`server/`、Cloudflare Workers + D1）に集め、`tools/ratings.py` で集計して隔離する曲・戻す曲を決めます（`--apply` で反映）。ふつうに開いたときは、隔離した曲も評価のボタンも出ません
 - 有名さの点と分類は `tools/fame.json`、フォルダ分けは `tools/gen_charts.py`（`bms/folders.json` → 目録 `bms/catalog.json`）
 
 | 曲 | 4KEY NORMAL | 4KEY HYPER | 5KEY NORMAL | 7KEY HYPER | 7KEY ANOTHER | 9KEY HYPER | 9KEY ANOTHER | 14KEY HYPER | 14KEY ANOTHER |

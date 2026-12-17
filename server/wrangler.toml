@@ -1,0 +1,13 @@
+# Klavierstück のテスター評価サーバ。公開の手順は server/README.md
+name = "klavierstueck-ratings"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# 評価を受け付けるサイト (カンマ区切り)
+ORIGINS = "https://npieju.github.io,http://localhost:8767"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "klavierstueck-ratings"
+database_id = "ここに wrangler d1 create で出た database_id"

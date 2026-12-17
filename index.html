@@ -317,10 +317,18 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 .card{width:min(100%,440px);background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);padding:24px;display:grid;gap:16px;max-height:100%;overflow-y:auto}
 .card h2{margin:0;font:800 30px/1.05 var(--disp);font-stretch:var(--cond);text-align:center}
 .card .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-/* 曲の評価 (good / bad): bad にした曲はふつうのフォルダから外れて Bad に入る */
-.rate{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;font-size:13px;color:var(--mut)}
-.rate button{min-width:64px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut)}
-.rate button[aria-pressed=true]{color:var(--fg);border-color:currentColor;font-weight:700}
+/* 曲の評価 (テスター用、開発者モードだけ): nice / ok / garbage。数字はみんなの評価の数 */
+.rate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--mut)}
+.rate .rq{width:100%;text-align:center;font-size:12px;letter-spacing:.04em}
+.rate button{display:inline-flex;align-items:baseline;gap:6px;min-width:84px;justify-content:center;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;font-weight:700;color:var(--mut);background:transparent}
+.rate button small{font-size:11px;font-weight:600;opacity:.75}
+.rate button[data-r=nice][aria-pressed=true]{color:#fff;background:#3f7d4e;border-color:#3f7d4e}
+.rate button[data-r=ok][aria-pressed=true]{color:#fff;background:#8a7a55;border-color:#8a7a55}
+.rate button[data-r=garbage][aria-pressed=true]{color:#fff;background:#a33a2c;border-color:#a33a2c}
+.rate .rs{width:100%;text-align:center;font-size:11px;opacity:.7}
+.rate.sm{justify-content:flex-start;margin:6px 0 2px;gap:6px}
+.rate.sm .rq,.rate.sm .rs{text-align:left}
+.rate.sm button{min-width:0;padding:4px 10px;font-size:13px}
 .stk{display:grid;gap:10px}
 .rt{margin:0;text-align:center;color:var(--mut);font-size:14px}
 .pbar{height:6px;background:var(--line);overflow:hidden;border-radius:calc(var(--r)/3)}.pbar span{display:block;height:100%;width:0;background:var(--fg)}
@@ -648,6 +656,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
       <div class="info">
         <div class="r2 lb"><span id="dgen"></span><span id="dpos"></span></div>
         <div class="dtt"><h2 id="dtt"></h2><p><span id="dar"></span><small id="dsub"></small></p></div>
+        <div class="rate sm" id="drate" hidden></div>
         <div class="hero"><div class="big"><span class="lb" id="dnm"></span><b id="dlv"></b><span class="lb" id="dkey"></span></div><dl class="tbl" id="dtbl"></dl></div>
         <div class="dsel" id="dsel" role="group" aria-label="難易度"></div>
         <div class="low"><div><div class="r2 lb"><span data-v="dens">NOTES DENSITY</span><span id="dlen"></span></div><div class="hist" id="dhist" aria-hidden="true"></div></div><dl class="pbt" id="dpb"></dl></div>
@@ -729,6 +738,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
     <h2>一時停止</h2>
     <div class="pq" id="pq"></div>
     <p class="keyh" id="pkeys"></p>
+    <div class="rate" id="prate" hidden></div>
     <div class="stk">
       <button class="btn pri" id="resume">つづける<i class="kh" aria-hidden="true">ESC</i></button>
       <button class="btn" id="retry">はじめから<i class="kh" aria-hidden="true">R</i></button>
@@ -744,7 +754,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
     <div class="rk"><b id="rk">AAA</b><div><span class="lamp" id="rl"></span><strong id="rs">0</strong><small id="rr"></small><em id="rn" hidden>NEW BEST</em></div></div>
     <div class="bars" id="bars"></div>
     <p class="mc" id="mc"></p>
-    <div class="rate" id="rate" role="group" aria-label="この曲の評価（開発者モード）" hidden><span>この曲</span><button data-r="1" aria-pressed="false">good</button><button data-r="-1" aria-pressed="false">bad</button></div>
+    <div class="rate" id="rate" hidden></div>
     <div class="row"><button class="btn pri" id="again">もう一度<i class="kh" aria-hidden="true">ENTER</i></button><button class="btn" id="back">曲選択<i class="kh" aria-hidden="true">ESC</i></button></div>
   </div>
 </section>
@@ -1140,11 +1150,36 @@ const MINE='読み込んだ曲';
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
 const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
-// 曲の評価 (開発者モードの結果画面の good / bad): 曲の質を集計して、音楽になっていない曲を外す (隔離する) ためのもの。
-// 収録曲は曲の id (譜面のファイル名の前半)、手持ちの BMS は曲名と作曲家で覚える。
+// テスターの評価 (開発者モードだけ): 曲が音楽として聴けるかを nice / ok / garbage で付けてもらい、サーバ (server/) に集める。
+// 結果画面・一時停止画面・選曲画面で付けられる。押した評価はブラウザにも残し、送れなかった分は次に送る。
+// 収録曲は曲の id (譜面のファイル名の前半)、手持ちの BMS は曲名と作曲家で数える。
 // Quarantine は音楽として成り立っていないと判断して隔離した曲 (tools/fame.json の q)。ALL などには出さない
-const RATE=store.get('rate',{});
+const RATE_API_DEFAULT='';  // 評価のサーバ (server/ を公開した URL)。?api=URL でも指定できる (ブラウザに覚える)
+const RATE_API=(()=>{const q=new URLSearchParams(location.search);if(q.has('api'))store.set('api',q.get('api'));return (store.get('api','')||RATE_API_DEFAULT).replace(/\/$/,'')})();
+const TESTER=store.get('tester')||(()=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);store.set('tester',id);return id})();
+const RATE=store.get('rate2',{});let RSUM={};
 const rkey=c=>c.group=='収録曲'?c.key.replace(/_[^_]*$/,''):c.H.title+'\n'+c.H.artist;
+const RVAL=['nice','ok','garbage'];
+function rateHTML(c){const k=rkey(c),m=RATE[k]?.r,n=RSUM[k]||{},un=RATE[k]&&!RATE[k].sent;
+ return `<span class="rq">この曲は音楽として</span>`+RVAL.map(r=>`<button data-r="${r}" aria-pressed="${m==r}">${r}${n[r]?`<small>${n[r]}</small>`:''}</button>`).join('')
+  +(un?`<span class="rs">${RATE_API?'送信待ち':'サーバ未設定（この端末に保存）'}</span>`:'')}
+function showRate(id,c){const el=$(id);el.hidden=!DEV||!c||c.group!='収録曲';if(!el.hidden){el.dataset.k=c.key;el.innerHTML=rateHTML(c)}}
+const postRate=(song,x)=>fetch(RATE_API+'/rate',{method:'POST',headers:{'content-type':'text/plain'},
+ body:JSON.stringify({song,chart:x?.chart||'',rating:x?.r||null,tester:TESTER,name:S.tname||''})}).then(r=>r.ok);
+let sending=false;
+async function sendRates(){if(!RATE_API||sending)return;sending=true;
+ try{for(const [k,x] of Object.entries(RATE))if(!x.sent&&await postRate(k,x)){x.sent=true;store.set('rate2',RATE)}}catch(e){}
+ sending=false;for(const id of['rate','prate','drate']){const el=$(id),c=!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(c)el.innerHTML=rateHTML(c)}}
+async function loadSum(){if(!DEV||!RATE_API)return;try{const r=await fetch(RATE_API+'/summary');if(r.ok)RSUM=await r.json()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('.rate [data-r]');if(!b)return;e.stopPropagation();
+ const c=CH.find(x=>x.key==b.closest('.rate').dataset.k);if(!c)return;
+ const k=rkey(c),r=b.dataset.r,old=RATE[k]?.r,n=RSUM[k]=RSUM[k]||{};
+ if(old&&RATE[k].sent)n[old]=Math.max(0,(n[old]||0)-1);
+ if(old==r){delete RATE[k];if(RATE_API)postRate(k,null).catch(()=>{})}
+ else{RATE[k]={r,chart:c.key,title:c.H.title,t:new Date().toISOString(),sent:false};n[r]=(n[r]||0)+1}
+ store.set('rate2',RATE);sfx('tap');
+ for(const id of['rate','prate','drate']){const el=$(id),cc=!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(cc&&rkey(cc)==k)el.innerHTML=rateHTML(cc)}
+ sendRates()},true);
 const inFoldId=(c,id)=>id==MINE?c.group!='収録曲':c.group=='収録曲'&&(id=='ALL'?!(c.fd||[]).includes('Quarantine'):(c.fd||[]).includes(id));
 const inFold=c=>inFoldId(c,S.folder);
 const foldName=id=>id==MINE?'Imported':id;
@@ -1256,7 +1291,7 @@ function renderMenu(scroll){
  const st=stats(sel),b=bestOf(sel),lamp=b?b.lamp:0,si=g.songs.findIndex(s=>s.charts.includes(sel));
  $('dt').style.setProperty('--dc',`var(--d${sd})`);
  $('dgen').textContent=g.name;$('dpos').textContent=String(si+1).padStart(2,'0')+' / '+String(g.songs.length).padStart(2,'0');
- $('dtt').textContent=sel.H.title||'（無題）';$('dar').textContent=sel.H.artist||'';$('dsub').textContent=subOf(sel);
+ $('dtt').textContent=sel.H.title||'（無題）';$('dar').textContent=sel.H.artist||'';$('dsub').textContent=subOf(sel);showRate('drate',sel);
  $('dnm').innerHTML=DC[sd].n==DC[sd].r?esc(DC[sd].n):`<span class="dyn">${esc(DC[sd].n)}</span>　${esc(DC[sd].r)}`;$('dlv').innerHTML=(sel.H.diff==5?'<i>★</i>':'')+esc(sel.H.level||'?');$('dkey').textContent=kName(sel);
  $('dtbl').innerHTML=[st.bpm,st.n,Math.round(st.total),V.rank[sel.H.rank]??V.rank[2],mmss(st.end),st.avg.toFixed(1),st.peak,st.ln||'—'].map((v,i)=>[V.tbl[i],v]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
  $('dsel').innerHTML=g.songs[si].charts.map(c=>`<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c==sel}"><span>${DC[dOf(c)].n}</span><b>${lvH(c)}<i>${kOf(c)}</i></b></button>`).join('');
@@ -1340,7 +1375,7 @@ const valText=o=>o.seg?o.seg.find(([k])=>k==S[o.id])?.[1]??'':o.tog?(S[o.id]?'ON
 function renderSet(){
  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t==tab);
  let h=OPTS.filter(o=>o.t==tab).map(optHTML).join('');
- if(tab=='other'){const v=Object.values(RATE).map(x=>x.r);h=optHTML(SKIN_OPT)+h+(!DEV?'':`<div class="o"><div><span>曲の評価</span><b>good ${v.filter(x=>x>0).length} / bad ${v.filter(x=>x<0).length}</b></div><small>結果画面で付けた曲の評価（曲の質の集計用）</small></div><div class="btns"><button class="btn sm" data-act="rcopy">評価をコピー</button><button class="btn sm" data-act="rclr">評価を消す</button></div>`)}
+ if(tab=='other'){const v=Object.values(RATE),cnt=r=>v.filter(x=>x.r==r).length;h=optHTML(SKIN_OPT)+h+(!DEV?'':`<div class="o"><div><span>テスター（曲の評価）</span><b>nice ${cnt('nice')} / ok ${cnt('ok')} / garbage ${cnt('garbage')}</b></div><small>${RATE_API?`送信先 ${esc(RATE_API)}　未送信 ${v.filter(x=>!x.sent).length}`:'サーバ未設定（評価はこの端末に保存。?api=URL で指定）'}</small></div><div class="o"><div><label for="tname">名前（任意）</label></div><input id="tname" maxlength="40" value="${esc(S.tname||'')}" placeholder="評価と一緒に送る名前"></div><div class="btns"><button class="btn sm" data-act="rcopy">評価をコピー</button><button class="btn sm" data-act="rsend">いま送る</button></div>`)}
  // 演奏詳細: 演奏のこまかな設定と、レーン・表示の調整 (速さと上を隠すは「演奏」にあるので除く)
  if(tab=='detail')h+=`<button class="btn pri" data-act="adj">画面を見ながら調整する</button><p class="note">項目を選ぶと設定画面が閉じて、レーン全体を見ながら小さなパネルで 1 項目ずつ変えられます。</p>`+ADJ.map((id,i)=>{if(id=='hs'||id=='sud')return '';const o=OPTS.find(x=>x.id==id);return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`}).join('')+`<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
  if(tab=='bms')h=`<p class="note">${V.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c=>c.group!='収録曲')?'<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>':''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
@@ -1348,14 +1383,15 @@ function renderSet(){
 }
 const NOTES_OPT=['rand','asc','side'];
 function applyOpt(id){saveS();if(id=='skin')applySkin();if(id=='bgm')bgmUpdate();if(NOTES_OPT.includes(id))attract();else layout();renderMenu();if(id=='sud'||id=='hs'){const e=$('v-hs');if(e)e.textContent=OPTS[2].f(S.hs)}renderPause()}
+$('sbody').addEventListener('change',e=>{if(e.target.id=='tname'){S.tname=e.target.value.trim().slice(0,40);saveS()}});
 $('sbody').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;S[id]=+e.target.value;const o=OPTS.find(x=>x.id==id);$('v-'+id).textContent=o.f(S[id]);applyOpt(id)});
 $('sbody').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const id=b.dataset.id,act=b.dataset.act;
  if(b.dataset.adj){openAdj(+b.dataset.adj);return}
  if(act=='adj'){openAdj(0);return}
- if(act=='rcopy'){const t=JSON.stringify(Object.entries(RATE).map(([id,x])=>({id,title:x.title,artist:x.artist,chart:x.chart,rate:x.r>0?'good':'bad',date:x.t})),null,1);const bt=document.querySelector('[data-act=rcopy]');navigator.clipboard?.writeText(t).then(()=>{if(bt)bt.textContent='コピーしました'},()=>{});return}
- if(act=='rclr'){if(!confirm('曲の評価をすべて消しますか？'))return;for(const k in RATE)delete RATE[k];store.set('rate',RATE);renderSet();renderMenu();return}
+ if(act=='rcopy'){const t=JSON.stringify(Object.entries(RATE).map(([id,x])=>({id,title:x.title,chart:x.chart,rating:x.r,date:x.t,sent:!!x.sent})),null,1);const bt=document.querySelector('[data-act=rcopy]');navigator.clipboard?.writeText(t).then(()=>{if(bt)bt.textContent='コピーしました'},()=>{});return}
+ if(act=='rsend'){sendRates().then(()=>renderSet());return}
  if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
  if(act=='clr'){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg='';if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
@@ -1568,9 +1604,6 @@ function tick(){
  }
  if(G.mode!='result'&&sv>G.endT){if(G.mode=='menu')setup(G.ch,'menu');else finish()}
 }
-$('rate').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||!G.ch)return;const k=rkey(G.ch),r=+b.dataset.r;
- if(RATE[k]?.r==r)delete RATE[k];else RATE[k]={r,title:G.ch.H.title,artist:G.ch.H.artist,chart:G.ch.key,t:new Date().toISOString().slice(0,10)};store.set('rate',RATE);sfx('tap');
- for(const x of $('rate').querySelectorAll('button'))x.setAttribute('aria-pressed',RATE[k]?.r==+x.dataset.r)});
 function finish(){
  const c=G.ch,n=G.notes.length,demo=G.mode=='auto';hush();
  const rate=n?G.ex/(n*2):0,lv=['F','E','D','C','B','A','AA','AAA'][Math.max(0,Math.min(7,Math.floor(rate*9)-1))];
@@ -1585,7 +1618,7 @@ function finish(){
  $('rs').textContent=G.ex;$('rr').textContent=`${V.r.en?'SCORE':V.t.ex} / ${n*2}`+(V.grade?`（${(rate*100).toFixed(1)}%）`:'');$('rn').hidden=!nb;
  $('bars').innerHTML=V.judge.map((x,i)=>`<div class="bar"><span>${x}</span><i><span style="width:${n?(G.cnt[i]/n*100).toFixed(1):0}%;background:${(SK.jbar||SK.jc)[i]}"></span></i><b>${G.cnt[i]}</b></div>`).join('');
  $('mc').innerHTML=`最大コンボ <b>${G.max}</b> / ${n}　${V.fast} <b>${G.fast}</b>　${V.slow} <b>${G.slow}</b>　${S.gauge=='normal'?'':`${V.gauge[S.gauge]} <b>${Math.floor(G.gauge)}%</b>`}${S.rand!='off'?'　'+V.rand[S.rand]:''}`;
- $('rate').hidden=!DEV;for(const b of $('rate').querySelectorAll('button'))b.setAttribute('aria-pressed',RATE[rkey(c)]?.r==+b.dataset.r);
+ showRate('rate',c);
  $('hud').hidden=true;$('res').hidden=false;bgmUpdate();
  // クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)
  const kind=demo?'demo':fc?'fc':clear?'ok':'ng',rs=$('res'),stp=$('rstamp'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1831,6 +1864,7 @@ function renderPauseKeys(){
  const lanes=G.lanes.map(l=>by[l]?`<kbd>${[...new Set(by[l])].join('/')}</kbd>`:'').join('');
  $('pkeys').innerHTML=`弾く ${lanes}<br><kbd>↑</kbd><kbd>↓</kbd> ${V.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${V.t.sud}　<kbd>ESC</kbd> 一時停止`}
 function renderPause(){
+ showRate('prate',G.ch);
  $('pq').innerHTML=[['hs','ハイスピード',.25,.5,10,v=>v.toFixed(2)],['sud','SUDDEN+',5,0,80,v=>v+'%'],['lift','LIFT',5,0,50,v=>v+'%']].map(([id,n,st,lo,hi,f])=>`<div class="o t"><span>${n}　<b>${f(S[id])}</b></span><div class="btns"><button class="btn sm" data-p="${id}" data-d="${-st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を下げる">−</button><button class="btn sm" data-p="${id}" data-d="${st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を上げる">＋</button></div></div>`).join('');
 }
 $('pq').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;S[id]=Math.min(+b.dataset.hi,Math.max(+b.dataset.lo,Math.round((S[id]+ +b.dataset.d)*100)/100));saveS();layout();renderPause()});
@@ -1855,6 +1889,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,up);
 const keyLane=e=>{if(!G.ch)return null;const l=CODES[G.ch.keys][e.code];return l!=null&&G.lanes.includes(l)?l:null};
 const nudge=(id,d,lo,hi)=>{S[id]=Math.min(hi,Math.max(lo,Math.round((S[id]+d)*100)/100));saveS();layout();G.toast={s:id=='hs'?`HS ${S.hs.toFixed(2)}　${vis().toFixed(2)} 秒`:`SUDDEN+ ${S.sud}%`,t:performance.now()}};
 addEventListener('keydown',e=>{
+ if(e.target.tagName=='INPUT'&&e.target.type=='text')return;  // 名前の入力中はゲームのキーにしない
  if(!$('help').hidden){if(e.code=='Escape'||e.code=='KeyH'){e.preventDefault();closeHelp()}return}
  // 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択。鍵盤のキーで裏のボタンが押されないようにほかは止める
  if(!$('res').hidden){const k=e.code;e.preventDefault();if(e.repeat)return;
@@ -1924,6 +1959,8 @@ const boot=async d=>{
  requestAnimationFrame(frame);
  await loadBuiltin();
  renderMenu();attract();
+ // テスター: 送れていない評価を送り、みんなの評価の数を読む
+ if(DEV){sendRates();loadSum().then(()=>{if(G.mode=='menu')renderMenu()})}
 };
 window.claude?.hot?.snapshot?.(()=>({sel:S.sel}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
