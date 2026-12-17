@@ -145,7 +145,6 @@ a{color:var(--fg)}
 .mf{flex:none;display:flex;flex-direction:column;border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
 /* 起動したときの小さな画面 (遊び方の 3 ステップ)。どこに触れても閉じる (ブラウザの決まりで、この操作から音が出せる) */
 .intro .card{max-width:420px;cursor:pointer}
-.intro h1{margin:0 0 14px;text-align:center;font:800 26px/1.2 var(--disp);letter-spacing:.03em}
 
 .keys{display:none}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -708,9 +707,8 @@ html[data-skin=score] #hprog{background:#e0bd68}
   <p class="keyh"><kbd>←</kbd><kbd>→</kbd> 変える　<kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>ESC</kbd> 完了</p>
 </section>
 
-<section id="intro" class="ov ctr intro" role="dialog" aria-modal="true" aria-labelledby="introt">
+<section id="intro" class="ov ctr intro" role="dialog" aria-modal="true" aria-label="遊び方">
   <div class="card help">
-    <h1 id="introt">Klavierstück</h1>
     <ol class="steps" id="isteps"></ol>
   </div>
 </section>
