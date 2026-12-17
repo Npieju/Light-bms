@@ -1,8 +1,8 @@
 // Klavierstück のテスター評価サーバ (Cloudflare Workers + D1)
-// 開発者モード (?dev) で遊ぶテスターが、曲が音楽として聴けるかを nice / ok / garbage で付ける。
-//   POST /rate     {song, chart, rating: 'nice'|'ok'|'garbage'|null, tester, name}
-//                  同じテスターの同じ曲は上書き。rating が null なら取り消し。本文は text/plain の JSON (CORS の事前確認を省くため)
-//   GET  /summary  {曲 id: {nice, ok, garbage}}
+// 開発者モード (?dev) で遊ぶテスターが、曲が音楽として聴けるかを nice / ok / garbage のボタンで付ける (押すたびに 1 票)。
+//   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', at}]}  (1 回に 50 票まで)
+//                  本文は text/plain の JSON (CORS の事前確認を省くため)
+//   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (testers は票を入れた人の数)
 //   GET  /export?key=ADMIN_KEY   全件の CSV (tester, name, song, chart, rating, at)
 // 受け付けるサイトは ORIGINS (カンマ区切り) だけ。
 const RVAL = new Set(['nice', 'ok', 'garbage']);
@@ -26,35 +26,37 @@ export default {
     if (url.pathname === '/rate' && req.method === 'POST') {
       if (!okOrigin) return json({error: 'origin'}, 403);
       const text = await req.text();
-      if (text.length > 2000) return json({error: 'too large'}, 413);
+      if (text.length > 20000) return json({error: 'too large'}, 413);
       let b;
       try { b = JSON.parse(text) } catch (e) { return json({error: 'json'}, 400) }
-      const song = String(b.song || ''), tester = String(b.tester || '');
-      const chart = String(b.chart || '').slice(0, 64), name = String(b.name || '').slice(0, 40);
-      if (!/^[A-Za-z0-9]{1,40}$/.test(song) || !/^[A-Za-z0-9-]{8,64}$/.test(tester)) return json({error: 'bad id'}, 400);
-      if (b.rating === null) {
-        await env.DB.prepare('DELETE FROM ratings WHERE tester = ? AND song = ?').bind(tester, song).run();
-        return json({ok: true});
+      const tester = String(b.tester || ''), name = String(b.name || '').slice(0, 40);
+      const votes = Array.isArray(b.votes) ? b.votes : [];
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(tester) || !votes.length || votes.length > 50) return json({error: 'bad request'}, 400);
+      const now = new Date().toISOString();
+      const rows = [];
+      for (const v of votes) {
+        const song = String(v.song || ''), chart = String(v.chart || '').slice(0, 64);
+        if (!/^[A-Za-z0-9]{1,40}$/.test(song) || !RVAL.has(v.rating)) return json({error: 'bad vote'}, 400);
+        const at = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v.at || '') ? v.at : now;
+        rows.push(env.DB.prepare('INSERT INTO votes (tester, name, song, chart, rating, at) VALUES (?, ?, ?, ?, ?, ?)')
+          .bind(tester, name, song, chart, v.rating, at));
       }
-      if (!RVAL.has(b.rating)) return json({error: 'bad rating'}, 400);
-      await env.DB.prepare(
-        `INSERT INTO ratings (tester, song, rating, chart, name, at) VALUES (?, ?, ?, ?, ?, ?)
-         ON CONFLICT (tester, song) DO UPDATE SET rating = excluded.rating, chart = excluded.chart,
-           name = excluded.name, at = excluded.at`
-      ).bind(tester, song, b.rating, chart, name, new Date().toISOString()).run();
-      return json({ok: true});
+      await env.DB.batch(rows);
+      return json({ok: true, n: rows.length});
     }
 
     if (url.pathname === '/summary' && req.method === 'GET') {
-      const {results} = await env.DB.prepare('SELECT song, rating, COUNT(*) AS n FROM ratings GROUP BY song, rating').all();
+      const {results} = await env.DB.prepare('SELECT song, rating, COUNT(*) AS n FROM votes GROUP BY song, rating').all();
+      const t = await env.DB.prepare('SELECT song, COUNT(DISTINCT tester) AS n FROM votes GROUP BY song').all();
       const out = {};
       for (const r of results) (out[r.song] = out[r.song] || {})[r.rating] = r.n;
+      for (const r of t.results) (out[r.song] = out[r.song] || {}).testers = r.n;
       return json(out);
     }
 
     if (url.pathname === '/export' && req.method === 'GET') {
       if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({error: 'key'}, 403);
-      const {results} = await env.DB.prepare('SELECT tester, name, song, chart, rating, at FROM ratings ORDER BY song, at').all();
+      const {results} = await env.DB.prepare('SELECT tester, name, song, chart, rating, at FROM votes ORDER BY song, at').all();
       const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const csv = 'tester,name,song,chart,rating,at\n' + results.map(r => [r.tester, r.name, r.song, r.chart, r.rating, r.at].map(q).join(',')).join('\n') + '\n';
       return new Response(csv, {headers: {...cors, 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store'}});

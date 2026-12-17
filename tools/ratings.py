@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""テスターの評価 (server/ に集めた nice / ok / garbage) を集計し、隔離する曲・戻す曲を決める。
+"""テスターの評価 (server/ に集めた nice / ok / garbage の票。ボタンを押すたびに 1 票) を集計し、隔離する曲・戻す曲を決める。
 
 使い方:
   python3 tools/ratings.py [--api URL]            集計を表示 (隔離の候補・戻す候補に印)
@@ -36,7 +36,7 @@ def main():
     for sid, c in summary.items():
         if sid not in fame:
             continue
-        n, o, g = c.get('nice', 0), c.get('ok', 0), c.get('garbage', 0)
+        n, o, g, t = c.get('nice', 0), c.get('ok', 0), c.get('garbage', 0), c.get('testers', 0)
         v = n + o + g
         q = bool(fame[sid].get('q'))
         mark = ''
@@ -44,11 +44,11 @@ def main():
             mark = '→ 隔離'; quar.append(sid)
         elif v >= MIN_VOTES and q and g == 0 and n >= o:
             mark = '→ 戻す'; free.append(sid)
-        rows.append((g / max(1, v), -v, sid, n, o, g, q, mark))
+        rows.append((g / max(1, v), -v, sid, n, o, g, t, q, mark))
     rows.sort(reverse=True)
-    print(f'{"曲":24s} {"nice":>4s} {"ok":>4s} {"garbage":>7s}  状態')
-    for _, _, sid, n, o, g, q, mark in rows:
-        print(f'{(titles.get(sid) or sid)[:24]:24s} {n:4d} {o:4d} {g:7d}  {"隔離中" if q else ""} {mark}')
+    print(f'{"曲":24s} {"nice":>4s} {"ok":>4s} {"garbage":>7s} {"人":>3s}  状態')
+    for _, _, sid, n, o, g, t, q, mark in rows:
+        print(f'{(titles.get(sid) or sid)[:24]:24s} {n:4d} {o:4d} {g:7d} {t:3d}  {"隔離中" if q else ""} {mark}')
     print(f'\n隔離する候補 {len(quar)} 曲、戻す候補 {len(free)} 曲 (票が {MIN_VOTES} 以上の曲だけ)')
     if a.apply and (quar or free):
         for sid in quar:

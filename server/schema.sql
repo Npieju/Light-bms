@@ -1,10 +1,11 @@
--- テスターの評価: テスター 1 人につき曲ごとに 1 件 (付け直すと上書き)
-CREATE TABLE IF NOT EXISTS ratings (
+-- テスターの票: ボタンを押すたびに 1 行
+CREATE TABLE IF NOT EXISTS votes (
+  id     INTEGER PRIMARY KEY AUTOINCREMENT,
   tester TEXT NOT NULL,
-  song   TEXT NOT NULL,
-  rating TEXT NOT NULL CHECK (rating IN ('nice', 'ok', 'garbage')),
-  chart  TEXT,
   name   TEXT,
-  at     TEXT NOT NULL,
-  PRIMARY KEY (tester, song)
+  song   TEXT NOT NULL,
+  chart  TEXT,
+  rating TEXT NOT NULL CHECK (rating IN ('nice', 'ok', 'garbage')),
+  at     TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS votes_song ON votes (song);
