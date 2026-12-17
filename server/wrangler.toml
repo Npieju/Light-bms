@@ -10,4 +10,4 @@ ORIGINS = "https://npieju.github.io,http://localhost:8767"
 [[d1_databases]]
 binding = "DB"
 database_name = "klavierstueck-ratings"
-database_id = "ここに wrangler d1 create で出た database_id"
+database_id = "950fa7f4-59b7-4729-98a9-36ceab6b0d95"
