@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""テスターの評価 (server/ に集めた nice / ok / garbage の票。ボタンを押すたびに 1 票) を集計し、隔離する曲・戻す曲を決める。
+"""テスターによる再生 (演奏) の品質の評価 (server/ に集めた nice / ok / garbage の票。ボタンを押すたびに 1 票) を集計し、隔離する曲・戻す曲を決める。
 
 使い方:
   python3 tools/ratings.py [--api URL]            集計を表示 (隔離の候補・戻す候補に印)

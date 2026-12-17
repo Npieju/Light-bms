@@ -1,5 +1,5 @@
 // Klavierstück のテスター評価サーバ (Cloudflare Workers + D1)
-// 開発者モード (?dev) で遊ぶテスターが、曲が音楽として聴けるかを nice / ok / garbage のボタンで付ける (押すたびに 1 票)。
+// 開発者モード (?dev) で遊ぶテスターが、曲の再生 (演奏) の品質を nice / ok / garbage のボタンで付ける (楽曲そのものではなく再生の評価) (押すたびに 1 票)。
 //   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', where, at}]}  (1 回に 50 票まで)
 //                  本文は text/plain の JSON (CORS の事前確認を省くため)。票ごとに受け取った時刻・押した時刻・
 //                  接続元の IP と国・ブラウザ・押した画面も記録する

@@ -344,7 +344,7 @@ def folders():
     """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点と分類から作る。
     I = 有名なピアノ曲 (ピアノのために書かれた曲) FOLDER_I 曲、II = 残りの曲を有名な順に FOLDER_II 曲、III = その残り。ほかに楽器の分類のフォルダ"""
     fame = json.loads((ROOT / 'tools' / 'fame.json').read_text())
-    # 隔離した曲 (fame.json の q: 音楽として成り立っていない) は Quarantine だけに入れる
+    # 隔離した曲 (fame.json の q: 再生がまともに聴けない) は Quarantine だけに入れる
     quar = [s.id for s in SONGS if fame[s.id].get('q')]
     ids = sorted((s.id for s in SONGS if s.id not in quar), key=lambda i: -fame[i]['score'])
     sub = {so.id: (so.sub, so.artist) for so in SONGS}
