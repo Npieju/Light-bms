@@ -143,11 +143,10 @@ a{color:var(--fg)}
 .cred a{color:var(--fg)}
 .cred button{font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .mf{flex:none;display:flex;flex-direction:column;border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
-/* ブラウザの決まりで最初に操作するまで音が出せないときの案内 (どこかに触れると消えて BGM が鳴る) */
-.sndh{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:999px;
- background:rgba(20,16,12,.78);color:#f3ead6;font-size:13px;letter-spacing:.04em;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:sndh 2.4s ease-in-out infinite}
-@keyframes sndh{0%,100%{opacity:.75}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.sndh{animation:none}}
+/* 起動したときの小さな画面 (遊び方の 3 ステップ)。どこに触れても閉じる (ブラウザの決まりで、この操作から音が出せる) */
+.intro .card{max-width:420px;cursor:pointer}
+.intro h1{margin:0 0 14px;text-align:center;font:800 26px/1.2 var(--disp);letter-spacing:.03em}
+
 .keys{display:none}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .opt{height:56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding:0 12px;border-left:1px solid var(--line);border-radius:0;text-align:left}
@@ -678,7 +677,6 @@ html[data-skin=score] #hprog{background:#e0bd68}
       <div class="songs" id="songs"><p class="msg">譜面を読み込み中…</p></div>
     </section>
   </div>
-  <button class="sndh" id="sndh" hidden>♪ タップで音が出ます</button>
   <footer class="mf">
     <div class="keys" id="keys"><span><button class="kk" data-key="up" aria-label="前の曲"><kbd>↑</kbd></button><button class="kk" data-key="down" aria-label="次の曲"><kbd>↓</kbd></button><em class="kl">選曲</em></span><span><button class="kk" data-key="left" aria-label="ひとつ易しい譜面"><kbd>←</kbd></button><button class="kk" data-key="right" aria-label="ひとつ難しい譜面"><kbd>→</kbd></button><em class="kl">難易度</em></span><span><button class="kk" data-key="play"><kbd>ENTER</kbd><em class="kl">演奏</em></button></span><span><button class="kk" data-key="auto"><kbd>A</kbd><i class="kl" data-v="autoJ" style="font-style:normal">オート</i></button></span></div>
     <div class="opts">
@@ -710,6 +708,12 @@ html[data-skin=score] #hprog{background:#e0bd68}
   <p class="keyh"><kbd>←</kbd><kbd>→</kbd> 変える　<kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>ESC</kbd> 完了</p>
 </section>
 
+<section id="intro" class="ov ctr intro" role="dialog" aria-modal="true" aria-labelledby="introt">
+  <div class="card help">
+    <h1 id="introt">Klavierstück</h1>
+    <ol class="steps" id="isteps"></ol>
+  </div>
+</section>
 <section id="help" class="ov ctr" hidden role="dialog" aria-modal="true" aria-labelledby="helpt">
   <div class="card help">
     <div class="sh"><h2 id="helpt">遊び方</h2><button class="btn sm" id="helpx">閉じる</button></div>
@@ -1487,9 +1491,12 @@ $('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
 $('aok').onclick=closeAdj;
 $('setb').onclick=()=>openSet();$('setx').onclick=closeSet;
 // 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)。呼び方はスキンの言葉づかいに合わせて作る
+// 最初の画面: どこかに触れるかキーを押すと閉じる (その操作で音も鳴り始める)
+function closeIntro(){if($('intro').hidden)return;$('intro').hidden=true;unlockAudio();renderMenu()}
+$('intro').addEventListener('click',e=>{e.stopPropagation();closeIntro()});
 function renderHelp(){
- const ds=[2,3,4,5].map(d=>V.ds[d]).join(' / '),row=([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,J=V.judge,g=V.gauge;
- $('hsteps').innerHTML=`<li><b>キー数を選ぶ</b><span>4 / 5 / 7 / 9（右上の ${V.t.keys}）</span></li>`
+ const ds=[2,3,4].map(d=>V.ds[d]).join(' / '),row=([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,J=V.judge,g=V.gauge;
+ $('hsteps').innerHTML=$('isteps').innerHTML=`<li><b>キー数を選ぶ</b><span>4 / 5 / 7 / 9 / 14（右上の ${V.t.keys}）</span></li>`
   +`<li><b>難易度を選ぶ</b><span>${V.grade?ds:`<span class="dyn">${ds}</span>（右ほど難しい）`}　列の見出しか数字</span></li>`
   +`<li><b>${V.t.play} でスタート</b><span>${V.t.step3}</span></li>`;
  $('hplay').innerHTML=`<kbd>↑</kbd><kbd>↓</kbd> ${V.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${V.t.sud}　<kbd>ESC</kbd> 一時停止`;
@@ -1910,6 +1917,7 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,up);
 const keyLane=e=>{if(!G.ch)return null;const l=CODES[G.ch.keys][e.code];return l!=null&&G.lanes.includes(l)?l:null};
 const nudge=(id,d,lo,hi)=>{S[id]=Math.min(hi,Math.max(lo,Math.round((S[id]+d)*100)/100));saveS();layout();G.toast={s:id=='hs'?`HS ${S.hs.toFixed(2)}　${vis().toFixed(2)} 秒`:`SUDDEN+ ${S.sud}%`,t:performance.now()}};
 addEventListener('keydown',e=>{
+ if(!$('intro').hidden){e.preventDefault();closeIntro();return}
  if(e.target.tagName=='INPUT'&&e.target.type=='text')return;  // 名前の入力中はゲームのキーにしない
  if(!$('help').hidden){if(e.code=='Escape'||e.code=='KeyH'){e.preventDefault();closeHelp()}return}
  // 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択。鍵盤のキーで裏のボタンが押されないようにほかは止める
@@ -1983,10 +1991,8 @@ const boot=async d=>{
  // テスター: 送れていない評価を送り、みんなの評価の数を読む
  if(DEV){sendRates();loadSum().then(()=>{if(G.mode=='menu')renderMenu()})}
  // 音: ブラウザが許していれば (よく訪れるサイト、音を許可したサイト) 操作を待たずに BGM を流す。
- // 許されていなければ「タップで音が出ます」を出し、最初の操作で鳴らす (unlockAudio)
- try{ensureAC();buses();const ok=()=>ac.state=='running';
-  const upd=()=>{$('sndh').hidden=ok()||!S.bgm||G.mode!='menu';if(ok())bgmUpdate()};
-  ac.addEventListener('statechange',upd);ac.resume().catch(()=>{});setTimeout(upd,600)}catch(e){}
+ // 許されていなければ、最初の画面 (遊び方) を閉じる操作で鳴る (unlockAudio)
+ try{ensureAC();buses();ac.addEventListener('statechange',()=>{if(ac.state=='running')bgmUpdate()});ac.resume().catch(()=>{})}catch(e){}
 };
 window.claude?.hot?.snapshot?.(()=>({sel:S.sel}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
