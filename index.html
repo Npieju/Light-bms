@@ -1065,6 +1065,8 @@ const SFX={
 };
 function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
 // 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
+// iPhone の Safari は消音スイッチが入っていると Web Audio を鳴らさない。音楽の再生として扱ってもらい、消音でも鳴らす (Safari 16.4 以降)
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function unlockAudio(){ensureAC();if(ac.state!='running'&&!(G&&G.paused))ac.resume();buses();bgmUpdate()}
 addEventListener('pointerdown',unlockAudio,{capture:true});
 addEventListener('keydown',unlockAudio,{capture:true});
