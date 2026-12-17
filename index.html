@@ -324,7 +324,7 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 /* 再生の品質の評価 (テスター用、開発者モードだけ): nice / ok / garbage。数字は票の数 */
 .rate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--mut)}
 .rate .rq{width:100%;text-align:center;font-size:12px;letter-spacing:.04em}
-.rate button{display:inline-flex;align-items:baseline;gap:6px;min-width:84px;justify-content:center;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;font-weight:700;color:var(--mut);background:transparent}
+.rate button{display:inline-flex;align-items:baseline;gap:6px;min-width:84px;justify-content:center;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r);font-size:15px;font-weight:700;color:var(--mut);background:transparent}
 .rate button small{font-size:11px;font-weight:600;opacity:.75}
 .rate button[data-r=nice]:active,.rate button[data-r=nice].hit{color:#fff;background:#3f7d4e;border-color:#3f7d4e}
 .rate button[data-r=ok]:active,.rate button[data-r=ok].hit{color:#fff;background:#8a7a55;border-color:#8a7a55}
@@ -1168,7 +1168,7 @@ const MINE='読み込んだ曲';
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
 const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
 // テスターの評価 (開発者モードだけ): 楽曲そのものではなく、こちらの再生 (演奏) の品質が聴くに堪えるかを nice / ok / garbage のボタンで付けてもらい、サーバ (server/) に集める。
-// ボタンは押すたびに 1 票 (連打できる)。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
+// ボタンは押すたびに 1 票 (連打できる。画面には書かない)。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
 // 押した票はまとめて送り、送れなかった分はブラウザに残して次に送る。曲は曲の id (譜面のファイル名の前半) で数える。
 // Quarantine は再生 (演奏) がまともに聴けないと判断して隔離した曲 (tools/fame.json の q)。ALL などには出さない
 const RATE_API_DEFAULT='';  // 評価のサーバ (server/ を公開した URL)。?api=URL でも指定できる (ブラウザに覚える)
@@ -1179,7 +1179,7 @@ let RSUM={};                         // みんなの票 (サーバの集計 + �
 const rkey=c=>c.key.replace(/_[^_]*$/,'');
 const RVAL=['nice','ok','garbage'];
 function rateHTML(c){const k=rkey(c),n=RSUM[k]||{},q=RQ.length;
- return `<span class="rq">(debug) この再生の品質は？（押すたびに 1 票）</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
+ return `<span class="rq">(debug) この再生の品質は？</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
   +(q?`<span class="rs">${RATE_API?`送信待ち ${q} 票`:`サーバ未設定（${q} 票をこの端末に保存）`}</span>`:'')}
 const RIDS=['rate','prate','drate','srate'];
 function showRate(id,c){const el=$(id);if(!el)return;el.hidden=!DEV||!c||c.group!='収録曲';if(!el.hidden){el.dataset.k=c.key;el.setAttribute('role','group');el.setAttribute('aria-label','再生の品質の評価');el.innerHTML=rateHTML(c)}}
