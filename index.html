@@ -340,7 +340,7 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 .rate.sm{justify-content:flex-start;margin:6px 0 2px;gap:6px}
 .rate.sm .rq,.rate.sm .rs{text-align:left}
 .rate.sm button{min-width:0;padding:4px 10px;font-size:13px}
-.rate button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.rate button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}  /* 横のフリックはこちらで受ける (縦はリストのスクロール) */
 .rate button[data-r=nice]{--rc:#3f7d4e;--rd:#264d30}.rate button[data-r=ok]{--rc:#8a7a55;--rd:#5a4f36}.rate button[data-r=garbage]{--rc:#a33a2c;--rd:#68231a}
 #srate{padding:2px 16px 10px;margin:0}
 @media (min-width:900px) and (min-aspect-ratio:1/1){#srate{display:none}}
@@ -1051,9 +1051,6 @@ function click(t,vol=.5,freq=3400,len=.016){
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
  s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*.4);s.stop(t+len+.01);
 }
-// 評価のボタンの「ぽん」: 短く減衰する正弦波 (連打しても耳に痛くないよう小さめ)
-function blip(t,f){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.82,t+.09);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(sfxBus);o.start(t);o.stop(t+.13)}
 function page(t,up){
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),len=.2;
  s.buffer=noise();f.type='bandpass';f.Q.value=.8;
@@ -1078,7 +1075,6 @@ const SFX={
  close:()=>page(ac.currentTime,false),
  play:()=>pianoChord(ac.currentTime),
  back:()=>click(ac.currentTime,.36,2300,.022),
- vote:r=>{const t=ac.currentTime,f={nice:1320,ok:990,garbage:660}[r]*(1+(Math.random()-.5)*.04);click(t,.42,2900);blip(t,f)},
  stamp:k=>{const t=ac.currentTime;if(k=='ok'||k=='fc')pianoChord(t);else click(t,.45,480,.07)},
 };
 function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
@@ -1177,7 +1173,7 @@ const MINE='読み込んだ曲';
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
 const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
 // テスターの評価 (開発者モードだけ): 楽曲そのものではなく、こちらの再生 (演奏) の品質が聴くに堪えるかを nice / ok / garbage のボタンで付けてもらい、サーバ (server/) に集める。
-// ボタンは押すたびに 1 票 (連打できる。画面には書かない)。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
+// ボタンは押すたびに 1 票 (連打できる。画面には書かない)。右クリックかフリックで自分の票を 1 つ取り消す。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
 // 押した票はまとめて送り、送れなかった分はブラウザに残して次に送る。曲は曲の id (譜面のファイル名の前半) で数える。
 // Quarantine は再生 (演奏) がまともに聴けないと判断して隔離した曲 (tools/fame.json の q)。ALL などには出さない
 const RATE_API_DEFAULT='https://klavierstueck-ratings.npieju.workers.dev';  // 評価のサーバ (server/ を公開した URL)。?api=URL でも指定できる (ブラウザに覚える)
@@ -1189,7 +1185,7 @@ const rkey=c=>c.key.replace(/_[^_]*$/,'');
 const RVAL=['nice','ok','garbage'];
 function rateHTML(c){const k=rkey(c),n=RSUM[k]||{},q=RQ.length;
  return `<span class="rq">(debug) この再生の品質は？</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
-  +(q?`<span class="rs">${RATE_API?`送信待ち ${q} 票`:`サーバ未設定（${q} 票をこの端末に保存）`}</span>`:'')}
+  +(q?`<span class="rs">${RATE_API?`送信待ち ${q} 件`:`サーバ未設定（${q} 件をこの端末に保存）`}</span>`:'')}
 const RIDS=['rate','prate','drate','srate'];
 function showRate(id,c){const el=$(id);if(!el)return;el.hidden=!DEV||!c||c.group!='収録曲';if(!el.hidden){el.dataset.k=c.key;el.setAttribute('role','group');el.setAttribute('aria-label','再生の品質の評価');el.innerHTML=rateHTML(c)}}
 function refreshRates(k){for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(c&&(!k||rkey(c)==k))el.innerHTML=rateHTML(c)}}
@@ -1203,25 +1199,36 @@ let sendT=0;const sendSoon=()=>{clearTimeout(sendT);sendT=setTimeout(sendRates,8
 // 開発者モードではサーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す
 if(DEV&&RATE_API)setInterval(()=>{if(!document.hidden&&G.mode!='play')loadSum().then(()=>refreshRates())},30000);
 async function loadSum(){if(!DEV||!RATE_API)return;try{const r=await fetch(RATE_API+'/summary');if(r.ok){RSUM=await r.json();
- for(const v of RQ){const n=RSUM[v.song]=RSUM[v.song]||{};n[v.rating]=(n[v.rating]||0)+1}}}catch(e){}}
+ for(const v of RQ){const n=RSUM[v.song]=RSUM[v.song]||{};n[v.rating]=Math.max(0,(n[v.rating]||0)+(v.d||1))}}}catch(e){}}
+// 票を入れる (d=1) / 取り消す (d=-1)。取り消せるのは、この端末で入れた票 (MYV) の数まで
+const MYV=DEV?store.get('myv',{}):{};
+function vote(b,d){const box=b.closest('.rate'),c=CH.find(x=>x.key==box.dataset.k);if(!c)return;
+ const k=rkey(c),r=b.dataset.r,mine=MYV[k]=MYV[k]||{};
+ if(d<0&&!(mine[r]>0))return;
+ mine[r]=(mine[r]||0)+d;store.set('myv',MYV);
+ const where=box.id=='rate'?'result':box.id=='prate'?'pause':'menu';
+ RQ.push({song:k,chart:c.key,rating:r,d,where,at:new Date().toISOString()});store.set('rateq',RQ);
+ const n=RSUM[k]=RSUM[k]||{};n[r]=Math.max(0,(n[r]||0)+d);
+ sfx(d>0?'tap':'back');
+ bumpRate(k,r,b,d);sendSoon()}
+// 押す (クリック・タップ) と +1。右クリックか、ボタンの上で横にはじく (フリック) と -1
+let flicked=0;
 document.addEventListener('click',e=>{if(!DEV)return;const b=e.target.closest('.rate [data-r]');if(!b)return;e.stopPropagation();
- const c=CH.find(x=>x.key==b.closest('.rate').dataset.k);if(!c)return;
- const k=rkey(c),r=b.dataset.r;
- const box=b.closest('.rate').id,where=box=='rate'?'result':box=='prate'?'pause':'menu';
- RQ.push({song:k,chart:c.key,rating:r,where,at:new Date().toISOString()});store.set('rateq',RQ);
- const n=RSUM[k]=RSUM[k]||{};n[r]=(n[r]||0)+1;
- sfx('vote',r);if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
- bumpRate(k,r,b);sendSoon()},true);
-// 連打しても押したボタンを作り直さない (作り直すと押している最中の沈みが切れる)。数字と送信待ちの行だけ書き換える
-function bumpRate(k,r,b){const n=RSUM[k]||{},q=RQ.length;
+ if(Date.now()-flicked<400)return;vote(b,1)},true);
+document.addEventListener('contextmenu',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;e.preventDefault();vote(b,-1)},true);
+let fl=null;
+document.addEventListener('pointerdown',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;b.classList.add('dn');
+ fl=e.button==0?{b,x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+document.addEventListener('pointerup',e=>{if(!DEV)return;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn');
+ if(fl){const dx=e.clientX-fl.x,dy=e.clientY-fl.y;if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-fl.t<600){flicked=Date.now();vote(fl.b,-1)}}fl=null},true);
+document.addEventListener('pointercancel',()=>{if(!DEV)return;fl=null;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn')},true);
+// 連打しても押したボタンを作り直さない。数字と送信待ちの行だけ書き換える
+function bumpRate(k,r,b,d){const n=RSUM[k]||{},q=RQ.length;
  for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(!c||rkey(c)!=k)continue;
   const sm=el.querySelector(`[data-r="${r}"] small`);if(sm){sm.textContent=n[r]||0;sm.classList.remove('bump');void sm.offsetWidth;sm.classList.add('bump')}
   let rs=el.querySelector('.rs');if(!rs){rs=document.createElement('span');rs.className='rs';el.append(rs)}
-  rs.textContent=RATE_API?`送信待ち ${q} 票`:`サーバ未設定（${q} 票をこの端末に保存）`}
- const p=document.createElement('span');p.className='plus';p.textContent='+1';p.style.left=(35+Math.random()*30)+'%';b.append(p);setTimeout(()=>p.remove(),650)}
-// 押した瞬間に沈ませる (iPhone は :active が遅れることがある)
-document.addEventListener('pointerdown',e=>{const b=DEV&&e.target.closest&&e.target.closest('.rate [data-r]');if(b)b.classList.add('dn')},true);
-for(const t of ['pointerup','pointercancel','pointerleave'])document.addEventListener(t,()=>{if(DEV)for(const b of document.querySelectorAll('.rate .dn'))b.classList.remove('dn')},true);
+  rs.textContent=RATE_API?`送信待ち ${q} 件`:`サーバ未設定（${q} 件をこの端末に保存）`}
+ const p=document.createElement('span');p.className='plus';p.textContent=d>0?'+1':'−1';p.style.left=(35+Math.random()*30)+'%';b.append(p);setTimeout(()=>p.remove(),650)}
 const inFoldId=(c,id)=>id==MINE?c.group!='収録曲':c.group=='収録曲'&&(id=='ALL'?!(c.fd||[]).includes('Quarantine'):(c.fd||[]).includes(id));
 const inFold=c=>inFoldId(c,S.folder);
 const foldName=id=>id==MINE?'Imported':id;

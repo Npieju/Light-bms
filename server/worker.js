@@ -1,6 +1,6 @@
 // Klavierstück のテスター評価サーバ (Cloudflare Workers + D1)
 // 開発者モード (?dev) で遊ぶテスターが、曲の再生 (演奏) の品質を nice / ok / garbage のボタンで付ける (楽曲そのものではなく再生の評価) (押すたびに 1 票)。
-//   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', where, at}]}  (1 回に 50 票まで)
+//   POST /rate     {tester, name, votes: [{song, chart, rating: 'nice'|'ok'|'garbage', d: 1|-1, where, at}]}  (1 回に 50 件まで。d=-1 は取り消し)
 //                  本文は text/plain の JSON (CORS の事前確認を省くため)。票ごとに受け取った時刻・押した時刻・
 //                  接続元の IP と国・ブラウザ・押した画面も記録する
 //   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (表示用の数。testers は票を入れた人の数)
@@ -42,17 +42,20 @@ export default {
         if (!/^[A-Za-z0-9]{1,40}$/.test(song) || !RVAL.has(v.rating)) return json({error: 'bad vote'}, 400);
         const at = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v.at || '') ? v.at : null;
         const place = ['result', 'pause', 'menu'].includes(v.where) ? v.where : null;
+        const d = v.d === -1 ? -1 : 1;
         rows.push(env.DB.prepare(
-          'INSERT INTO votes (received_at, at, ip, country, ua, tester, name, song, chart, rating, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        ).bind(now, at, ip, country, ua, tester, name, song, chart, v.rating, place));
+          'INSERT INTO votes (received_at, at, ip, country, ua, tester, name, song, chart, rating, delta, place) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(now, at, ip, country, ua, tester, name, song, chart, v.rating, d, place));
       }
       await env.DB.batch(rows);
       return json({ok: true, n: rows.length});
     }
 
     if (url.pathname === '/summary' && req.method === 'GET') {
-      const {results} = await env.DB.prepare('SELECT song, rating, COUNT(*) AS n FROM votes GROUP BY song, rating').all();
-      const t = await env.DB.prepare('SELECT song, COUNT(DISTINCT tester) AS n FROM votes GROUP BY song').all();
+      // テスターごとに 票 - 取り消し を数え (0 未満は 0)、それを足す。人数は票が残っているテスターの数
+      const per = 'SELECT song, rating, tester, MAX(SUM(delta), 0) AS s FROM votes GROUP BY song, rating, tester';
+      const {results} = await env.DB.prepare(`SELECT song, rating, SUM(s) AS n FROM (${per}) GROUP BY song, rating`).all();
+      const t = await env.DB.prepare(`SELECT song, COUNT(DISTINCT tester) AS n FROM (${per}) WHERE s > 0 GROUP BY song`).all();
       const out = {};
       for (const r of results) (out[r.song] = out[r.song] || {})[r.rating] = r.n;
       for (const r of t.results) (out[r.song] = out[r.song] || {}).testers = r.n;
@@ -61,7 +64,7 @@ export default {
 
     if (url.pathname === '/export' && req.method === 'GET') {
       if (!env.ADMIN_KEY || url.searchParams.get('key') !== env.ADMIN_KEY) return json({error: 'key'}, 403);
-      const cols = ['id', 'received_at', 'at', 'ip', 'country', 'ua', 'tester', 'name', 'song', 'chart', 'rating', 'place'];
+      const cols = ['id', 'received_at', 'at', 'ip', 'country', 'ua', 'tester', 'name', 'song', 'chart', 'rating', 'delta', 'place'];
       const where = [], args = [];
       const song = url.searchParams.get('song'), since = url.searchParams.get('since');
       if (song) { where.push('song = ?'); args.push(song) }
