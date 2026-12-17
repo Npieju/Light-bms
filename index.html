@@ -144,8 +144,8 @@ a{color:var(--fg)}
 .cred button{font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .mf{flex:none;display:flex;flex-direction:column;border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
 /* 起動したときの小さな画面 (遊び方の 3 ステップ)。どこに触れても閉じる (ブラウザの決まりで、この操作から音が出せる) */
-.intro.ctr{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}  /* 後ろは暗くも白くもしない */
-.intro .card{max-width:420px;cursor:pointer;box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}
+.intro.ctr{background:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}  /* 後ろは暗くも白くもせず、少しぼかすだけ */
+.intro .card{max-width:420px;cursor:pointer}
 
 .keys{display:none}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -324,20 +324,19 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 /* 再生の品質の評価 (テスター用、開発者モードだけ): nice / ok / garbage。数字は票の数 */
 .rate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--mut)}
 .rate .rq{width:100%;text-align:center;font-size:12px;letter-spacing:.04em}
-.rate button{position:relative;display:inline-flex;align-items:baseline;gap:7px;min-width:92px;justify-content:center;padding:10px 16px 9px;margin-bottom:5px;border:0;border-radius:var(--r);font-size:15px;font-weight:800;letter-spacing:.02em;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);
- background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 55%),var(--rc);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 0 var(--rd),0 6px 6px rgba(30,18,6,.25);transition:transform .05s,box-shadow .05s}
-/* 押している間は下の段まで沈む (押した瞬間に沈むよう pointerdown でも .dn を付ける) */
-.rate button:active,.rate button.dn{transform:translateY(5px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 2px 6px rgba(0,0,0,.25),0 0 0 var(--rd),0 1px 2px rgba(30,18,6,.25);transition:none}
-.rate button small{display:inline-block;min-width:1.2em;font-size:12px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
+.rate button{position:relative;display:inline-flex;align-items:baseline;gap:7px;min-width:84px;justify-content:center;padding:8px 14px;border:0;border-radius:var(--r);font-size:15px;font-weight:700;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,transparent);transition:background .25s}
+/* 押した瞬間だけ少し濃くする */
+.rate button:active,.rate button.dn{background:color-mix(in srgb,var(--rc) 28%,transparent);transition:none}
+.rate button small{display:inline-block;min-width:1.2em;font-size:12px;font-weight:600;opacity:.8;font-variant-numeric:tabular-nums}
 .rate button small.bump{animation:rbump .3s ease-out}
-@keyframes rbump{0%{transform:scale(1.7);opacity:1}100%{transform:none}}
+@keyframes rbump{0%{transform:scale(1.5)}100%{transform:none}}
 /* 押すたびに「+1」が浮かんで消える */
-.rate .plus{position:absolute;left:50%;top:0;pointer-events:none;font-size:13px;font-weight:800;color:var(--rc);text-shadow:none;animation:rplus .6s ease-out forwards}
-@keyframes rplus{0%{transform:translate(-50%,-2px) scale(.8);opacity:1}100%{transform:translate(-50%,-26px) scale(1.15);opacity:0}}
+.rate .plus{position:absolute;top:0;pointer-events:none;font-size:12px;font-weight:700;color:var(--rc);animation:rplus .6s ease-out forwards}
+@keyframes rplus{0%{transform:translate(-50%,0);opacity:.9}100%{transform:translate(-50%,-22px);opacity:0}}
 .rate .rs{width:100%;text-align:center;font-size:11px;opacity:.7}
 .rate.sm{justify-content:flex-start;margin:6px 0 2px;gap:6px}
 .rate.sm .rq,.rate.sm .rs{text-align:left}
-.rate.sm button{min-width:0;padding:6px 12px 5px;font-size:13px}
+.rate.sm button{min-width:0;padding:4px 10px;font-size:13px}
 .rate button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .rate button[data-r=nice]{--rc:#3f7d4e;--rd:#264d30}.rate button[data-r=ok]{--rc:#8a7a55;--rd:#5a4f36}.rate button[data-r=garbage]{--rc:#a33a2c;--rd:#68231a}
 #srate{padding:2px 16px 10px;margin:0}
@@ -469,11 +468,6 @@ html[data-skin=score] .play .lv{color:#e8c878}
 /* 手書き風の枠線: パネル・難易度のボタン・普通のボタン */
 /* 枠は border-image で描く: 角の線のはみ出しが、ボタンの大きさに関係なく同じ形で残る */
 html[data-skin=score] .card{border:1px solid transparent;border-image:url(img/frame.svg) 20/20px/0 stretch;background:var(--parch)}
-/* 起動したときの遊び方: 本の上に置いた 1 枚の紙。紙の縁 (重なった紙の層と影) をはっきりさせ、手描きの枠は紙の内側に収める */
-html[data-skin=score] .intro .card{position:relative;border:0;border-image:none;border-radius:0;padding:clamp(26px,5vw,34px) clamp(22px,5vw,30px);overflow:visible;
- background:url(img/stains.webp) 0 -260px/100% auto,var(--parch);
- box-shadow:inset 0 0 0 1px rgba(60,38,12,.28),inset 0 0 36px rgba(60,38,12,.22),1px 1px 0 #efe3c5,2px 2px 0 #b9a27a,3px 3px 0 #efe3c5,4px 4px 0 #a8916a,0 22px 44px -12px rgba(30,18,6,.6)}
-html[data-skin=score] .intro .card::before{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid transparent;border-image:url(img/frame.svg) 20/18px/0 stretch}
 html[data-skin=score] .btn:not(.pri),html[data-skin=score] .ib,html[data-skin=score] .ic{border-color:transparent;border-image:var(--frame)}
 /* 設定: タブは下線、選択肢は枠をやめて選んだものを鉛筆で丸、行の区切りは手で引いた線 */
 html[data-skin=score] .tabs{border:0;overflow:visible;background:url(img/rule.svg) 0 100%/100% 6px no-repeat}
