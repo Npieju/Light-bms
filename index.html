@@ -1168,7 +1168,7 @@ let RSUM={};                         // みんなの票 (サーバの集計 + �
 const rkey=c=>c.key.replace(/_[^_]*$/,'');
 const RVAL=['nice','ok','garbage'];
 function rateHTML(c){const k=rkey(c),n=RSUM[k]||{},q=RQ.length;
- return `<span class="rq">この再生の品質は？（押すたびに 1 票）</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
+ return `<span class="rq">(debug) この再生の品質は？（押すたびに 1 票）</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
   +(q?`<span class="rs">${RATE_API?`送信待ち ${q} 票`:`サーバ未設定（${q} 票をこの端末に保存）`}</span>`:'')}
 const RIDS=['rate','prate','drate','srate'];
 function showRate(id,c){const el=$(id);if(!el)return;el.hidden=!DEV||!c||c.group!='収録曲';if(!el.hidden){el.dataset.k=c.key;el.setAttribute('role','group');el.setAttribute('aria-label','再生の品質の評価');el.innerHTML=rateHTML(c)}}
