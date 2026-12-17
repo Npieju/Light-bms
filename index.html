@@ -324,11 +324,9 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 /* 再生の品質の評価 (テスター用、開発者モードだけ): nice / ok / garbage。数字は票の数 */
 .rate{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:4px 0 14px;font-size:13px;color:var(--mut)}
 .rate .rq{width:100%;text-align:center;font-size:12px;letter-spacing:.04em}
-.rate button{display:inline-flex;align-items:baseline;gap:6px;min-width:84px;justify-content:center;padding:8px 14px;border:1.5px solid var(--line);border-radius:var(--r);font-size:15px;font-weight:700;color:var(--mut);background:transparent}
+.rate button{display:inline-flex;align-items:baseline;gap:6px;min-width:84px;justify-content:center;padding:8px 14px;border:0;border-radius:var(--r);font-size:15px;font-weight:700;color:#fff;background:var(--rc)}
 .rate button small{font-size:11px;font-weight:600;opacity:.75}
-.rate button[data-r=nice]:active,.rate button[data-r=nice].hit{color:#fff;background:#3f7d4e;border-color:#3f7d4e}
-.rate button[data-r=ok]:active,.rate button[data-r=ok].hit{color:#fff;background:#8a7a55;border-color:#8a7a55}
-.rate button[data-r=garbage]:active,.rate button[data-r=garbage].hit{color:#fff;background:#a33a2c;border-color:#a33a2c}
+.rate button:active,.rate button.hit{filter:brightness(.8)}
 .rate .rs{width:100%;text-align:center;font-size:11px;opacity:.7}
 .rate.sm{justify-content:flex-start;margin:6px 0 2px;gap:6px}
 .rate.sm .rq,.rate.sm .rs{text-align:left}
@@ -336,7 +334,7 @@ html[data-skin=classic] .gauge i span.ok{background:var(--acc)}
 .rate button.hit{animation:rhit .35s ease-out}
 .rate button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @keyframes rhit{0%{transform:scale(.9)}100%{transform:none}}
-.rate button[data-r=nice]{color:#3f7d4e;border-color:#3f7d4e88}.rate button[data-r=ok]{color:#8a7a55;border-color:#8a7a5588}.rate button[data-r=garbage]{color:#a33a2c;border-color:#a33a2c88}
+.rate button[data-r=nice]{--rc:#3f7d4e}.rate button[data-r=ok]{--rc:#8a7a55}.rate button[data-r=garbage]{--rc:#a33a2c}
 #srate{padding:2px 16px 10px;margin:0}
 @media (min-width:900px) and (min-aspect-ratio:1/1){#srate{display:none}}
 .stk{display:grid;gap:10px}
