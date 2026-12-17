@@ -143,6 +143,11 @@ a{color:var(--fg)}
 .cred a{color:var(--fg)}
 .cred button{font-size:12px;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 .mf{flex:none;display:flex;flex-direction:column;border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
+/* ブラウザの決まりで最初に操作するまで音が出せないときの案内 (どこかに触れると消えて BGM が鳴る) */
+.sndh{position:fixed;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:999px;
+ background:rgba(20,16,12,.78);color:#f3ead6;font-size:13px;letter-spacing:.04em;box-shadow:0 4px 16px rgba(0,0,0,.25);animation:sndh 2.4s ease-in-out infinite}
+@keyframes sndh{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sndh{animation:none}}
 .keys{display:none}
 .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .opt{height:56px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding:0 12px;border-left:1px solid var(--line);border-radius:0;text-align:left}
@@ -673,6 +678,7 @@ html[data-skin=score] #hprog{background:#e0bd68}
       <div class="songs" id="songs"><p class="msg">譜面を読み込み中…</p></div>
     </section>
   </div>
+  <button class="sndh" id="sndh" hidden>♪ タップで音が出ます</button>
   <footer class="mf">
     <div class="keys" id="keys"><span><button class="kk" data-key="up" aria-label="前の曲"><kbd>↑</kbd></button><button class="kk" data-key="down" aria-label="次の曲"><kbd>↓</kbd></button><em class="kl">選曲</em></span><span><button class="kk" data-key="left" aria-label="ひとつ易しい譜面"><kbd>←</kbd></button><button class="kk" data-key="right" aria-label="ひとつ難しい譜面"><kbd>→</kbd></button><em class="kl">難易度</em></span><span><button class="kk" data-key="play"><kbd>ENTER</kbd><em class="kl">演奏</em></button></span><span><button class="kk" data-key="auto"><kbd>A</kbd><i class="kl" data-v="autoJ" style="font-style:normal">オート</i></button></span></div>
     <div class="opts">
@@ -1976,6 +1982,11 @@ const boot=async d=>{
  renderMenu();attract();
  // テスター: 送れていない評価を送り、みんなの評価の数を読む
  if(DEV){sendRates();loadSum().then(()=>{if(G.mode=='menu')renderMenu()})}
+ // 音: ブラウザが許していれば (よく訪れるサイト、音を許可したサイト) 操作を待たずに BGM を流す。
+ // 許されていなければ「タップで音が出ます」を出し、最初の操作で鳴らす (unlockAudio)
+ try{ensureAC();buses();const ok=()=>ac.state=='running';
+  const upd=()=>{$('sndh').hidden=ok()||!S.bgm||G.mode!='menu';if(ok())bgmUpdate()};
+  ac.addEventListener('statechange',upd);ac.resume().catch(()=>{});setTimeout(upd,600)}catch(e){}
 };
 window.claude?.hot?.snapshot?.(()=>({sel:S.sel}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
