@@ -59,6 +59,7 @@ DIFFS = {
               rng={'mel': (1, 9), 'mel2': (1, 9), 'bass': (1, 9), 'acc': (1, 9)}),
     # 14KEY (DP: 7 鍵を左右に 2 つ。スクラッチなし): ピアノのように左手 (バス・伴奏) を左の 7 列、右手 (旋律と内声) を右の 7 列に、
     # それぞれ音の高さ順 (左が低い) に置く。HYPER は左手を拍の頭のバスと間引いた伴奏に、ANOTHER はほぼ全部の音
+    # 左右は楽譜の手で決める (左手が右手より高い音を弾く所も左のまま)。高低の決まりは片手の中で守る
     'd': dict(keys=14, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'mel2': 0.2, 'bass': (0.25, 1), 'acc': 0.5},
               rng={'mel': (8, 14), 'mel2': (8, 14), 'bass': (1, 7), 'acc': (1, 7)}),
     'D': dict(keys=14, name='ANOTHER', diff=4, rank=2, take={'mel': 0.06, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
@@ -102,27 +103,35 @@ def pick_playable(ev, b2t, take, maxchord=4):
 
 
 def assign(notes, rng, beam=48):
-    """notes: 叩く音。各音に lane (None なら BGM) を付ける"""
+    """notes: 叩く音。各音に lane (None なら BGM) を付ける。rng: 声部ごとに置けるレーン。
+    決まり: 同じレーンの範囲 (14KEY は片手) の中では、同時に叩く音は必ず左が低く右が高い順。
+    すぐ前後の音とも高低と左右が逆にならないようにする (罰)。
+    同じ音の連打は同じレーン (縦連) が自然なので、そのまま置く。違う音が同じレーンに速く続く (トリルの縦連) のは避ける"""
+    pref = rng
+    split = 7 if max(b for a, b in rng.values()) > 9 else None  # 14KEY の左右 (左手・右手) の境
+    side = lambda l: l <= split if split else True
     groups = {}
     for n in notes:
         groups.setdefault(n['q'], []).append(n)
     ideal = {}
-    for v in rng:
-        ps = sorted(n['m'] for n in notes if rng.get(n['v']) == rng[v])
+    for v in pref:
+        ps = sorted(n['m'] for n in notes if pref.get(n['v']) == pref[v])
         if ps:
             lo, hi = ps[len(ps) // 20], ps[-1 - len(ps) // 20]
             ideal[v] = (lo, max(hi, lo + 1))
     def ideal_lane(n):
-        a, b = rng[n['v']]
+        a, b = pref[n['v']]
         lo, hi = ideal[n['v']]
         return a + min(1, max(0, (n['m'] - lo) / (hi - lo))) * (b - a)
     # 状態: (cost, 各レーン最終時刻, 各レーン最終音, LN 占有終了, 声部ごとの直前 (音,レーン,時刻), 履歴)
     states = [(0.0, (-9.0,) * 16, (None,) * 16, (-9.0,) * 16, {}, None)]
     for q in sorted(groups):
-        g = sorted(groups[q], key=lambda n: (rng[n['v']][0], n['m']))
+        g = sorted(groups[q], key=lambda n: (rng[n['v']][0], n['m']))  # 範囲ごとに低い音から: 前の音より右に置く
         t = g[0]['t']
         new = []
         for cost, lt, lm, busy, vl, hist in states:
+            # 少し前に鳴ったレーン (同じ音の連打・高低の逆転を見る相手)
+            recent = [(k, lm[k], t - lt[k]) for k in range(1, 15) if lm[k] is not None and t - lt[k] < 0.6]
             def rec(i, used, prevl, acc):
                 if i == len(g):
                     yield acc
@@ -132,6 +141,8 @@ def assign(notes, rng, beam=48):
                 lo = max(a, prevl[1] + 1) if prevl and prevl[0] == (a, b) else a
                 for l in range(lo, b + 1):
                     if l not in used and busy[l] <= t - 1e-6:
+                        if split and sum(1 for u in used if side(u) == side(l)) >= 4:
+                            continue  # 片手で同時に叩くのは 4 つまで
                         yield from rec(i + 1, used | {l}, ((a, b), l), acc + [(n, l)])
                 yield from rec(i + 1, used, prevl, acc + [(n, None)])
             for opt in rec(0, frozenset(), None, []):
@@ -143,12 +154,24 @@ def assign(notes, rng, beam=48):
                         continue
                     c += 0.35 * (l - ideal_lane(n)) ** 2
                     gap = t - lt[l]
-                    if gap < 0.16:
-                        c += 200
+                    if lm[l] == n['m']:
+                        if gap < 0.09:
+                            c += 200  # 同じ音でも、これより速い連打は叩けない
+                    elif gap < 0.16:
+                        c += 200  # 違う音が同じレーンに速く続く (トリルの縦連)
+                    elif gap < 0.25:
+                        c += 70
                     elif gap < 0.33:
-                        c += 18 if lm[l] != n['m'] else 6
-                    elif gap < 0.5 and lm[l] != n['m']:
+                        c += 18
+                    elif gap < 0.5:
                         c += 5
+                    for k, km, kg in recent:
+                        if k == l:
+                            continue
+                        if km == n['m']:
+                            c += 30  # 少し前の同じ音と別のレーン (連打が散る)
+                        elif kg < 0.2 and side(k) == side(l) and (k - l) * (km - n['m']) < 0:
+                            c += 12 + 2 * min(6, abs(km - n['m']))  # すぐ前の音と高低・左右が逆
                     pv = vl.get(n['v'])
                     if pv and t - pv[2] < 1.6:
                         dp, dl = n['m'] - pv[0], l - pv[1]
@@ -336,10 +359,21 @@ def build(song, dk):
         if p and 1e-6 < e['t'] - p['t'] < 0.6 and p['lane'] != e['lane']:
             scat += 1
         lastv[(e['tr'], e['m'])] = e
+    # 検査: 0.15 秒以内に叩く 2 音で、高い音が左のレーンにある (高低と左右が逆) 組の数
+    inv = 0
+    on = sorted((e for e in ev if e['lane'] is not None), key=lambda e: e['t'])
+    for i, e in enumerate(on):
+        for f in on[i + 1:]:
+            if f['t'] - e['t'] > 0.15:
+                break
+            if D['keys'] == 14 and (e['lane'] <= 7) != (f['lane'] <= 7):
+                continue  # 14KEY は左手・右手をまたぐ組は数えない (手の決まり)
+            if (e['lane'] - f['lane']) * (e['m'] - f['m']) < 0 and abs(e['m'] - f['m']) >= 1:
+                inv += 1
     dropped = sum(1 for e in play if e['lane'] is None)
     end_t = b2t(total_q)
     print(f'{name:16s} {int(end_t // 60)}:{int(end_t % 60):02d}  notes {notes:4d}  ☆{level:<2d} '
-          f'違う音の縦連 {jacks}  同音連打 {rep}  同音の散らばり {scat}  BGM落ち {dropped}  音 {len(samples)}')
+          f'違う音の縦連 {jacks}  同音連打 {rep}  同音の散らばり {scat}  高低の逆転 {inv}  BGM落ち {dropped}  音 {len(samples)}')
     return name, samples
 
 
