@@ -2,6 +2,9 @@
 // index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
 // どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
 const $=id=>document.getElementById(id);
+// 収録曲の置き場所: 譜面は bms/<曲id>/<譜面のファイル名>、キー音は bms/keys/<楽器>/ (譜面の #WAV は譜面のフォルダからの相対パス)
+const chartURL=key=>'bms/'+key.replace(/_[^_]*$/,'')+'/'+encodeURIComponent(key);
+const keyURL=name=>new URL(name.replace(/\\/g,'/'),new URL('bms/_/',location.href)).href;
 {const pass=n=>{if(n.tagName=='CANVAS'&&n.parentNode===document.body)n.style.setProperty('pointer-events','none','important')};
  const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)pass(n)});
  const watch=()=>{for(const n of document.body.children)pass(n);mo.observe(document.body,{childList:true})};

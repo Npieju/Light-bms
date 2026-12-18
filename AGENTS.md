@@ -25,7 +25,8 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `index.html` | ゲーム本体の HTML（画面の骨組み）。CSS と JS を読む |
 | `js/` | ゲームの処理。`core` → `help` → `words` → `bms` → `audio` → `library` → `menu` → `settings` → `game` → `render` → `screens` → `input` → `boot` の順に、ふつうの `<script>`（モジュールではない）で読む。トップレベルの `const`・`function` は全ファイル共通の名前 |
 | `css/` | 見た目。`index.html` から `base` → `menu` → `menu-wide` → `panels` → `skin-score` → `result` → `motion` の順に読む（順番で効き方が決まるので変えない）。画像は `../img/` |
-| `bms/` | 譜面 2,920 個（`<曲id>_<種類>.bms/.bme/.pms`）とキー音 FLAC 6,469 個が同じ階層に混ざっている |
+| `bms/<曲id>/` | 譜面（`<曲id>_<種類>.bms/.bme/.pms`、350 曲・2,920 個） |
+| `bms/keys/<楽器>/` | キー音 FLAC 6,469 個（全曲で共通。ピアノは `pf`、ほかは名前の頭 2 文字）。譜面の `#WAV` は `../keys/<楽器>/<名前>.flac`。置き場所の決まりは `tools/paths.py` |
 | `data/` | ゲームが読むデータ: `catalog.json`（選曲用の目録。`tools/make_catalog.js`）、`folders.json`、`index.json`（譜面の一覧）、`bgm.json`（選曲画面の BGM。`tools/make_bgm.py`） |
 | `img/` | スキンのテクスチャ、アイコン |
 | `server/` | テスターの評価を集めるサーバ（Cloudflare Workers + D1）。公開済み。説明は `server/README.md` |
@@ -33,6 +34,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `tools/gen_charts.py` | 譜面・フォルダ・目録を作る。全曲で数時間（4 並列で 2 時間ほど） |
 | `tools/fame.json` | 曲ごとの有名さ・分類・隔離の理由 `q`・点検の判定 `grade`（A/B/C） |
 | `tools/make_samples.py` / `make_gm_samples.py` | キー音を作る（Salamander / FluidR3_GM） |
+| `tools/paths.py` | ファイルの置き場所の決まり（譜面・キー音・データ）。ツールはここから場所を得る |
 | `tools/ui_snapshots.js` / `ui_compare.py` | 画面の写真を撮って前後を比べる（作り替えの確認用） |
 
 譜面のファイル名（例 `elise_7.bme`）は、ゲームの中で譜面の key として使われ、ブラウザに保存した記録・選んだ曲・評価の曲 id（`_` より前）に使われている。**変えると保存した記録が消える**ので変えない。
@@ -53,10 +55,13 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 2. 遊ぶためのデータ（`catalog.json`・`folders.json`・`index.json`・`bgm.json`）を `bms/` から `data/` へ
 - [x] 3. index.html の CSS を `css/` のファイルに分ける（今の節ごと）
 - [x] 4. index.html の JS を `js/` の、順番に読むファイルに分ける。今は 1 つの `{ … }` の中にあり、グローバルに出すと `top`・`name`・`status` などの window の名前とぶつかるので、先に確かめる
-- [ ] 5. `bms/` を曲ごとのフォルダ（`bms/<曲id>/`）と、共通のキー音（`bms/keys/`）に分ける。譜面の `#WAV` は相対パス。譜面の key（ファイル名）は変えない
+- [x] 5. `bms/` を曲ごとのフォルダ（`bms/<曲id>/`）と、共通のキー音（`bms/keys/`）に分ける。譜面の `#WAV` は相対パス。譜面の key（ファイル名）は変えない
 - [ ] 6. `tools/` の整理（曲の定義と処理を分ける、点検レポートのスクリプトを入れる など）
 
 ## 決めたこと・分かったこと（新しいものを上に）
+
+- 2026-12-18: bms/ を曲ごとのフォルダと共通のキー音（`bms/keys/<楽器>/`）に分けた。譜面は作り直さず `#WAV` の行だけ書き換えて移し、`gen_charts.py` で作り直したもの（ハッシェマン 9 譜面）とバイト単位で一致することを確かめた。ゲームは `chartURL(key)`・`keyURL(#WAV の名前)`（js/core.js）で場所を出す。キー音のキャッシュは `#WAV` の文字列（`../keys/…`）で引くので、BGM（data/bgm.json）も同じ書き方にしてある。
+- 2026-12-18: ほかの BMS プレイヤーで遊ぶ場合、`#WAV` の `../` に対応している必要がある（beatoraja などでの確認はしていない）。
 
 - 2026-12-18: JS は元の節の切れ目で分けた（中身の整理はまだ）。**落とし穴**: 1 つの `{ … }` の中では後ろの `function` も最初から呼べた（巻き上げ）が、ファイルを分けると、**ファイルを読んでいる最中（トップレベル）に、後ろのファイルの関数は呼べない**。`typeof f=='function'` で守っていた所は黙って飛ばされる（遊び方が空になった）。新しく書くときは、トップレベルで呼ぶ関数は前のファイルに置くか、起動後（boot）に呼ぶ。`renderHelp` は words.js の `applySkin` から起動時に呼ばれるので `js/help.js` として words.js の前に読む。
 - 2026-12-18: `tools/make_catalog.js` は index.html の `<script src>` の順に js/ のファイルをつなげて、`parseBMS` と `stats` を切り出す。

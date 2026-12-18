@@ -3,7 +3,7 @@
 
 原典にもとづく楽譜から、音の高さと長さだけを 1 小節ずつ書き起こしたもの。
 出力: data/bgm.json  {"title", "bpm", "beats", "notes": [[拍, MIDI ノート番号, 長さ(拍), 強さ(0-1)], ...]}
-プレイヤーは収録曲と同じピアノのキー音 (bms/p*.flac) で鳴らす。
+プレイヤーは収録曲と同じピアノのキー音 (bms/keys/pf/p*.flac) で鳴らす。
 
     python3 tools/make_bgm.py
 """
@@ -108,9 +108,9 @@ put_bars(SECOND, 40, held)
 ending(76, True)
 notes.sort(key=lambda n: (n[0], n[1]))
 
-# キー音の割り当て: bms/ にあるピアノのキー音 (p<強さ0-6><長さa-d><MIDI>.flac) のうち、長く響くもの (c, d) から、
+# キー音の割り当て: bms/keys/pf/ にあるピアノのキー音 (p<強さ0-6><長さa-d><MIDI>.flac) のうち、長く響くもの (c, d) から、
 # 全部の音を ±1 半音以内で鳴らせる最小に近い組を選ぶ (ずれは再生速度で合わせる)。読み込むファイルを減らすため
-bmsdir = os.path.join(os.path.dirname(__file__), '..', 'bms')
+bmsdir = os.path.join(os.path.dirname(__file__), '..', 'bms', 'keys', 'pf')
 avail = sorted((m.group(1), int(m.group(2))) for f in os.listdir(bmsdir)
                for m in [re.fullmatch(r'p(\d[cd])(\d+)\.flac', f)] if m)
 # 役割ごとに使ってよいキー音 (強さと長さ) を、好ましい順に。ジムノペディは静かな曲なので弱めの音を選ぶ
@@ -128,7 +128,7 @@ while left:
 chosen.sort(key=lambda c: (c[1], c[0]))
 def pick(nd):
     return min((c for c in chosen if ok(c, nd)), key=lambda c: (abs(c[1] - nd[1]), PREF[nd[0]].index(c[0])))
-samples = [f'p{p}{m}.flac' for p, m in chosen]
+samples = [f'../keys/pf/p{p}{m}.flac' for p, m in chosen]  # 譜面の #WAV と同じ書き方 (bms/<曲id>/ からの相対)
 out_notes = []
 for b, m, d, v, role in notes:
     c = pick((role, m))
@@ -143,5 +143,5 @@ path = os.path.join(os.path.dirname(__file__), '..', 'data', 'bgm.json')
 with open(path, 'w') as f:
     json.dump(out, f, separators=(',', ':'))
 lo = min(n[1] for n in notes); hi = max(n[1] for n in notes)
-size = sum(os.path.getsize(os.path.join(bmsdir, s)) for s in samples)
+size = sum(os.path.getsize(os.path.join(bmsdir, os.path.basename(s))) for s in samples)
 print(f'{len(notes)} notes, MIDI {lo}-{hi}, {out["length"] * 60 / BPM:.0f} s, {len(samples)} samples ({size/1e6:.1f} MB) -> {os.path.relpath(path)}')

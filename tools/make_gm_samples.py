@@ -12,6 +12,7 @@ import mido
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+from paths import key_path  # キー音の置き場所 (bms/keys/<楽器>/)
 SF2 = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/sounds/sf2/FluidR3_GM.sf2'
 RATE = 24000
 DUR = [0.25, 0.8, 2.4, 4.8, 0.09]  # gen_charts.py と同じ (a〜e)
@@ -90,6 +91,7 @@ for n, st, ln, code in plan:
     s[:fi] *= np.linspace(0, 1, fi) ** 2
     peak = max(peak, float(np.abs(s).max()))
     pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes()
+    key_path(n).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-',
-                    '-c:a', 'flac', '-compression_level', '8', str(ROOT / 'bms' / f'{n}.flac')], input=pcm, check=True)
+                    '-c:a', 'flac', '-compression_level', '8', str(key_path(n))], input=pcm, check=True)
 print(len(plan), 'samples, peak', round(peak, 3))

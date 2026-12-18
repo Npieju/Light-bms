@@ -28,7 +28,7 @@ const fdf = path.join(ROOT, 'data', 'folders.json');
 const folders = fs.existsSync(fdf) ? JSON.parse(fs.readFileSync(fdf, 'utf8')) : {};
 const out = [];
 for (const n of list) {
-  const c = ctx.parseBMS(decode(fs.readFileSync(path.join(ROOT, 'bms', n))), /\.pms$/i.test(n));
+  const c = ctx.parseBMS(decode(fs.readFileSync(path.join(ROOT, 'bms', n.replace(/_[^_]*$/, ''), n))), /\.pms$/i.test(n));
   if (!c.notes.length) continue;
   const st = ctx.stats(c);
   const {wav, bpmx, stopx, ...H} = c.H;

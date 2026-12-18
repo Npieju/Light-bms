@@ -1,0 +1,255 @@
+*---------------------- HEADER FIELD
+*RAWLEVEL 1.209
+#PLAYER 1
+#GENRE CLASSIC
+#TITLE ‘O‘t‹È ‘æ20”Ô
+#SUBTITLE [4KEY NORMAL]
+#ARTIST F.ƒVƒ‡ƒpƒ“
+#SUBARTIST ƒn’Z’² Op.28-20
+#BPM 42.0
+#PLAYLEVEL 1
+#DIFFICULTY 2
+#RANK 3
+#TOTAL 260
+#LNTYPE 1
+
+#BPM01 41.44
+#BPM02 40.43
+#BPM03 39.11
+#BPM04 37.55
+#BPM05 35.77
+#BPM06 33.82
+#BPM07 31.69
+#BPM08 29.4
+#BPM09 42.0
+#WAV01 ../keys/pf/p2c24.flac
+#WAV02 ../keys/pf/p3c24.flac
+#WAV03 ../keys/pf/p3c25.flac
+#WAV04 ../keys/pf/p3c26.flac
+#WAV05 ../keys/pf/p3c27.flac
+#WAV06 ../keys/pf/p2c29.flac
+#WAV07 ../keys/pf/p3c29.flac
+#WAV08 ../keys/pf/p2c31.flac
+#WAV09 ../keys/pf/p3c31.flac
+#WAV0A ../keys/pf/p4c31.flac
+#WAV0B ../keys/pf/p3d31.flac
+#WAV0C ../keys/pf/p3c32.flac
+#WAV0D ../keys/pf/p4c32.flac
+#WAV0E ../keys/pf/p3c35.flac
+#WAV0F ../keys/pf/p4c35.flac
+#WAV0G ../keys/pf/p1c36.flac
+#WAV0H ../keys/pf/p2c36.flac
+#WAV0I ../keys/pf/p3c36.flac
+#WAV0J ../keys/pf/p2c37.flac
+#WAV0K ../keys/pf/p2c38.flac
+#WAV0L ../keys/pf/p3c38.flac
+#WAV0M ../keys/pf/p2c39.flac
+#WAV0N ../keys/pf/p3c39.flac
+#WAV0O ../keys/pf/p4c39.flac
+#WAV0P ../keys/pf/p1c41.flac
+#WAV0Q ../keys/pf/p2c41.flac
+#WAV0R ../keys/pf/p3c41.flac
+#WAV0S ../keys/pf/p1c43.flac
+#WAV0T ../keys/pf/p2c43.flac
+#WAV0U ../keys/pf/p3c43.flac
+#WAV0V ../keys/pf/p2d43.flac
+#WAV0W ../keys/pf/p2c44.flac
+#WAV0X ../keys/pf/p3c44.flac
+#WAV0Y ../keys/pf/p2c45.flac
+#WAV0Z ../keys/pf/p3c45.flac
+#WAV10 ../keys/pf/p2c46.flac
+#WAV11 ../keys/pf/p3c46.flac
+#WAV12 ../keys/pf/p2c47.flac
+#WAV13 ../keys/pf/p3c47.flac
+#WAV14 ../keys/pf/p1c48.flac
+#WAV15 ../keys/pf/p2c48.flac
+#WAV16 ../keys/pf/p3c48.flac
+#WAV17 ../keys/pf/p4d48.flac
+#WAV18 ../keys/pf/p3c49.flac
+#WAV19 ../keys/pf/p2c50.flac
+#WAV1A ../keys/pf/p3c50.flac
+#WAV1B ../keys/pf/p2c51.flac
+#WAV1C ../keys/pf/p3c51.flac
+#WAV1D ../keys/pf/p4c51.flac
+#WAV1E ../keys/pf/p3c52.flac
+#WAV1F ../keys/pf/p2c53.flac
+#WAV1G ../keys/pf/p3c53.flac
+#WAV1H ../keys/pf/p3d53.flac
+#WAV1I ../keys/pf/p3c54.flac
+#WAV1J ../keys/pf/p2c55.flac
+#WAV1K ../keys/pf/p3c55.flac
+#WAV1L ../keys/pf/p2d55.flac
+#WAV1M ../keys/pf/p3d55.flac
+#WAV1N ../keys/pf/p2c56.flac
+#WAV1O ../keys/pf/p3c56.flac
+#WAV1P ../keys/pf/p4c56.flac
+#WAV1Q ../keys/pf/p2d56.flac
+#WAV1R ../keys/pf/p2c57.flac
+#WAV1S ../keys/pf/p2a58.flac
+#WAV1T ../keys/pf/p1c58.flac
+#WAV1U ../keys/pf/p3c58.flac
+#WAV1V ../keys/pf/p1c59.flac
+#WAV1W ../keys/pf/p2c59.flac
+#WAV1X ../keys/pf/p3c59.flac
+#WAV1Y ../keys/pf/p2d59.flac
+#WAV1Z ../keys/pf/p3d59.flac
+#WAV20 ../keys/pf/p2a60.flac
+#WAV21 ../keys/pf/p3b60.flac
+#WAV22 ../keys/pf/p1c60.flac
+#WAV23 ../keys/pf/p2c60.flac
+#WAV24 ../keys/pf/p3c60.flac
+#WAV25 ../keys/pf/p4c60.flac
+#WAV26 ../keys/pf/p2d60.flac
+#WAV27 ../keys/pf/p4d60.flac
+#WAV28 ../keys/pf/p3a61.flac
+#WAV29 ../keys/pf/p3c61.flac
+#WAV2A ../keys/pf/p2a62.flac
+#WAV2B ../keys/pf/p3b62.flac
+#WAV2C ../keys/pf/p2c62.flac
+#WAV2D ../keys/pf/p3c62.flac
+#WAV2E ../keys/pf/p4c62.flac
+#WAV2F ../keys/pf/p3b63.flac
+#WAV2G ../keys/pf/p4b63.flac
+#WAV2H ../keys/pf/p2c63.flac
+#WAV2I ../keys/pf/p3c63.flac
+#WAV2J ../keys/pf/p4c63.flac
+#WAV2K ../keys/pf/p2d63.flac
+#WAV2L ../keys/pf/p4d63.flac
+#WAV2M ../keys/pf/p4c64.flac
+#WAV2N ../keys/pf/p3a65.flac
+#WAV2O ../keys/pf/p3c65.flac
+#WAV2P ../keys/pf/p4c65.flac
+#WAV2Q ../keys/pf/p2a66.flac
+#WAV2R ../keys/pf/p2c66.flac
+#WAV2S ../keys/pf/p3c66.flac
+#WAV2T ../keys/pf/p3b67.flac
+#WAV2U ../keys/pf/p4b67.flac
+#WAV2V ../keys/pf/p2c67.flac
+#WAV2W ../keys/pf/p3c67.flac
+#WAV2X ../keys/pf/p4c67.flac
+#WAV2Y ../keys/pf/p3d67.flac
+#WAV2Z ../keys/pf/p4d67.flac
+#WAV30 ../keys/pf/p2b68.flac
+#WAV31 ../keys/pf/p2c68.flac
+#WAV32 ../keys/pf/p4c68.flac
+#WAV33 ../keys/pf/p3d68.flac
+#WAV34 ../keys/pf/p3a69.flac
+#WAV35 ../keys/pf/p4b71.flac
+#WAV36 ../keys/pf/p4c72.flac
+#WAV37 ../keys/pf/p5c72.flac
+#WAV38 ../keys/pf/p6d72.flac
+#WAV39 ../keys/pf/p4c74.flac
+#WAV3A ../keys/pf/p3c75.flac
+#WAV3B ../keys/pf/p4c75.flac
+
+*---------------------- MAIN DATA FIELD
+
+#00101:0H000000060000000800002C0H000000
+#00101:140P0S0S
+#00101:1L1Q1L14
+#00101:26261Y1B
+#00101:2K2K2H1J
+#00101:00000023
+#00111:0000002I
+#00112:2Y000000000000000000002O00000000
+#00113:002W
+#00114:00330000
+#00201:0C000000030000000500001S0C000000
+#00201:0W0J0M0W
+#00201:1C1G1816
+#00201:1O1O1C1C
+#00201:24291K1O
+#00201:0021
+#00211:2J000024
+#00212:00000000000000000000002800000000
+#00213:002G
+#00214:002O0000
+#00301:0A02070I
+#00301:0U0H0Q15
+#00301:1A1E1O1K
+#00301:1G1K2424
+#00301:1X1U0000
+#00301:00240000
+#00312:2E00002I
+#00313:000000002M0000000000002N00000000
+#00314:002U
+#00401:0L090408
+#00401:0Y0T0K0S
+#00401:191K231W
+#00401:1I1X2C2C
+#00401:242D2R00
+#00411:2E
+#00412:002W002W
+#00413:00000000000000000000003400000000
+#00414:0035
+#00501:0H151211
+#00501:14221V1T
+#00501:2H2H2C2C
+#00501:2V31302V
+#00512:00000000000000000000002Q00000000
+#00513:0039
+#00514:3B3A0039
+#00601:0Z0000000X0000000U0000200R000000
+#00601:1R1N1J1F
+#00601:24242B1X
+#00601:2W2D2T2D
+#00601:002S0000
+#00611:0000002X
+#00612:00000000000000000000003400000000
+#00613:3635
+#00614:00390000
+#00701:0O0R0F0I
+#00701:1C1F1315
+#00701:251O1K1K
+#00701:2X242D24
+#00711:0000002I
+#00712:00000000000000002U00002N00000000
+#00713:00320000
+#00714:37
+#00801:0C030901
+#00801:0W0J0T0G
+#00801:1C1G1G1B
+#00801:1O1O1K1J
+#00801:24291X00
+#00811:2J002F23
+#00812:000000002O0000000000002A00000000
+#00901:0I151210
+#00901:15221V1T
+#00901:2H2H2C2C
+#00901:2V31302V
+#00912:00000000000000000000002Q00000000
+#00913:0039
+#00914:3B3A0039
+#01001:0Z0000000X0000000U0000200R000000
+#01001:1R1N1J1F
+#01001:24232B1X
+#01001:2W2C2T2D
+#01001:002R0000
+#01011:0000002W
+#01012:00000000000000000000003400000000
+#01013:3635
+#01014:00390000
+#01101:0N0R0E0I
+#01101:1B1F1215
+#01101:241O1K1K
+#01101:2W242D24
+#01108:00010203
+#01111:0000002I
+#01112:00000000000000002X00002N00000000
+#01113:00320000
+#01114:36
+#01201:0D030B02
+#01201:0X0J0V0H
+#01201:1D1G1H1C
+#01201:1P1O1M1K
+#01201:25291Z00
+#01208:04050607
+#01211:2J002J24
+#01212:000000002P0000000000002D00000000
+#01301:17
+#01301:1M
+#01301:27
+#01301:2L
+#01301:2Z
+#01308:08090000
+#01353:38000038

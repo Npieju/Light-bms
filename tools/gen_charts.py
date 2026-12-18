@@ -7,17 +7,15 @@
 レーン配置はビームサーチで決める。音の高さに沿った位置、旋律の上下とレーンの左右の一致、
 速い同一レーン連打 (縦連) の回避、ロングノーツ中のレーン占有を評価する。
 
-出力: bms/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, data/index.json, data/folders.json, data/catalog.json, tools/samples.txt
-キー音 (FLAC): p<強さ0-6><長さa-d><MIDI>.flac (ピアノ)、<楽器><MIDI><長さa-d><強さ0-2>.flac (弦・オルガン)
+出力: bms/<id>/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, data/index.json, data/folders.json, data/catalog.json, tools/samples.txt
+キー音 (FLAC, bms/keys/<楽器>/): p<強さ0-6><長さa-d><MIDI>.flac (ピアノ)、<楽器><MIDI><長さa-e><強さ0-2>.flac (ほかの楽器)。置き場所の決まりは paths.py
 """
 import json, re
 from fractions import Fraction as F
 from math import gcd
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'bms'
-DATA = ROOT / 'data'  # ゲームが読むデータ (譜面の一覧・フォルダ・目録)
+from paths import ROOT, BMS as OUT, DATA, chart_path, key_ref, key_name, all_charts
 # 曲は楽譜 (Mutopia Project の LilyPond ソース) から作る。曲の定義と演奏の表情付けは midi_songs.py
 import midi_songs
 MIDI_TAKE = {'N': {'mel': 0.2}, 'H': {'mel': 0.12, 'bass': (0.25, 1)},
@@ -339,10 +337,11 @@ def build(song, dk):
         f'#SUBARTIST {song.sub}' if song.sub else '#SUBARTIST',
         f'#BPM {song.bpm}', f'#PLAYLEVEL {level}', f"#DIFFICULTY {D['diff']}", f"#RANK {D['rank']}",
         f'#TOTAL {total}', '#LNTYPE 1', '',
-    ] + [f'#BPM{k} {v}' for v, k in bpmdef.items()] + [f'#WAV{wid[s]} {s}.flac' for s in samples] + [
+    ] + [f'#BPM{k} {v}' for v, k in bpmdef.items()] + [f'#WAV{wid[s]} {key_ref(s)}' for s in samples] + [
         '', '*---------------------- MAIN DATA FIELD', '']
     name = song.id + FILE[dk]
-    (OUT / name).write_bytes(('\r\n'.join(head + lines) + '\r\n').encode('cp932'))
+    chart_path(name).parent.mkdir(exist_ok=True)
+    chart_path(name).write_bytes(('\r\n'.join(head + lines) + '\r\n').encode('cp932'))
     # 検査: 同じレーンに違う音が速く続く箇所 (縦連トリル)
     last, jacks, rep = {}, 0, 0
     for e in sorted((e for e in ev if e['lane'] is not None), key=lambda e: e['t']):
@@ -417,12 +416,15 @@ def main(ids):
     known = {s.id for s in SONGS}
     import os
     only = os.environ.get('ONLY')  # 例: ONLY=dD で 14KEY の譜面だけ作り直す (ほかの譜面は残す)
-    for f in list(OUT.glob('*.bms')) + list(OUT.glob('*.bme')) + list(OUT.glob('*.pms')):
+    for f in all_charts():
         sid = f.name.rsplit('_', 1)[0]
         if only and sid in known and not any(f.name == sid + FILE[d] for d in only):
             continue
         if sid not in known or (ids and sid in ids) or not ids:
             f.unlink()
+    for d in OUT.iterdir():  # 外した曲の空のフォルダを消す
+        if d.is_dir() and d.name != 'keys' and not any(d.iterdir()):
+            d.rmdir()
     for s in SONGS:
         if not ids or s.id in ids:
             for dk in dks(s):
@@ -432,10 +434,10 @@ def main(ids):
     for s in SONGS:
         for dk in dks(s):
             name = s.id + FILE[dk]
-            if not (OUT / name).exists():
+            if not chart_path(name).exists():
                 missing.append(name); continue
             index.append(name)
-            need |= {w.rsplit('.', 1)[0] for w in re.findall(r'#WAV\w\w (\S+)', (OUT / name).read_bytes().decode('cp932'))}
+            need |= {key_name(w) for w in re.findall(r'#WAV\w\w (\S+)', chart_path(name).read_bytes().decode('cp932'))}
     (DATA / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')

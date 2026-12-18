@@ -1,0 +1,325 @@
+*---------------------- HEADER FIELD
+*RAWLEVEL 2.360
+#PLAYER 1
+#GENRE CLASSIC
+#TITLE 初めての悲しみ
+#SUBTITLE [5KEY NORMAL]
+#ARTIST R.シューマン
+#SUBARTIST 「子供のためのアルバム」Op.68 より
+#BPM 60.0
+#PLAYLEVEL 2
+#DIFFICULTY 2
+#RANK 3
+#TOTAL 260
+#LNTYPE 1
+
+#BPM01 55.2
+#BPM02 60.0
+#BPM03 66.0
+#BPM04 74.0
+#BPM05 72.01
+#BPM06 68.38
+#BPM07 63.68
+#BPM08 58.11
+#BPM09 51.8
+#WAV01 ../keys/pf/p2b40.flac
+#WAV02 ../keys/pf/p2c40.flac
+#WAV03 ../keys/pf/p2d40.flac
+#WAV04 ../keys/pf/p2b45.flac
+#WAV05 ../keys/pf/p3b45.flac
+#WAV06 ../keys/pf/p2b46.flac
+#WAV07 ../keys/pf/p3b46.flac
+#WAV08 ../keys/pf/p2b47.flac
+#WAV09 ../keys/pf/p3b47.flac
+#WAV0A ../keys/pf/p2c47.flac
+#WAV0B ../keys/pf/p3c47.flac
+#WAV0C ../keys/pf/p2d47.flac
+#WAV0D ../keys/pf/p2b52.flac
+#WAV0E ../keys/pf/p3b52.flac
+#WAV0F ../keys/pf/p4b54.flac
+#WAV0G ../keys/pf/p5b54.flac
+#WAV0H ../keys/pf/p2b55.flac
+#WAV0I ../keys/pf/p3b55.flac
+#WAV0J ../keys/pf/p4b55.flac
+#WAV0K ../keys/pf/p4b56.flac
+#WAV0L ../keys/pf/p5b56.flac
+#WAV0M ../keys/pf/p2b57.flac
+#WAV0N ../keys/pf/p3b57.flac
+#WAV0O ../keys/pf/p4b57.flac
+#WAV0P ../keys/pf/p2c57.flac
+#WAV0Q ../keys/pf/p3c57.flac
+#WAV0R ../keys/pf/p2b58.flac
+#WAV0S ../keys/pf/p2b59.flac
+#WAV0T ../keys/pf/p3b59.flac
+#WAV0U ../keys/pf/p4b59.flac
+#WAV0V ../keys/pf/p2c59.flac
+#WAV0W ../keys/pf/p3c59.flac
+#WAV0X ../keys/pf/p2b60.flac
+#WAV0Y ../keys/pf/p3b60.flac
+#WAV0Z ../keys/pf/p4b60.flac
+#WAV10 ../keys/pf/p3c60.flac
+#WAV11 ../keys/pf/p4c60.flac
+#WAV12 ../keys/pf/p2b61.flac
+#WAV13 ../keys/pf/p2b62.flac
+#WAV14 ../keys/pf/p3b62.flac
+#WAV15 ../keys/pf/p2b63.flac
+#WAV16 ../keys/pf/p3b63.flac
+#WAV17 ../keys/pf/p4b63.flac
+#WAV18 ../keys/pf/p2c63.flac
+#WAV19 ../keys/pf/p3c63.flac
+#WAV1A ../keys/pf/p2b64.flac
+#WAV1B ../keys/pf/p3b64.flac
+#WAV1C ../keys/pf/p4b64.flac
+#WAV1D ../keys/pf/p5b64.flac
+#WAV1E ../keys/pf/p3c64.flac
+#WAV1F ../keys/pf/p2b65.flac
+#WAV1G ../keys/pf/p3b65.flac
+#WAV1H ../keys/pf/p2b66.flac
+#WAV1I ../keys/pf/p3b66.flac
+#WAV1J ../keys/pf/p3c66.flac
+#WAV1K ../keys/pf/p2b67.flac
+#WAV1L ../keys/pf/p3b67.flac
+#WAV1M ../keys/pf/p4b67.flac
+#WAV1N ../keys/pf/p2c67.flac
+#WAV1O ../keys/pf/p3c67.flac
+#WAV1P ../keys/pf/p2b69.flac
+#WAV1Q ../keys/pf/p3b69.flac
+#WAV1R ../keys/pf/p4b69.flac
+#WAV1S ../keys/pf/p2c69.flac
+#WAV1T ../keys/pf/p3c69.flac
+#WAV1U ../keys/pf/p3b71.flac
+#WAV1V ../keys/pf/p4b71.flac
+#WAV1W ../keys/pf/p5b71.flac
+#WAV1X ../keys/pf/p3c71.flac
+#WAV1Y ../keys/pf/p4c71.flac
+#WAV1Z ../keys/pf/p2b72.flac
+#WAV20 ../keys/pf/p3b72.flac
+#WAV21 ../keys/pf/p4b72.flac
+#WAV22 ../keys/pf/p5b72.flac
+#WAV23 ../keys/pf/p6b72.flac
+#WAV24 ../keys/pf/p4c72.flac
+#WAV25 ../keys/pf/p3b74.flac
+#WAV26 ../keys/pf/p6b74.flac
+#WAV27 ../keys/pf/p4c74.flac
+#WAV28 ../keys/pf/p5c74.flac
+#WAV29 ../keys/pf/p3b75.flac
+#WAV2A ../keys/pf/p3c75.flac
+#WAV2B ../keys/pf/p4c75.flac
+#WAV2C ../keys/pf/p3b76.flac
+#WAV2D ../keys/pf/p4b76.flac
+#WAV2E ../keys/pf/p3c76.flac
+#WAV2F ../keys/pf/p4c76.flac
+#WAV2G ../keys/pf/p4c78.flac
+#WAV2H ../keys/pf/p4d78.flac
+#WAV2I ../keys/pf/p3b79.flac
+#WAV2J ../keys/pf/p4b79.flac
+#WAV2K ../keys/pf/p3d79.flac
+#WAV2L ../keys/pf/p4d79.flac
+
+*---------------------- MAIN DATA FIELD
+
+#00102:0.125
+#00202:0.5
+#00302:0.5
+#00402:0.5
+#00502:0.5
+#00602:0.5
+#00702:0.5
+#00802:0.5
+#00902:0.5
+#01002:0.5
+#01102:0.5
+#01202:0.5
+#01302:0.5
+#01402:0.5
+#01502:0.5
+#01602:0.5
+#01702:0.5
+#01802:0.5
+#01902:0.5
+#02002:0.5
+#02102:0.5
+#02202:0.5
+#02302:0.5
+#02402:0.5
+#02502:0.5
+#02602:0.5
+#02702:0.5
+#02802:0.5
+#02902:0.5
+#03002:0.5
+#03102:0.5
+#03202:0.5
+#03302:0.5
+#03402:0.5
+#03502:0.5
+#03602:0.5
+#03702:0.5
+#03802:0.5
+#03902:0.5
+#04002:0.5
+#04102:0.5
+#00115:2L
+#00212:002A
+#00213:002E0000
+#00214:2H00002C
+#00301:001N1E00
+#00313:1X
+#00314:0000002C
+#00401:001T1E00
+#00413:24
+#00414:0000002D
+#00501:001O1E00
+#00513:1Y00001V
+#00601:001I161I
+#00612:0000001Q
+#00613:001V
+#00614:22210000
+#00701:001A0N0R
+#00711:001I
+#00712:1M1L001A
+#00801:000R0V00
+#00808:00010002
+#00811:19
+#00812:0000001A
+#00901:180S0C00
+#00913:1J
+#00915:0000002K
+#01012:002A
+#01013:002E0000
+#01014:2H00002C
+#01101:001N1E00
+#01113:1Y
+#01114:0000002C
+#01201:001T1E00
+#01213:24
+#01214:0000002D
+#01301:001O1E00
+#01313:1Y00001V
+#01401:001I161I
+#01412:0000001Q
+#01413:001V
+#01414:22210000
+#01501:001A0N0R
+#01511:1M1L001A
+#01512:001I
+#01601:000R0S0M
+#01608:00010002
+#01611:19
+#01612:0000001H
+#01701:0E0D0300
+#01701:0H
+#01711:1B
+#01714:0000002E
+#01801:0000001A
+#01811:001U
+#01812:00200000
+#01813:27000020
+#01901:1G131000
+#01901:001F1E00
+#01908:00000003
+#01912:1R
+#01913:001U0000
+#01914:0024
+#01915:0000002F
+#02001:0000000N
+#02012:001V
+#02013:00210021
+#02014:28
+#02101:0Z0N0E1L
+#02101:00161B00
+#02108:00000004
+#02111:1C
+#02112:001I0000
+#02113:001L
+#02201:111B161A
+#02201:1I
+#02215:0000002J
+#02301:0W00001K
+#02312:0029
+#02313:002C0000
+#02314:2G
+#02315:0000002C
+#02401:0Q1A151A
+#02401:1H
+#02412:001U
+#02413:001Z0000
+#02414:2500001Z
+#02501:140X0T15
+#02501:0000001P
+#02511:001L
+#02512:001P0000
+#02513:1U
+#02515:0000002I
+#02601:1E
+#02601:1N
+#02612:002B
+#02613:002E0000
+#02614:2G00002C
+#02701:001O1E00
+#02713:1V
+#02714:0000002D
+#02801:001T1E00
+#02813:21
+#02814:0000002D
+#02901:001L1B00
+#02911:0000001B
+#02913:1V
+#03001:0K0N000D
+#03001:0T0X0000
+#03001:1C1B0000
+#03011:0000001A
+#03013:00210000
+#03014:26
+#03101:0F0I0406
+#03101:0N0S0X12
+#03101:171B1H1A
+#03111:0000001K
+#03112:001Q
+#03113:001V0000
+#03114:22
+#03201:080A
+#03201:0S0P
+#03201:1A0V
+#03201:0018
+#03211:1L
+#03212:001J
+#03301:0I0D0200
+#03301:0T
+#03311:1B
+#03314:0000002C
+#03401:001N1E00
+#03408:04
+#03413:1V
+#03414:0000002C
+#03501:001S1E00
+#03513:21
+#03514:0000002D
+#03601:001L1B00
+#03611:0000001B
+#03613:1V
+#03701:0L0O000E
+#03701:0U0Y0000
+#03701:1D1C0000
+#03711:0000001B
+#03713:00220000
+#03714:26
+#03801:0G0J0507
+#03801:0O0T0Y12
+#03801:171C1I1A
+#03808:00050006
+#03811:0000001L
+#03812:001R
+#03813:001W0000
+#03814:23
+#03901:090B
+#03901:0T0P
+#03901:1B0V
+#03901:0018
+#03908:00070008
+#03911:1M
+#03912:001J
+#04001:0I0D0100
+#04001:0T
+#04008:00090004
+#04011:1B

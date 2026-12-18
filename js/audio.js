@@ -37,7 +37,7 @@ function buses(){
 async function bgmLoad(){
  if(BG)return BG;
  const d=await (await fetch('data/bgm.json')).json();
- d.bufs=await Promise.all(d.samples.map(n=>getBuf('b:'+n,()=>fetch('bms/'+n).then(r=>r.ok?r.arrayBuffer():null))));
+ d.bufs=await Promise.all(d.samples.map(n=>getBuf('b:'+n,()=>fetch(keyURL(n)).then(r=>r.ok?r.arrayBuffer():null))));
  return BG=d;
 }
 const wantBgm=()=>S.bgm&&G.mode=='menu'&&!document.hidden&&$('load').hidden;

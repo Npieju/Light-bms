@@ -8,6 +8,7 @@
 import re, subprocess, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
+from paths import key_path  # キー音の置き場所 (bms/keys/<楽器>/)
 src = Path(sys.argv[1])
 NAMES = {0: 'C', 3: 'Ds', 6: 'Fs', 9: 'A'}
 have = {}
@@ -32,6 +33,7 @@ for name in (ROOT / 'tools' / 'samples.txt').read_text().split():
           f'atrim=0:{dur + fade:.2f},afade=t=out:st={dur:.2f}:d={fade:.2f},volume={GAIN[lay] * 1.1:.3f}')
     if LOWPASS[lay]:
         af += f',lowpass=f={LOWPASS[lay]}'
+    key_path(name).parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(have[s]), '-af', af, '-ac', '1', '-c:a', 'flac', '-compression_level', '8',
-                    str(ROOT / 'bms' / f'{name}.flac')], check=True)
+                    str(key_path(name))], check=True)
 print('ok')

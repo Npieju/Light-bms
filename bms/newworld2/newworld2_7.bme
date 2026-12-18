@@ -1,0 +1,403 @@
+*---------------------- HEADER FIELD
+*RAWLEVEL 3.215
+#PLAYER 1
+#GENRE CLASSIC
+#TITLE 家路（新世界より 第2楽章）
+#SUBTITLE [7KEY HYPER]
+#ARTIST A.ドヴォルザーク
+#SUBARTIST 交響曲第9番 ホ短調 Op.95 第2楽章
+#BPM 52.0
+#PLAYLEVEL 3
+#DIFFICULTY 3
+#RANK 3
+#TOTAL 260
+#LNTYPE 1
+
+#BPM01 47.84
+#BPM02 52.0
+#BPM03 51.31
+#BPM04 50.05
+#BPM05 48.42
+#BPM06 46.48
+#BPM07 44.29
+#BPM08 41.87
+#BPM09 39.23
+#BPM0A 36.4
+#WAV01 ../keys/st/st32d1.flac
+#WAV02 ../keys/st/st34c1.flac
+#WAV03 ../keys/st/st36c1.flac
+#WAV04 ../keys/st/st37c0.flac
+#WAV05 ../keys/st/st37c1.flac
+#WAV06 ../keys/st/st37c2.flac
+#WAV07 ../keys/st/st37d0.flac
+#WAV08 ../keys/st/st37d1.flac
+#WAV09 ../keys/st/st37d2.flac
+#WAV0A ../keys/st/st41d2.flac
+#WAV0B ../keys/st/st42d1.flac
+#WAV0C ../keys/st/st42d2.flac
+#WAV0D ../keys/st/st44b1.flac
+#WAV0E ../keys/st/st44c1.flac
+#WAV0F ../keys/st/st44c2.flac
+#WAV0G ../keys/st/st44d0.flac
+#WAV0H ../keys/st/st44d1.flac
+#WAV0I ../keys/st/st44d2.flac
+#WAV0J ../keys/st/st49b0.flac
+#WAV0K ../keys/st/st49c1.flac
+#WAV0L ../keys/st/st49c2.flac
+#WAV0M ../keys/st/st49d0.flac
+#WAV0N ../keys/st/st49d1.flac
+#WAV0O ../keys/st/st49d2.flac
+#WAV0P ../keys/st/st51d1.flac
+#WAV0Q ../keys/st/st51d2.flac
+#WAV0R ../keys/st/st53c1.flac
+#WAV0S ../keys/st/st53d0.flac
+#WAV0T ../keys/st/st53d1.flac
+#WAV0U ../keys/st/st53d2.flac
+#WAV0V ../keys/st/st54d1.flac
+#WAV0W ../keys/st/st56c0.flac
+#WAV0X ../keys/st/st56d0.flac
+#WAV0Y ../keys/st/st56d1.flac
+#WAV0Z ../keys/st/st57d0.flac
+#WAV10 ../keys/st/st58b1.flac
+#WAV11 ../keys/st/st58c1.flac
+#WAV12 ../keys/st/st58d0.flac
+#WAV13 ../keys/st/st58d1.flac
+#WAV14 ../keys/st/st60b0.flac
+#WAV15 ../keys/st/st60d0.flac
+#WAV16 ../keys/st/st60d1.flac
+#WAV17 ../keys/st/st61b0.flac
+#WAV18 ../keys/st/st61c0.flac
+#WAV19 ../keys/st/st61c1.flac
+#WAV1A ../keys/st/st61c2.flac
+#WAV1B ../keys/st/st61d0.flac
+#WAV1C ../keys/st/st61d1.flac
+#WAV1D ../keys/st/st61d2.flac
+#WAV1E ../keys/st/st63b1.flac
+#WAV1F ../keys/st/st63c1.flac
+#WAV1G ../keys/st/st65b1.flac
+#WAV1H ../keys/st/st65c0.flac
+#WAV1I ../keys/st/st65c1.flac
+#WAV1J ../keys/st/st65d0.flac
+#WAV1K ../keys/st/st65d1.flac
+#WAV1L ../keys/st/st65d2.flac
+#WAV1M ../keys/st/st66b2.flac
+#WAV1N ../keys/st/st66c2.flac
+#WAV1O ../keys/st/st68d1.flac
+#WAV1P ../keys/st/st68d2.flac
+#WAV1Q ../keys/st/st70c2.flac
+#WAV1R ../keys/st/st73c1.flac
+#WAV1S ../keys/st/st73d0.flac
+#WAV1T ../keys/st/st75b0.flac
+#WAV1U ../keys/st/st77c1.flac
+#WAV1V ../keys/st/st80b1.flac
+#WAV1W ../keys/st/st80c0.flac
+#WAV1X ../keys/st/st80d1.flac
+#WAV1Y ../keys/st/st85c0.flac
+#WAV1Z ../keys/st/st85c1.flac
+#WAV20 ../keys/st/st87b0.flac
+#WAV21 ../keys/st/st87c1.flac
+#WAV22 ../keys/st/st89c0.flac
+#WAV23 ../keys/st/st89d0.flac
+#WAV24 ../keys/st/st92b1.flac
+#WAV25 ../keys/st/st97d0.flac
+#WAV26 ../keys/fl/fl85d1.flac
+#WAV27 ../keys/fl/fl89d0.flac
+#WAV28 ../keys/ob/ob61b1.flac
+#WAV29 ../keys/ob/ob61c1.flac
+#WAV2A ../keys/ob/ob63b1.flac
+#WAV2B ../keys/ob/ob63c1.flac
+#WAV2C ../keys/ob/ob65b0.flac
+#WAV2D ../keys/ob/ob65b1.flac
+#WAV2E ../keys/ob/ob65d1.flac
+#WAV2F ../keys/ob/ob68b0.flac
+#WAV2G ../keys/ob/ob68b1.flac
+#WAV2H ../keys/ob/ob68c0.flac
+#WAV2I ../keys/ob/ob68c1.flac
+#WAV2J ../keys/ob/ob70b1.flac
+#WAV2K ../keys/ob/ob70b2.flac
+#WAV2L ../keys/ob/ob70c1.flac
+#WAV2M ../keys/ob/ob70c2.flac
+#WAV2N ../keys/ob/ob72b1.flac
+#WAV2O ../keys/ob/ob72b2.flac
+#WAV2P ../keys/ob/ob73b1.flac
+#WAV2Q ../keys/ob/ob73b2.flac
+#WAV2R ../keys/ob/ob73c1.flac
+#WAV2S ../keys/ob/ob73d1.flac
+#WAV2T ../keys/ob/ob77d1.flac
+#WAV2U ../keys/ob/ob80d1.flac
+#WAV2V ../keys/cl/cl49c0.flac
+#WAV2W ../keys/cl/cl49c1.flac
+#WAV2X ../keys/cl/cl50c1.flac
+#WAV2Y ../keys/cl/cl52c1.flac
+#WAV2Z ../keys/cl/cl53b1.flac
+#WAV30 ../keys/cl/cl53d2.flac
+#WAV31 ../keys/cl/cl54b1.flac
+#WAV32 ../keys/cl/cl54c1.flac
+#WAV33 ../keys/cl/cl56b1.flac
+#WAV34 ../keys/cl/cl56d0.flac
+#WAV35 ../keys/cl/cl58b1.flac
+#WAV36 ../keys/cl/cl58c1.flac
+#WAV37 ../keys/cl/cl68d1.flac
+#WAV38 ../keys/bn/bn37c1.flac
+#WAV39 ../keys/bn/bn37d2.flac
+#WAV3A ../keys/bn/bn38c0.flac
+#WAV3B ../keys/bn/bn40c0.flac
+#WAV3C ../keys/bn/bn40c1.flac
+#WAV3D ../keys/bn/bn42c1.flac
+#WAV3E ../keys/bn/bn44c1.flac
+#WAV3F ../keys/bn/bn45c0.flac
+#WAV3G ../keys/bn/bn46c0.flac
+#WAV3H ../keys/bn/bn46c1.flac
+#WAV3I ../keys/bn/bn47c0.flac
+#WAV3J ../keys/bn/bn47c1.flac
+#WAV3K ../keys/bn/bn49c1.flac
+#WAV3L ../keys/bn/bn49d1.flac
+#WAV3M ../keys/bn/bn49d2.flac
+#WAV3N ../keys/bn/bn53b1.flac
+#WAV3O ../keys/bn/bn54c1.flac
+#WAV3P ../keys/bn/bn56b1.flac
+#WAV3Q ../keys/bn/bn56c1.flac
+#WAV3R ../keys/bn/bn58b1.flac
+#WAV3S ../keys/bn/bn61b1.flac
+#WAV3T ../keys/bn/bn61c1.flac
+#WAV3U ../keys/bn/bn63b1.flac
+#WAV3V ../keys/bn/bn63b2.flac
+#WAV3W ../keys/bn/bn65c2.flac
+#WAV3X ../keys/hr/hr50c1.flac
+#WAV3Y ../keys/hr/hr54c1.flac
+#WAV3Z ../keys/hr/hr54d2.flac
+#WAV40 ../keys/hr/hr56c1.flac
+#WAV41 ../keys/hr/hr56c2.flac
+#WAV42 ../keys/hr/hr56d2.flac
+#WAV43 ../keys/hr/hr57c1.flac
+#WAV44 ../keys/hr/hr57d1.flac
+#WAV45 ../keys/hr/hr58c1.flac
+#WAV46 ../keys/hr/hr59c1.flac
+#WAV47 ../keys/hr/hr61c1.flac
+#WAV48 ../keys/hr/hr61c2.flac
+#WAV49 ../keys/hr/hr61d2.flac
+#WAV4A ../keys/tp/tp52d1.flac
+#WAV4B ../keys/tp/tp53c1.flac
+#WAV4C ../keys/tp/tp53d1.flac
+#WAV4D ../keys/tp/tp56d2.flac
+#WAV4E ../keys/tb/tb37d2.flac
+#WAV4F ../keys/tb/tb39c1.flac
+#WAV4G ../keys/tb/tb42c1.flac
+#WAV4H ../keys/tb/tb46c1.flac
+#WAV4I ../keys/tb/tb47c1.flac
+#WAV4J ../keys/tb/tb49c1.flac
+#WAV4K ../keys/tb/tb51d2.flac
+#WAV4L ../keys/tb/tb53c1.flac
+#WAV4M ../keys/tb/tb55c1.flac
+#WAV4N ../keys/tb/tb58c1.flac
+#WAV4O ../keys/tb/tb60c2.flac
+#WAV4P ../keys/tb/tb61c1.flac
+#WAV4Q ../keys/tb/tb61c2.flac
+#WAV4R ../keys/tb/tb61d2.flac
+#WAV4S ../keys/tb/tb62c1.flac
+#WAV4T ../keys/tb/tb63c2.flac
+#WAV4U ../keys/tb/tb65d2.flac
+
+*---------------------- MAIN DATA FIELD
+
+#00102:0.5
+#00101:3B00000J
+#00101:3I000017
+#00101:2Y
+#00101:40
+#00101:18
+#00101:1H
+#00112:0K
+#00115:46
+#00118:0000001G
+#00201:3A0000003C0D1C00
+#00201:3G0000003J140000
+#00201:2X2Y
+#00201:4C40
+#00201:1C
+#00201:1K
+#00211:00000008
+#00212:0N
+#00214:4546
+#00215:00000000001E0000
+#00258:0000001K
+#00301:383F
+#00301:3E2V
+#00301:2W4A
+#00301:4B43
+#00301:401J
+#00308:00010200
+#00315:4747
+#00358:0000000000000000001K00000000000000000000000000000000000000000000
+#00401:3D39
+#00401:2W3M
+#00401:3O30
+#00401:0Y16
+#00401:4449
+#00413:00000000000000004K000000000000000000000000000000000N000N000N000N
+#00414:0000000000000000000000000Q0Q0Q0P
+#00415:48
+#00455:004D
+#00501:000000000N00000M
+#00501:000000000X00000X
+#00501:001B
+#00508:00010200
+#00513:000N000N000N000N000N000N000N000N00000000000000000000000000000000
+#00514:0Q0P0P0P0Q0P0P0P0000000000000T00
+#00518:000U
+#00555:000000000000000000000000000000000000000000000000000000000000004D0000000000000000000000000000000000000000000000000000000000000000
+#00601:0M0000000X0G0H00
+#00601:0X000000120X0N00
+#00601:0Z001B0X
+#00601:00000015
+#00613:00000000000P0000
+#00614:000U
+#00654:0U00000U00000U00
+#00701:0009
+#00701:000I
+#00701:000T
+#00701:000Y
+#00701:0013
+#00701:001C
+#00701:002D
+#00715:1C
+#00718:00000000000000000000002G2I000000
+#00753:000O
+#00754:0000000000000000000U00000000000000000000000000000000000000000000
+#00801:0T29082G
+#00801:2D0H
+#00801:000V
+#00801:0013
+#00801:002A
+#00814:0Y13000Y
+#00815:0000002A000000000000000000000000
+#00818:00000000000000000000002D0000002D
+#00853:000O0P00
+#00901:2B08
+#00901:000H
+#00901:000S
+#00901:0013
+#00901:001C
+#00901:002D
+#00908:01020000
+#00914:13
+#00918:00000000000000000000002G2I000000
+#00953:00000P000N00000N
+#01001:0A290C0Y
+#01001:0O000V2A
+#01001:0Y13
+#01001:2D2A
+#01013:00000O0I
+#01014:0U130000
+#01015:0000002A000000000000000000000028
+#01018:00000000002D0000
+#01101:06000B36
+#01101:0F31
+#01101:0R0X
+#01101:111B
+#01101:292J
+#01108:00010200
+#01112:000G
+#01113:0L
+#01114:0000000000350000
+#01119:00000000000000000000002P2R000000
+#01153:000N
+#01201:332Z32003135332Z
+#01201:000X1K000Y000000
+#01201:0016
+#01215:002G001C0000002G
+#01218:2O2M2K2O
+#01219:00000000002Q0000
+#01301:32000B36
+#01301:0000312R
+#01301:000W
+#01301:001H
+#01301:002J
+#01308:00010200
+#01311:00000403
+#01314:0000000000350000
+#01315:0000001F
+#01318:2L
+#01319:00000000000000000000002P00000000
+#01353:000N0N00
+#01401:332Z3200312P2N2Z
+#01401:2N002L001A000010
+#01401:000000001N00002G
+#01411:02010000
+#01414:19000033
+#01415:0000000000350000
+#01418:002G1P000000001M
+#01419:001Q
+#01501:32000000000000000700002F2H000000
+#01501:0Y0M
+#01501:2L34
+#01501:002C
+#01508:00010200
+#01511:09
+#01513:003N
+#01514:00000000000000000000003P3Q000000
+#01515:1L
+#01553:000N0000
+#01601:2D000000290000000V00002D0P00000S
+#01601:0000002G
+#01614:000000000000003R
+#01615:3S000000000000000000003S00000000
+#01618:00002A3U000000003V0000003V00002E
+#01619:003W0000
+#01701:3K3I
+#01701:3T
+#01708:00010200
+#01713:003X
+#01714:41
+#01801:3K3H
+#01801:0045
+#01813:0008000000000000
+#01814:400H0000
+#01815:0000000N00001D00
+#01818:000000000T00001K
+#01819:00000000000Y0000
+#01901:3D1I1R1T0E1W1Y20
+#01901:4J004I22
+#01901:4L0K
+#01901:4P0R
+#01901:1O4M
+#01901:2T4S
+#01901:001U
+#01901:001Z
+#01908:00010200
+#01911:0005
+#01914:0000003Y
+#01915:004F
+#01919:001R1U1V00210024
+#01954:3Z000000000000000000000000000000003Z0000000000000000000000000000
+#02001:0E0H
+#02001:4J4H
+#02001:4L0N
+#02001:4P4L
+#02001:1S
+#02001:2U
+#02001:23
+#02001:25
+#02011:0508
+#02015:004S
+#02054:42000042
+#02101:4G4F
+#02101:3L
+#02101:4N
+#02101:27
+#02108:00030405
+#02114:0000004O
+#02115:4Q4T
+#02201:4E0P0P0P0P0P0P0P0P0P0P0P0P0P0000
+#02201:0P
+#02201:4R
+#02201:37
+#02201:2S
+#02201:1X
+#02208:06070809
+#02213:000N000N000N000N000N000N000N000N000N000N000N000N000N000N00000000
+#02258:4U00004U
+#02301:2S
+#02301:26
+#02308:0A020000
+#02313:0O

@@ -17,7 +17,7 @@ function addChart(text,key,group,getter){
 }
 async function loadBuiltin(){
  try{
-  const getter=name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null));
+  const getter=name=>getBuf('b:'+name,()=>fetch(keyURL(name)).then(r=>r.ok?r.arrayBuffer():null));
   // 目録 (data/catalog.json、tools/make_catalog.js) があれば、起動時はそれだけを読み、譜面の本体は選んだときに読む
   const cat=await fetch('data/catalog.json').then(r=>r.ok?r.json():null).catch(()=>null);
   if(cat){
@@ -29,7 +29,7 @@ async function loadBuiltin(){
    return;
   }
   const idx=await (await fetch('data/index.json')).json();
-  const list=idx,texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)));
+  const list=idx,texts=await Promise.all(list.map(n=>fetch(chartURL(n)).then(r=>r.arrayBuffer()).then(decodeText)));
   list.forEach((n,i)=>addChart(texts[i],n,'収録曲',getter));
  }catch(e){loadMsg=`収録曲を読み込めませんでした。${V.t.myFiles}は「設定 → ${V.t.bmsTab}」から読み込めます。`}
 }

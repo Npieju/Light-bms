@@ -1,0 +1,206 @@
+*---------------------- HEADER FIELD
+*RAWLEVEL 4.766
+#PLAYER 1
+#GENRE CLASSIC
+#TITLE メヌエット ヘ長調
+#SUBTITLE [4KEY HYPER]
+#ARTIST W.A.モーツァルト
+#SUBARTIST K.2
+#BPM 112.0
+#PLAYLEVEL 5
+#DIFFICULTY 3
+#RANK 3
+#TOTAL 260
+#LNTYPE 1
+
+#BPM01 103.04
+#BPM02 112.0
+#BPM03 110.52
+#BPM04 107.8
+#BPM05 104.28
+#BPM06 100.12
+#BPM07 95.4
+#BPM08 90.18
+#BPM09 84.5
+#BPM0A 78.4
+#WAV01 ../keys/pf/p2b41.flac
+#WAV02 ../keys/pf/p2b43.flac
+#WAV03 ../keys/pf/p2b48.flac
+#WAV04 ../keys/pf/p3b48.flac
+#WAV05 ../keys/pf/p4b48.flac
+#WAV06 ../keys/pf/p2c48.flac
+#WAV07 ../keys/pf/p3c48.flac
+#WAV08 ../keys/pf/p3b50.flac
+#WAV09 ../keys/pf/p3c50.flac
+#WAV0A ../keys/pf/p3b52.flac
+#WAV0B ../keys/pf/p2c52.flac
+#WAV0C ../keys/pf/p3b53.flac
+#WAV0D ../keys/pf/p3c53.flac
+#WAV0E ../keys/pf/p2c54.flac
+#WAV0F ../keys/pf/p3b55.flac
+#WAV0G ../keys/pf/p3c55.flac
+#WAV0H ../keys/pf/p2b57.flac
+#WAV0I ../keys/pf/p3c57.flac
+#WAV0J ../keys/pf/p3b58.flac
+#WAV0K ../keys/pf/p4b58.flac
+#WAV0L ../keys/pf/p3c58.flac
+#WAV0M ../keys/pf/p3b60.flac
+#WAV0N ../keys/pf/p4b60.flac
+#WAV0O ../keys/pf/p3c60.flac
+#WAV0P ../keys/pf/p4c60.flac
+#WAV0Q ../keys/pf/p3b62.flac
+#WAV0R ../keys/pf/p3a64.flac
+#WAV0S ../keys/pf/p3b64.flac
+#WAV0T ../keys/pf/p4b64.flac
+#WAV0U ../keys/pf/p2c64.flac
+#WAV0V ../keys/pf/p3c64.flac
+#WAV0W ../keys/pf/p4c64.flac
+#WAV0X ../keys/pf/p2b65.flac
+#WAV0Y ../keys/pf/p3b65.flac
+#WAV0Z ../keys/pf/p4b65.flac
+#WAV10 ../keys/pf/p3c65.flac
+#WAV11 ../keys/pf/p4b66.flac
+#WAV12 ../keys/pf/p3a67.flac
+#WAV13 ../keys/pf/p3b67.flac
+#WAV14 ../keys/pf/p4b67.flac
+#WAV15 ../keys/pf/p3b69.flac
+#WAV16 ../keys/pf/p4b69.flac
+#WAV17 ../keys/pf/p4c69.flac
+#WAV18 ../keys/pf/p4a70.flac
+#WAV19 ../keys/pf/p3b70.flac
+#WAV1A ../keys/pf/p4b70.flac
+#WAV1B ../keys/pf/p3c70.flac
+#WAV1C ../keys/pf/p4c70.flac
+#WAV1D ../keys/pf/p4a72.flac
+#WAV1E ../keys/pf/p3b72.flac
+#WAV1F ../keys/pf/p4b72.flac
+#WAV1G ../keys/pf/p3c72.flac
+#WAV1H ../keys/pf/p4b74.flac
+#WAV1I ../keys/pf/p3c74.flac
+#WAV1J ../keys/pf/p4c74.flac
+#WAV1K ../keys/pf/p3c75.flac
+#WAV1L ../keys/pf/p4b77.flac
+#WAV1M ../keys/pf/p4c77.flac
+#WAV1N ../keys/pf/p3b81.flac
+#WAV1O ../keys/pf/p3c81.flac
+#WAV1P ../keys/pf/p4c81.flac
+
+*---------------------- MAIN DATA FIELD
+
+#00102:0.75
+#00202:0.75
+#00302:0.75
+#00402:0.75
+#00502:0.75
+#00602:0.75
+#00702:0.75
+#00802:0.75
+#00902:0.75
+#01002:0.75
+#01102:0.75
+#01202:0.75
+#01302:0.75
+#01402:0.75
+#01502:0.75
+#01602:0.75
+#01702:0.75
+#01802:0.75
+#01902:0.75
+#02002:0.75
+#02102:0.75
+#02202:0.75
+#02302:0.75
+#02402:0.75
+#02502:0.75
+#00111:00000H
+#00112:0C1E1E
+#00113:1L
+#00114:001N00000000
+#00211:00000J
+#00212:0J
+#00213:1H191A
+#00214:001L00000000
+#00311:000004
+#00312:0N
+#00313:160Z0S
+#00314:001F00000000
+#00411:000401
+#00412:0C
+#00414:00000Y
+#00453:0T0T
+#00511:06
+#00512:0O
+#00513:000U00000000
+#00514:001313
+#00611:07
+#00612:0O
+#00613:001000000000
+#00614:001616
+#00711:050A00
+#00712:0N1A0C
+#00713:000R00000000000000
+#00714:000012000000160000
+#00811:000003
+#00812:000F13
+#00813:0M
+#00854:1616
+#00912:0E1515
+#00913:1G
+#00914:001K00000000
+#01012:0G1313
+#01013:1C
+#01014:001I00000000
+#01111:000008
+#01112:0N0Q00
+#01113:161111
+#01114:001D00000000
+#01211:000802
+#01212:0F
+#01214:000013
+#01253:1111
+#01312:0B1313
+#01313:1B
+#01314:001I00000000
+#01412:0D0Y0Y
+#01413:17
+#01414:001G00000000
+#01511:0K0004
+#01512:000M00
+#01513:140T0S
+#01514:001800000000
+#01611:000401
+#01612:0C
+#01614:00000X
+#01653:0T0T
+#01712:0I1E1E
+#01713:1M
+#01714:001O00000000
+#01812:0L
+#01813:1J1A1A
+#01814:001M00000000
+#01911:000004
+#01912:0N000S
+#01913:160Y00
+#01914:001F00000000
+#02008:000102
+#02011:09
+#02013:00000X
+#02052:0V0V
+#02112:0I1E1E
+#02113:001P00000000
+#02114:1M
+#02208:000304
+#02212:0L
+#02213:1J1A1A
+#02214:001M00000000
+#02308:050607
+#02311:000004
+#02312:0P000S
+#02313:170Z00
+#02314:001F00000000
+#02408:08090A
+#02411:000401
+#02412:0C
+#02414:00000Y
+#02453:0W0W
+#02508:02

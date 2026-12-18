@@ -18,7 +18,7 @@ const maxEx=c=>2*(c.notes?c.notes.filter(n=>n.l!=0||(c.scr&&!S.asc)).length:c._n
 const fullP=new Map();
 function full(c){
  if(!c.lazy)return Promise.resolve(c);
- if(!fullP.has(c.key))fullP.set(c.key,fetch('bms/'+encodeURIComponent(c.key)).then(r=>r.arrayBuffer()).then(b=>{
+ if(!fullP.has(c.key))fullP.set(c.key,fetch(chartURL(c.key)).then(r=>r.arrayBuffer()).then(b=>{
   const p=parseBMS(decodeText(b),/\.pms$/i.test(c.key));
   Object.assign(c,{H:p.H,notes:p.notes,bgm:p.bgm,segs:p.segs,keys:p.keys,scr:p.scr,lazy:false});return c}));
  return fullP.get(c.key);
