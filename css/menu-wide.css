@@ -1,0 +1,85 @@
+/* 選曲画面 (横・広い画面): 余った幅に譜面の情報とプレビュー。index.html から読む順番どおりに効く (順番を変えない) */
+/* ---------- 選曲画面 (横・広い画面): 余った幅に譜面の情報とプレビュー ---------- */
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+ #menu{display:grid;grid-template-rows:64px minmax(0,1fr) auto}
+ .mh{height:64px}
+ .brand{display:flex;align-items:center;gap:14px;padding:0 28px 0 max(32px,env(safe-area-inset-left));border-right:1px solid var(--line);margin:0;font:900 17px/1 var(--disp);letter-spacing:.04em}
+ .fold{flex:none;padding:0 28px;border-right:1px solid var(--line)}
+ .mh::after{content:"";flex:1;order:1}
+ .hb{order:2;padding:0 22px}
+ .hb span{display:inline}
+ .kf{order:2}.kf .all{min-width:56px;writing-mode:horizontal-tb;transform:none;padding:0 8px}.kf .kn button{min-width:44px;padding-top:15px;font-size:20px}
+ .mb{display:grid;grid-template-columns:minmax(0,1fr) minmax(540px,44%)}
+ .dt{display:grid;grid-template-columns:minmax(180px,24%) minmax(0,1fr);border-right:1px solid var(--line);min-height:0}
+ .pvw{position:relative;border-right:1px solid var(--line);min-height:0}
+ .pv{position:absolute;inset:0}
+ .pvw .lb{position:absolute;left:12px;top:10px;z-index:1;pointer-events:none}
+ .info{min-height:0;overflow-y:auto;padding:clamp(18px,3.2vh,36px) clamp(24px,3vw,56px) clamp(16px,3vh,32px) clamp(24px,2.6vw,48px);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,28px)}
+ .r2{display:flex;justify-content:space-between;gap:12px}
+ .dtt{margin:0}
+ .dtt h2{margin:0;font:800 clamp(34px,5.6vh,76px)/1.05 var(--disp);font-stretch:var(--cond);letter-spacing:-.01em;word-break:keep-all}
+ .dtt p{margin:10px 0 0;font-size:clamp(15px,1.9vh,20px);font-weight:500;display:flex;gap:14px;align-items:baseline}
+ .dtt p small{font-size:13px;color:var(--mut)}
+ .hero{display:flex;align-items:flex-end;gap:clamp(24px,3vw,56px)}
+ .big{flex:none;min-width:clamp(120px,11vw,280px);max-width:clamp(150px,15vw,300px);color:var(--dc)}
+ .big .lb{display:block;color:inherit;font-size:12px;letter-spacing:.14em}
+ .big b{display:block;margin:8px 0 6px;font-size:clamp(96px,16vh,180px);line-height:.8;font-weight:800;font-stretch:var(--num);letter-spacing:-.03em;white-space:nowrap}
+ .big b i{font-style:normal;font-size:.6em;vertical-align:.3em}
+ .tbl{flex:1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(16px,1.6vw,36px);border-top:1px solid var(--line)}
+ .tbl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:clamp(5px,.9vh,9px) 0;border-bottom:1px solid var(--line)}
+ .tbl dt{font-size:11px;font-weight:600;font-stretch:112%;letter-spacing:.1em;color:var(--mut);white-space:nowrap}
+ .tbl dd{margin:0;font-size:clamp(17px,min(2.4vh,1.5vw),24px);font-weight:700;font-stretch:70%;white-space:nowrap}
+ /* 譜面が多い曲 (4K/5K/7K で最大 6 譜面) は 2 段に折り返す */
+ .dsel{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+ .dsel button{min-width:0;height:clamp(48px,6.4vh,64px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px;text-align:left;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;color:var(--dc)}
+ .dsel button span{font-size:11px;font-weight:700;font-stretch:var(--wide);letter-spacing:.12em;white-space:nowrap}
+ .dsel button b i{font-style:normal;font-size:10px;font-weight:700;font-stretch:100%;letter-spacing:.02em;margin-left:6px;vertical-align:.2em}
+ .dsel button b{font-size:clamp(22px,3vh,28px);line-height:.9;font-weight:800;font-stretch:var(--num)}
+ .dsel button[aria-pressed=true]{background:var(--dc);color:var(--bg)}
+ .low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,3vw,48px)}
+ .hist{margin-top:10px;height:clamp(48px,9vh,96px);display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line2)}
+ .hist i{flex:1;background:var(--hist);transform-origin:50% 100%}
+ .hist i.pk{background:var(--dc)}
+ .pbt{margin:0}
+ .pbt .lb{display:block;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+ .pbt div{display:flex;justify-content:space-between;align-items:center;height:clamp(26px,3.6vh,34px);border-bottom:1px solid var(--line3);font-size:13px}
+ .pbt dt{color:var(--mut)}
+ .pbt dd{margin:0;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;font-stretch:70%}
+ .pbt dd small{font-size:inherit;color:var(--mut)}
+ .pbt dd .lp{width:6px;height:16px;background:none}.pbt dd .lp::before{height:16px;width:6px}
+ .pbt dd.ln{font-size:13px;font-stretch:var(--wide)}
+ .ls .colh{height:52px}
+ .ls .colh .lb{padding-left:24px}
+ .hc{width:52px}
+ .lp{width:24px}.lp::before{width:6px;height:60%}
+ .sr{min-height:60px}
+ .rm{padding:6px 20px}
+ .tt b{font-size:17px}.tt small{font-size:12px}
+ .lm{display:block;width:92px;flex:none;font-size:10px;font-weight:700;font-stretch:var(--wide);letter-spacing:.1em}
+ .dj{display:flex;flex-direction:column;align-items:flex-end;width:72px;flex:none;font-size:20px;font-weight:800;font-stretch:70%;line-height:1.1}
+ .dj small{font-size:12px;font-weight:500;color:var(--mut)}
+ .cl{width:52px;font-size:24px}
+ .sr.on{min-height:96px}
+ .sr.on .tt b{font-size:clamp(20px,1.8vw,28px)}
+ .sr.on .meta{display:none}
+ .sr.on .lm,.sr.on .dj,.sr.on .dj small{color:var(--selfg)!important}
+ .cred{padding:24px}
+ .mf{flex-direction:row;height:56px;padding-bottom:0}
+ .keys{display:flex;flex:1;align-items:center;gap:22px;padding:0 32px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden}
+ .keys span{display:flex;align-items:center;gap:8px}
+ .keys .kl{font-style:normal}
+ .keys .kk{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+ .keys .kk:hover kbd{background:var(--line3);color:var(--fg)}
+ .keys .kk:active kbd{transform:translateY(1px)}
+ .keys kbd{min-width:28px;height:22px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:var(--r);font:700 10px/1 var(--font);font-stretch:var(--wide);color:var(--fg)}
+ .opts{display:flex}
+ .opt{height:auto;padding:0 22px;border-left:1px solid var(--line)}
+ .opt:first-child{border-left:1px solid var(--line)}
+ .opt b{font-size:15px}
+ .acts{display:flex}
+ .auto{height:auto;border-top:0;border-left:1px solid var(--line);padding:0 24px}
+ .play{width:clamp(290px,20vw,340px);height:auto;padding:0 22px}
+}
+
+@media (min-width:900px) and (max-width:1499px) and (min-aspect-ratio:1/1){.lm{display:none!important}}
+

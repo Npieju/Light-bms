@@ -49,6 +49,15 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
     }
     await p.context().close();
   }
+  // ほかのスキン (選曲画面と設定)
+  for (const skin of ['lumen', 'classic']) {
+    const p = await page(skin, {viewport: {width: 1280, height: 800}});
+    await p.addInitScript(k => { try { const o = JSON.parse(localStorage.getItem('pf2-set') || '{}'); o.skin = k; o.skinPicked = true; localStorage.setItem('pf2-set', JSON.stringify(o)) } catch (e) {} }, skin);
+    await p.goto(URL); await p.waitForTimeout(2500);
+    await shot(p, `pc-menu-${skin}`);
+    await p.click('#setb'); await settle(p); await shot(p, `pc-settings-${skin}`);
+    await p.context().close();
+  }
   // 開発者モード (評価のボタン)
   {
     const p = await page('dev', devices['iPhone 13']);

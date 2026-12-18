@@ -22,7 +22,8 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 | 場所 | 中身 |
 | --- | --- |
-| `index.html` | ゲーム本体。CSS（約 620 行）と JS（約 1260 行、1 つの `{ … }` の中）を全部含む 1 ファイル |
+| `index.html` | ゲーム本体。HTML と JS（約 1260 行、1 つの `{ … }` の中） |
+| `css/` | 見た目。`index.html` から `base` → `menu` → `menu-wide` → `panels` → `skin-score` → `result` → `motion` の順に読む（順番で効き方が決まるので変えない）。画像は `../img/` |
 | `bms/` | 譜面 2,920 個（`<曲id>_<種類>.bms/.bme/.pms`）とキー音 FLAC 6,469 個が同じ階層に混ざっている |
 | `data/` | ゲームが読むデータ: `catalog.json`（選曲用の目録。`tools/make_catalog.js`）、`folders.json`、`index.json`（譜面の一覧）、`bgm.json`（選曲画面の BGM。`tools/make_bgm.py`） |
 | `img/` | スキンのテクスチャ、アイコン |
@@ -49,12 +50,15 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 - [x] 1. 現状をこのファイルにまとめ、写真で前後を比べる道具（`tools/ui_snapshots.js`・`ui_compare.py`）を入れる
 - [x] 2. 遊ぶためのデータ（`catalog.json`・`folders.json`・`index.json`・`bgm.json`）を `bms/` から `data/` へ
-- [ ] 3. index.html の CSS を `css/` のファイルに分ける（今の節ごと）
+- [x] 3. index.html の CSS を `css/` のファイルに分ける（今の節ごと）
 - [ ] 4. index.html の JS を `js/` の、順番に読むファイルに分ける。今は 1 つの `{ … }` の中にあり、グローバルに出すと `top`・`name`・`status` などの window の名前とぶつかるので、先に確かめる
 - [ ] 5. `bms/` を曲ごとのフォルダ（`bms/<曲id>/`）と、共通のキー音（`bms/keys/`）に分ける。譜面の `#WAV` は相対パス。譜面の key（ファイル名）は変えない
 - [ ] 6. `tools/` の整理（曲の定義と処理を分ける、点検レポートのスクリプトを入れる など）
 
 ## 決めたこと・分かったこと（新しいものを上に）
+
+- 2026-12-18: CSS は中身を並べ替えずに、元の節の切れ目でファイルに分けた（節の中身の整理はまだ）。写真は 3 つのスキンで前後同じ。
+- 2026-12-18: スキンは設定の `skinPicked` が無いと楽譜に戻される（`S.skinPicked`）。写真の道具で別のスキンを撮るときは両方入れる。
 
 - 2026-12-18: `tools/make_catalog.js` は index.html の中から `parseBMS` と `stats` の文字列を切り出して実行している（プレイヤーと数字を合わせるため）。JS を分けるとき（手順 4）は、切り出し元を分けた先のファイルに変える。
 - 2026-12-18: `data/bgm.json` のキー音の名前は `bms/` からの相対（ゲームは `'bms/'+名前` で読む）。キー音の場所を変えるとき（手順 5）は一緒に変える。
