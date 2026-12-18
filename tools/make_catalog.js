@@ -1,10 +1,12 @@
 // 選曲画面用の目録 data/catalog.json を作る (曲名・レベル・キー数・ノーツ数・BPM・密度グラフ)。
 // 起動時は目録だけを読み、譜面の本体は選んだときに読む (100 曲・600 譜面以上を起動時に全部読むと重いため)。
-// 数字がプレイヤーの表示と食い違わないよう、index.html の parseBMS と stats をそのまま使う。
+// 数字がプレイヤーの表示と食い違わないよう、ゲームの parseBMS と stats (js/ のファイル) をそのまま使う。
 // 使い方: node tools/make_catalog.js   (gen_charts.py の最後でも実行する)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// index.html が読む順番に js/ のファイルをつなげ、その中から必要な部分を切り出す
+const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = [...page.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => fs.readFileSync(path.join(ROOT, m[1]), 'utf8')).join('\n');
 function grab(startRe, endRe) {
   const a = html.search(startRe);
   if (a < 0) throw new Error('not found: ' + startRe);

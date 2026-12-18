@@ -22,7 +22,8 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 | 場所 | 中身 |
 | --- | --- |
-| `index.html` | ゲーム本体。HTML と JS（約 1260 行、1 つの `{ … }` の中） |
+| `index.html` | ゲーム本体の HTML（画面の骨組み）。CSS と JS を読む |
+| `js/` | ゲームの処理。`core` → `help` → `words` → `bms` → `audio` → `library` → `menu` → `settings` → `game` → `render` → `screens` → `input` → `boot` の順に、ふつうの `<script>`（モジュールではない）で読む。トップレベルの `const`・`function` は全ファイル共通の名前 |
 | `css/` | 見た目。`index.html` から `base` → `menu` → `menu-wide` → `panels` → `skin-score` → `result` → `motion` の順に読む（順番で効き方が決まるので変えない）。画像は `../img/` |
 | `bms/` | 譜面 2,920 個（`<曲id>_<種類>.bms/.bme/.pms`）とキー音 FLAC 6,469 個が同じ階層に混ざっている |
 | `data/` | ゲームが読むデータ: `catalog.json`（選曲用の目録。`tools/make_catalog.js`）、`folders.json`、`index.json`（譜面の一覧）、`bgm.json`（選曲画面の BGM。`tools/make_bgm.py`） |
@@ -51,16 +52,19 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 1. 現状をこのファイルにまとめ、写真で前後を比べる道具（`tools/ui_snapshots.js`・`ui_compare.py`）を入れる
 - [x] 2. 遊ぶためのデータ（`catalog.json`・`folders.json`・`index.json`・`bgm.json`）を `bms/` から `data/` へ
 - [x] 3. index.html の CSS を `css/` のファイルに分ける（今の節ごと）
-- [ ] 4. index.html の JS を `js/` の、順番に読むファイルに分ける。今は 1 つの `{ … }` の中にあり、グローバルに出すと `top`・`name`・`status` などの window の名前とぶつかるので、先に確かめる
+- [x] 4. index.html の JS を `js/` の、順番に読むファイルに分ける。今は 1 つの `{ … }` の中にあり、グローバルに出すと `top`・`name`・`status` などの window の名前とぶつかるので、先に確かめる
 - [ ] 5. `bms/` を曲ごとのフォルダ（`bms/<曲id>/`）と、共通のキー音（`bms/keys/`）に分ける。譜面の `#WAV` は相対パス。譜面の key（ファイル名）は変えない
 - [ ] 6. `tools/` の整理（曲の定義と処理を分ける、点検レポートのスクリプトを入れる など）
 
 ## 決めたこと・分かったこと（新しいものを上に）
 
+- 2026-12-18: JS は元の節の切れ目で分けた（中身の整理はまだ）。**落とし穴**: 1 つの `{ … }` の中では後ろの `function` も最初から呼べた（巻き上げ）が、ファイルを分けると、**ファイルを読んでいる最中（トップレベル）に、後ろのファイルの関数は呼べない**。`typeof f=='function'` で守っていた所は黙って飛ばされる（遊び方が空になった）。新しく書くときは、トップレベルで呼ぶ関数は前のファイルに置くか、起動後（boot）に呼ぶ。`renderHelp` は words.js の `applySkin` から起動時に呼ばれるので `js/help.js` として words.js の前に読む。
+- 2026-12-18: `tools/make_catalog.js` は index.html の `<script src>` の順に js/ のファイルをつなげて、`parseBMS` と `stats` を切り出す。
+- 2026-12-18: 写真の道具に結果画面（ハッシェマン 5鍵 を、おてほんで最後まで）を入れた。乱数と時刻を固定しているので、結果の数字も毎回同じ。
+
 - 2026-12-18: CSS は中身を並べ替えずに、元の節の切れ目でファイルに分けた（節の中身の整理はまだ）。写真は 3 つのスキンで前後同じ。
 - 2026-12-18: スキンは設定の `skinPicked` が無いと楽譜に戻される（`S.skinPicked`）。写真の道具で別のスキンを撮るときは両方入れる。
 
-- 2026-12-18: `tools/make_catalog.js` は index.html の中から `parseBMS` と `stats` の文字列を切り出して実行している（プレイヤーと数字を合わせるため）。JS を分けるとき（手順 4）は、切り出し元を分けた先のファイルに変える。
 - 2026-12-18: `data/bgm.json` のキー音の名前は `bms/` からの相対（ゲームは `'bms/'+名前` で読む）。キー音の場所を変えるとき（手順 5）は一緒に変える。
 
 - 2026-12-18: 写真の比べ方。プレビューのアニメーションは `performance.now` と `requestAnimationFrame` を止めると毎回同じ写真になる。乱数と `Date.now` も固定。

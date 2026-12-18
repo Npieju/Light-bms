@@ -58,6 +58,16 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
     await p.click('#setb'); await settle(p); await shot(p, `pc-settings-${skin}`);
     await p.context().close();
   }
+  // 結果画面: 短い曲 (約 20 秒) をおてほんで最後まで流す
+  {
+    const p = await page('result', {viewport: {width: 1280, height: 800}});
+    await p.addInitScript(() => { try { const o = JSON.parse(localStorage.getItem('pf2-set') || '{}'); o.folder = 'A'; o.sel = 'haschemann_5.bms'; localStorage.setItem('pf2-set', JSON.stringify(o)) } catch (e) {} });
+    await p.goto(URL); await p.waitForTimeout(2500);
+    await p.keyboard.press('a');
+    await p.waitForSelector('#res:not([hidden])', {timeout: 60000});
+    await p.waitForTimeout(2500); await shot(p, 'pc-result');
+    await p.context().close();
+  }
   // 開発者モード (評価のボタン)
   {
     const p = await page('dev', devices['iPhone 13']);

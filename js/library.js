@@ -1,0 +1,52 @@
+// 譜面一覧: 目録 (data/catalog.json) と譜面の読み込み。
+// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
+// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
+/* ================= 譜面一覧 ================= */
+const CH=[],files=new Map();
+function findFile(dir,name){
+ const base=(dir+name.replace(/\\/g,'/')).toLowerCase();if(files.has(base))return files.get(base);
+ const stem=base.replace(/\.[^./]+$/,'');
+ for(const e of['.wav','.ogg','.mp3','.flac','.m4a'])if(files.has(stem+e))return files.get(stem+e);
+ return null;
+}
+function addChart(text,key,group,getter){
+ const c=parseBMS(text,/\.pms$/i.test(key));if(!c.notes.length)return null;
+ c.key=key;c.group=group;c.get=getter;
+ const i=CH.findIndex(x=>x.key==key);if(i>=0)CH[i]=c;else CH.push(c);
+ return c;
+}
+async function loadBuiltin(){
+ try{
+  const getter=name=>getBuf('b:'+name,()=>fetch('bms/'+encodeURIComponent(name)).then(r=>r.ok?r.arrayBuffer():null));
+  // 目録 (data/catalog.json、tools/make_catalog.js) があれば、起動時はそれだけを読み、譜面の本体は選んだときに読む
+  const cat=await fetch('data/catalog.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(cat){
+   for(const e of cat){
+    const c={H:{...e.H,wav:{},bpmx:{},stopx:{}},keys:e.keys,scr:e.scr,notes:null,bgm:null,segs:null,
+     _st:e.st,_nk:e.nk,_ns:e.ns,lazy:true,key:e.n,group:'収録曲',fd:e.fd||[],_o:CH.length,get:getter};
+    const i=CH.findIndex(x=>x.key==c.key);if(i>=0)CH[i]=c;else CH.push(c);
+   }
+   return;
+  }
+  const idx=await (await fetch('data/index.json')).json();
+  const list=idx,texts=await Promise.all(list.map(n=>fetch('bms/'+n).then(r=>r.arrayBuffer()).then(decodeText)));
+  list.forEach((n,i)=>addChart(texts[i],n,'収録曲',getter));
+ }catch(e){loadMsg=`収録曲を読み込めませんでした。${V.t.myFiles}は「設定 → ${V.t.bmsTab}」から読み込めます。`}
+}
+let bmsMsg='';
+async function importFiles(list){
+ const bms=[];
+ for(const f of list){const p=(f.webkitRelativePath||f.name).replace(/\\/g,'/');files.set(p.toLowerCase(),f);if(/\.(bms|bme|bml|pms)$/i.test(p))bms.push({f,p})}
+ let first=null,ok=0;
+ for(const {f,p} of bms){
+  const text=decodeText(await f.arrayBuffer()),dir=p.includes('/')?p.slice(0,p.lastIndexOf('/')+1).toLowerCase():'';
+  const c=addChart(text,'u:'+hash(text)+(/\.pms$/i.test(p)?'.pms':''),'読み込んだ曲',name=>getBuf('u:'+dir+name.toLowerCase(),()=>{const f=findFile(dir,name);return f?f.arrayBuffer():Promise.resolve(null)}));
+  if(c){ok++;first=first||c}
+ }
+ if(first){S.sel=first.key;S.folder=MINE;saveS()}
+ bmsMsg=bms.length?`${ok} 譜面を読み込みました。`:`${V.t.fileKinds}が見つかりませんでした。`;
+ renderMenu();renderSet();attract();
+}
+const cur=()=>CH.find(c=>c.key==S.sel)||CH[0];
+const lvl=c=>(c.H.diff==5?'★':'☆')+(c.H.level||'?');
+

@@ -57,6 +57,7 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 | --- | --- |
 | `index.html` | ゲーム本体 |
 | `css/` | 見た目（読む順番どおりに効く） |
+| `js/` | ゲームの処理（読む順番は AGENTS.md） |
 | `bms/` | 譜面とキー音（FLAC） |
 | `data/` | ゲームが読むデータ：目録 `catalog.json`、フォルダ分け `folders.json`、譜面の一覧 `index.json`、選曲画面の BGM `bgm.json` |
 | `tools/midi_songs.py` | 曲の定義（使う区間・テンポ・パートの役割と楽器）と演奏の表情付け |
