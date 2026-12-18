@@ -336,23 +336,27 @@ def build(song, dk):
     return name, samples
 
 
-FOLDER_I = 50   # フォルダ I: 有名なピアノ曲
-FOLDER_II = 150  # フォルダ II: 残りのうち有名な順に。III はその残り
+FOLDER_I = 50   # フォルダ A-I: 判定 A の曲のうち有名なピアノ曲
+FOLDER_II = 150  # フォルダ A-II: 判定 A の残りのうち有名な順に。A-III はその残り
 
 
 def folders():
-    """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点と分類から作る。
-    I = 有名なピアノ曲 (ピアノのために書かれた曲) FOLDER_I 曲、II = 残りの曲を有名な順に FOLDER_II 曲、III = その残り。ほかに楽器の分類のフォルダ"""
+    """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点・分類・点検の判定から作る。
+    判定 (grade: 曲ごとの実装の点検で、楽器の割り当て・音域・無音のキー音・半音のぶつかりなどから付けたもの) が
+    A (破綻しにくい) の曲は A に入れ、A の中を有名な順に A-I (有名なピアノ曲 FOLDER_I 曲)・A-II (残りの FOLDER_II 曲)・A-III (その残り) に分ける。
+    B は要確認、C は危うい曲。ほかに楽器の分類のフォルダ"""
     fame = json.loads((ROOT / 'tools' / 'fame.json').read_text())
     # 隔離した曲 (fame.json の q: 再生がまともに聴けない) は Quarantine だけに入れる
     quar = [s.id for s in SONGS if fame[s.id].get('q')]
     ids = sorted((s.id for s in SONGS if s.id not in quar), key=lambda i: -fame[i]['score'])
     sub = {so.id: (so.sub, so.artist) for so in SONGS}
-    # I はピアノのために書かれた曲だけ (歌の曲、管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない)
-    one = [i for i in ids if fame[i]['cat'] == 'Piano' and not fame[i].get('song') and not re.search('ピアノ版|オルガン', sub[i][0])
+    a = [i for i in ids if fame[i].get('grade', 'A') == 'A']
+    # A-I はピアノのために書かれた曲だけ (歌の曲、管弦楽やオペラのピアノ版、オルガン曲、民謡は入れない)
+    one = [i for i in a if fame[i]['cat'] == 'Piano' and not fame[i].get('song') and not re.search('ピアノ版|オルガン', sub[i][0])
            and '民謡' not in sub[i][1]][:FOLDER_I]
-    rest = [i for i in ids if i not in one]
-    fd = {i: ['I' if i in one else 'II' if rest.index(i) < FOLDER_II else 'III', fame[i]['cat']] for i in ids}
+    rest = [i for i in a if i not in one]
+    fd = {i: ['A', 'A-I' if i in one else 'A-II' if rest.index(i) < FOLDER_II else 'A-III', fame[i]['cat']] for i in a}
+    fd.update({i: [fame[i]['grade'], fame[i]['cat']] for i in ids if i not in fd})
     fd.update({i: ['Quarantine'] for i in quar})
     (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
 

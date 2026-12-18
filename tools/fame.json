@@ -2,1798 +2,2148 @@
 "spring": {
 "score": 30054.5,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "hallelujah": {
 "score": 21916.5,
 "article": "Messiah (Handel)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "C"
 },
 "greensleeves": {
 "score": 21094.2,
 "article": "Greensleeves",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "elise": {
 "score": 19382.8,
 "article": "Für Elise",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "canon": {
 "score": 19381.0,
 "article": "Pachelbel's Canon",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "fate": {
 "score": 17605.8,
 "article": "Symphony No. 5 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "mountain": {
 "score": 17486.3,
 "article": "In the Hall of the Mountain King",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "joy": {
 "score": 16212.7,
 "article": "Ode to Joy",
 "cat": "Piano",
-"song": true
+"song": true,
+"grade": "A"
 },
 "newworld2": {
 "score": 16209.8,
 "article": "Symphony No. 9 (Dvořák)",
 "cat": "Instrumental",
-"q": "半音のぶつかり 39%"
+"q": "半音のぶつかり 39%",
+"grade": "C"
 },
 "schubertave": {
 "score": 16019.1,
 "article": "Ave Maria (Schubert)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "moonlight1": {
 "score": 15576.6,
 "article": "Piano Sonata No. 14 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "winter": {
 "score": 15027.2,
 "article": "The Four Seasons (Vivaldi)",
 "cat": "Instrumental",
-"q": "ご指摘（速いパッセージが濁る）"
+"q": "ご指摘（速いパッセージが濁る）",
+"grade": "B"
 },
 "marseillaise": {
 "score": 14224.3,
 "article": "La Marseillaise",
 "cat": "Instrumental",
 "song": true,
-"q": "ご指摘"
+"q": "ご指摘",
+"grade": "B"
 },
 "gymnopedie": {
 "score": 13664.3,
 "article": "Gymnopédies",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "miserere": {
 "score": 12374.0,
 "article": "Miserere (Allegri)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "toccata": {
 "score": 12163.6,
 "article": "Toccata and Fugue in D minor, BWV 565",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "diesirae": {
 "score": 12077.5,
 "article": "Requiem (Mozart)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "C"
 },
 "eroica": {
 "score": 12045.1,
 "article": "Symphony No. 3 (Beethoven)",
 "cat": "Instrumental",
-"q": "ご指摘（楽譜の MIDI に楽器の情報が無く、楽器を推測した）／半音のぶつかり 27%"
+"q": "ご指摘（楽譜の MIDI に楽器の情報が無く、楽器を推測した）／半音のぶつかり 27%",
+"grade": "C"
 },
 "danube": {
 "score": 11785.4,
 "article": "The Blue Danube",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sempreLibera": {
 "score": 11179.8,
 "article": "La traviata",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "deutschlandlied": {
 "score": 10392.3,
 "article": "Deutschlandlied",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "summer": {
 "score": 10018.2,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "goldberg": {
 "score": 9946.8,
 "article": "Goldberg Variations",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sym7": {
 "score": 9721.5,
 "article": "Symphony No. 7 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "wtc6": {
 "score": 9397.9,
 "article": "The Well-Tempered Clavier",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "promenade": {
 "score": 9331.4,
 "article": "Pictures at an Exhibition",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fate2": {
 "score": 8802.9,
 "article": "Symphony No. 5 (Beethoven)",
 "cat": "Instrumental",
-"q": "ご指摘（ホルン・トランペットなどの移調が楽譜に無い）"
+"q": "ご指摘（ホルン・トランペットなどの移調が楽譜に無い）",
+"grade": "C"
 },
 "nachtmusik": {
 "score": 8738.7,
 "article": "Eine kleine Nachtmusik",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "brandenburg2": {
 "score": 8409.5,
 "article": "Brandenburg Concertos",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "newworld": {
 "score": 8104.9,
 "article": "Symphony No. 9 (Dvořák)",
 "cat": "Instrumental",
-"q": "半音のぶつかり 16%"
+"q": "半音のぶつかり 16%",
+"grade": "C"
 },
 "moonlight": {
 "score": 7788.3,
 "article": "Piano Sonata No. 14 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gnossienne": {
 "score": 7678.9,
 "article": "Gnossiennes",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "entertainer": {
 "score": 7516.2,
 "article": "The Entertainer (rag)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "autumn": {
 "score": 7513.6,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "baldmountain": {
 "score": 7512.9,
 "article": "Night on Bald Mountain",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cellosuite1": {
 "score": 7028.8,
 "article": "Cello Suites (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "air": {
 "score": 6850.9,
 "article": "Air on the G String",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "gymnopedie3": {
 "score": 6832.2,
 "article": "Gymnopédies",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "pathetique2": {
 "score": 6739.7,
 "article": "Piano Sonata No. 8 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "traviata": {
 "score": 6707.9,
 "article": "La traviata",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "clairdelune": {
 "score": 6485.3,
 "article": "Suite bergamasque",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "nocturne": {
 "score": 6483.5,
 "article": "Nocturnes, Op. 9 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "starsstripes": {
 "score": 6339.5,
 "article": "The Stars and Stripes Forever",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "spring3": {
 "score": 6010.9,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "turkish": {
 "score": 6003.8,
 "article": "Piano Sonata No. 11 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "napolitan": {
 "score": 5308.9,
 "article": "Swan Lake",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "B"
 },
 "moonlight2": {
 "score": 5192.2,
 "article": "Piano Sonata No. 14 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "summer1": {
 "score": 5009.1,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "goldberg30": {
 "score": 4973.4,
 "article": "Goldberg Variations",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sym7a": {
 "score": 4860.8,
 "article": "Symphony No. 7 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "anitra": {
 "score": 4775.1,
 "article": "Peer Gynt (Grieg)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "wedding": {
 "score": 4771.3,
 "article": "Wedding March (Mendelssohn)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "wtc3": {
 "score": 4699.0,
 "article": "The Well-Tempered Clavier",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "funeral": {
 "score": 4607.9,
 "article": "Piano Sonata No. 2 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gymnopedie2": {
 "score": 4554.8,
 "article": "Gymnopédies",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "swanee": {
 "score": 4395.4,
 "article": "Old Folks at Home",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "contrapunctus1": {
 "score": 4355.8,
 "article": "The Art of Fugue",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "entracte": {
 "score": 4340.6,
 "article": "Carmen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "mapleleaf": {
 "score": 4295.0,
 "article": "Maple Leaf Rag",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "winter2": {
 "score": 4293.5,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "brandenburg5": {
 "score": 4204.8,
 "article": "Brandenburg Concertos",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "brahmslullaby": {
 "score": 4032.8,
 "article": "Wiegenlied (Brahms)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "cprelude7": {
 "score": 4016.1,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gnossienne2": {
 "score": 3839.5,
 "article": "Gnossiennes",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "chaconne": {
 "score": 3824.5,
 "article": "Partita for Violin No. 2 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "erlkonig": {
 "score": 3800.2,
 "article": "Erlkönig (Schubert)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "winter3": {
 "score": 3756.8,
 "article": "The Four Seasons (Vivaldi)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "haschemann": {
 "score": 3580.6,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cellosuite3": {
 "score": 3514.4,
 "article": "Cello Suites (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "tchvc": {
 "score": 3394.2,
 "article": "Violin Concerto (Tchaikovsky)",
 "cat": "Instrumental",
-"q": "半音のぶつかり 15%"
+"q": "半音のぶつかり 15%",
+"grade": "C"
 },
 "giselle": {
 "score": 3389.2,
 "article": "Giselle",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "pathetique3": {
 "score": 3369.8,
 "article": "Piano Sonata No. 8 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "goldberg1": {
 "score": 3315.6,
 "article": "Goldberg Variations",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ballade1": {
 "score": 3285.2,
 "article": "Ballade No. 1 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "avemaria": {
 "score": 3269.4,
 "article": "Ave Maria (Bach/Gounod)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "nocturne91": {
 "score": 3241.8,
 "article": "Nocturnes, Op. 9 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "vconcerto3": {
 "score": 3175.9,
 "article": "Violin Concerto (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "fantaisie": {
 "score": 3144.2,
 "article": "Fantaisie-Impromptu",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "pavane": {
 "score": 3134.3,
 "article": "Pavane (Fauré)",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "wtc10": {
 "score": 3132.6,
 "article": "The Well-Tempered Clavier",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "appassionata": {
 "score": 3022.8,
 "article": "Piano Sonata No. 23 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k331tema": {
 "score": 3001.9,
 "article": "Piano Sonata No. 11 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fidelio": {
 "score": 2904.9,
 "article": "Fidelio",
 "cat": "Instrumental",
-"q": "半音のぶつかり 17%"
+"q": "半音のぶつかり 17%",
+"grade": "C"
 },
 "ricercar6": {
 "score": 2871.2,
 "article": "The Musical Offering",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "brandenburg1": {
 "score": 2803.2,
 "article": "Brandenburg Concertos",
 "cat": "Instrumental",
-"q": "半音のぶつかり 17%（ヴィオリーノ・ピッコロが記譜のまま）"
+"q": "半音のぶつかり 17%（ヴィオリーノ・ピッコロが記譜のまま）",
+"grade": "C"
 },
 "quartet14": {
 "score": 2795.0,
 "article": "String Quartet No. 14 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "venetian": {
 "score": 2780.8,
 "article": "Songs Without Words",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "twinkle": {
 "score": 2768.4,
 "article": "Twelve Variations on \"Ah vous dirai-je, Maman\"",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "prelude": {
 "score": 2736.0,
 "article": "Prelude and Fugue in C major, BWV 846",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "brindisi": {
 "score": 2733.5,
 "article": "Libiamo ne' lieti calici",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k545a": {
 "score": 2645.2,
 "article": "Piano Sonata No. 16 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "wachetauf": {
 "score": 2595.9,
 "article": "Wachet auf, ruft uns die Stimme, BWV 140",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "aveverum": {
 "score": 2561.2,
 "article": "Ave verum corpus (Mozart)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "gnossienne3": {
 "score": 2559.6,
 "article": "Gnossiennes",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "forelle": {
 "score": 2484.2,
 "article": "Die Forelle",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "january": {
 "score": 2451.6,
 "article": "The Seasons (Tchaikovsky)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "aase": {
 "score": 2387.6,
 "article": "Peer Gynt (Grieg)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "hardtimes": {
 "score": 2372.2,
 "article": "Hard Times Come Again No More",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "fireworks": {
 "score": 2360.2,
 "article": "Music for the Royal Fireworks",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "wtc5": {
 "score": 2349.5,
 "article": "The Well-Tempered Clavier",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cellosuite6": {
 "score": 2342.9,
 "article": "Cello Suites (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "caprice1": {
 "score": 2327.0,
 "article": "24 Caprices for Solo Violin (Paganini)",
 "cat": "Instrumental",
-"q": "ご指摘（速いパッセージが濁る）"
+"q": "ご指摘（速いパッセージが濁る）",
+"grade": "C"
 },
 "dehvieni": {
 "score": 2285.4,
 "article": "Don Giovanni",
 "cat": "Guitar",
-"song": true
+"song": true,
+"grade": "A"
 },
 "pathetique1": {
 "score": 2246.6,
 "article": "Piano Sonata No. 8 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude4": {
 "score": 2242.2,
 "article": "Prelude, Op. 28, No. 4 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "traviatawaltz": {
 "score": 2236.0,
 "article": "La traviata",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rachcsharp": {
 "score": 2211.8,
 "article": "Prelude in C-sharp minor (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "pc3": {
 "score": 2201.3,
 "article": "Piano Concerto No. 3 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "imp903": {
 "score": 2174.2,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "nocturne93": {
 "score": 2161.2,
 "article": "Nocturnes, Op. 9 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "raindrop": {
 "score": 2136.4,
 "article": "Prelude, Op. 28, No. 15 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "kreutzer": {
 "score": 2129.9,
 "article": "Violin Sonata No. 9 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "tempest": {
 "score": 2102.2,
 "article": "Piano Sonata No. 17 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ichgrolle": {
 "score": 2055.8,
 "article": "Dichterliebe",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "sunrise": {
 "score": 2050.0,
 "article": "String Quartets, Op. 76 (Haydn)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "polonaiseg": {
 "score": 2033.5,
 "article": "Notebook for Anna Magdalena Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sym25": {
 "score": 2009.6,
 "article": "Symphony No. 25 (Mozart)",
 "cat": "Instrumental",
-"q": "半音のぶつかり 18%"
+"q": "半音のぶつかり 18%",
+"grade": "C"
 },
 "cprelude24": {
 "score": 2008.0,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k331menuet": {
 "score": 2001.2,
 "article": "Piano Sonata No. 11 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "scarlatti3": {
 "score": 1941.5,
 "article": "List of solo keyboard sonatas by Domenico Scarlatti",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "allemande1004": {
 "score": 1912.2,
 "article": "Partita for Violin No. 2 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "washingtonpost": {
 "score": 1878.2,
 "article": "The Washington Post (march)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "minute": {
 "score": 1872.3,
 "article": "Minute Waltz",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "american": {
 "score": 1834.5,
 "article": "String Quartet No. 12 (Dvořák)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "caprice24": {
 "score": 1830.4,
 "article": "Caprice No. 24 (Paganini)",
 "cat": "Instrumental",
-"q": "ご指摘（速いパッセージが濁る）"
+"q": "ご指摘（速いパッセージが濁る）",
+"grade": "B"
 },
 "midsummer5": {
 "score": 1801.3,
 "article": "A Midsummer Night's Dream (Mendelssohn)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "revolution": {
 "score": 1798.2,
 "article": "Étude Op. 10, No. 12 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "french5": {
 "score": 1795.4,
 "article": "French Suites (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "wichtige": {
 "score": 1790.3,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "arabesque": {
 "score": 1765.2,
 "article": "Two Arabesques",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bachdouble": {
 "score": 1765.0,
 "article": "Concerto for Two Violins (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "achichfuhl": {
 "score": 1692.9,
 "article": "The Magic Flute",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "zingarelle": {
 "score": 1677.0,
 "article": "La traviata",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "partita2": {
 "score": 1651.7,
 "article": "Partitas for keyboard (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata1": {
 "score": 1650.4,
 "article": "Piano Sonata No. 1 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bvc1": {
 "score": 1588.0,
 "article": "Violin Concerto (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "libertybell": {
 "score": 1544.8,
 "article": "The Liberty Bell (march)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "passacaglia": {
 "score": 1521.8,
 "article": "Passacaglia and Fugue in C minor, BWV 582",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "appassionata2": {
 "score": 1511.4,
 "article": "Piano Sonata No. 23 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k331var1": {
 "score": 1500.9,
 "article": "Piano Sonata No. 11 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "estro6": {
 "score": 1462.1,
 "article": "L'estro armonico",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "ballade4": {
 "score": 1457.9,
 "article": "Ballade No. 4 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gretchen": {
 "score": 1431.3,
 "article": "Gretchen am Spinnrade",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "intermezzo": {
 "score": 1423.2,
 "article": "Six Pieces for Piano, Op. 118 (Brahms)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sicilienne": {
 "score": 1404.1,
 "article": "Sicilienne (Fauré)",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "gondellied306": {
 "score": 1390.4,
 "article": "Songs Without Words",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gavotte": {
 "score": 1380.7,
 "article": "Partita for Violin No. 3 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "consolation": {
 "score": 1379.8,
 "article": "Consolations (Liszt)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "english2": {
 "score": 1373.3,
 "article": "English Suites (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fuga1": {
 "score": 1368.0,
 "article": "Prelude and Fugue in C major, BWV 846",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude16": {
 "score": 1338.7,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k545c": {
 "score": 1322.6,
 "article": "Piano Sonata No. 16 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "dwarfs": {
 "score": 1299.1,
 "article": "Lyric Pieces",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "heidenroslein": {
 "score": 1235.9,
 "article": "Heidenröslein",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "february": {
 "score": 1225.8,
 "article": "The Seasons (Tchaikovsky)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "musicaljoke": {
 "score": 1198.9,
 "article": "A Musical Joke",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "turkishb": {
 "score": 1195.5,
 "article": "The Ruins of Athens",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "traumerei": {
 "score": 1193.5,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "nocturne272": {
 "score": 1164.8,
 "article": "Nocturnes, Op. 27 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "caprice3": {
 "score": 1163.5,
 "article": "24 Caprices for Solo Violin (Paganini)",
 "cat": "Instrumental",
-"q": "ご指摘（速いパッセージが濁る）"
+"q": "ご指摘（速いパッセージが濁る）",
+"grade": "B"
 },
 "dissonance": {
 "score": 1159.5,
 "article": "String Quartet No. 19 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "priests": {
 "score": 1128.6,
 "article": "The Magic Flute",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "bminormass": {
 "score": 1118.4,
 "article": "Mass in B minor",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ragepenny": {
 "score": 1112.7,
 "article": "Rage Over a Lost Penny",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "imp904": {
 "score": 1087.1,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "andiemusik": {
 "score": 1078.8,
 "article": "An die Musik",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "clarinetquintet": {
 "score": 1072.5,
 "article": "Clarinet Quintet (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "kreutzer1": {
 "score": 1065.0,
 "article": "Violin Sonata No. 9 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "bvc2": {
 "score": 1058.6,
 "article": "Violin Concerto (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "wildrider": {
 "score": 1056.4,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "octet": {
 "score": 1054.8,
 "article": "Octet (Mendelssohn)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "tempest2": {
 "score": 1051.1,
 "article": "Piano Sonata No. 17 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fledermaus": {
 "score": 1032.2,
 "article": "Die Fledermaus",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "k397": {
 "score": 1031.7,
 "article": "Fantasia No. 3 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "musette": {
 "score": 1016.8,
 "article": "Notebook for Anna Magdalena Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sym25b": {
 "score": 1004.8,
 "article": "Symphony No. 25 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "cprelude3": {
 "score": 1004.0,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "widmung": {
 "score": 976.3,
 "article": "Myrthen",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "cprelude20": {
 "score": 974.1,
 "article": "Prelude, Op. 28, No. 20 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "scarlatti": {
 "score": 970.8,
 "article": "List of solo keyboard sonatas by Domenico Scarlatti",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "nocturne721": {
 "score": 951.1,
 "article": "Nocturne in E minor, Op. posth. 72 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "carasposa": {
 "score": 944.3,
 "article": "Rinaldo (opera)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "razumovsky3": {
 "score": 930.7,
 "article": "String Quartets, Op. 59 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "volkslied": {
 "score": 926.9,
 "article": "Songs Without Words",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "italian": {
 "score": 903.0,
 "article": "Italian Concerto (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "french3": {
 "score": 897.7,
 "article": "French Suites (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gluckes": {
 "score": 895.1,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "arabesque2": {
 "score": 882.6,
 "article": "Two Arabesques",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k545b": {
 "score": 881.8,
 "article": "Piano Sonata No. 16 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k457": {
 "score": 866.8,
 "article": "Piano Sonata No. 14 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "prelude999": {
 "score": 860.1,
 "article": "Prelude in C minor, BWV 999",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "deathmaiden": {
 "score": 830.8,
 "article": "Der Tod und das Mädchen",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "partita1": {
 "score": 825.8,
 "article": "Partitas for keyboard (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata1a": {
 "score": 825.2,
 "article": "Piano Sonata No. 1 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "august": {
 "score": 817.2,
 "article": "The Seasons (Tchaikovsky)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "blackkey": {
 "score": 814.6,
 "article": "Étude Op. 10, No. 5 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bayadere": {
 "score": 813.5,
 "article": "La Bayadère",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude17": {
 "score": 803.2,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sheep": {
 "score": 789.0,
 "article": "Was mir behagt, ist nur die muntre Jagd, BWV 208",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gassenhauer": {
 "score": 787.0,
 "article": "Piano Trio, Op. 11 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "sonata20b": {
 "score": 782.1,
 "article": "Piano Sonatas Nos. 19 and 20 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "caprice23": {
 "score": 775.7,
 "article": "24 Caprices for Solo Violin (Paganini)",
 "cat": "Instrumental",
-"q": "ご指摘（速いパッセージが濁る）"
+"q": "ご指摘（速いパッセージが濁る）",
+"grade": "C"
 },
 "sonata5": {
 "score": 754.2,
 "article": "Piano Sonata No. 5 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "imp902": {
 "score": 724.8,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata24b": {
 "score": 710.7,
 "article": "Piano Sonata No. 24 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bachvce": {
 "score": 701.1,
 "article": "Violin Concerto in E major (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "prelude1006": {
 "score": 690.3,
 "article": "Partita for Violin No. 3 (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "aeolian": {
 "score": 689.9,
 "article": "Étude Op. 25, No. 1 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "consolation4": {
 "score": 689.9,
 "article": "Consolations (Liszt)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rach235": {
 "score": 687.9,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bourreeem": {
 "score": 682.3,
 "article": "Lute Suite in E minor, BWV 996",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "chromatic": {
 "score": 682.1,
 "article": "Chromatic Fantasia and Fugue, BWV 903",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "coldsong": {
 "score": 681.3,
 "article": "King Arthur (opera)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "kegelstatt": {
 "score": 680.4,
 "article": "Kegelstatt Trio",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "menuet": {
 "score": 677.8,
 "article": "Notebook for Anna Magdalena Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "godsave": {
 "score": 677.3,
 "article": "God Save the King",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "burgarabesque": {
 "score": 674.1,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude6": {
 "score": 669.3,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "prelude2": {
 "score": 667.2,
 "article": "Prelude and Fugue in C minor, BWV 847",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "troldhaugen": {
 "score": 649.5,
 "article": "Lyric Pieces",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "scriabin11": {
 "score": 623.6,
 "article": "24 Preludes, Op. 11 (Scriabin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata25": {
 "score": 604.9,
 "article": "Piano Sonata No. 25 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "curiose": {
 "score": 596.8,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "siciliano": {
 "score": 583.8,
 "article": "Flute Sonata in E-flat major, BWV 1031",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "horn1": {
 "score": 581.8,
 "article": "Horn Concerto No. 1 (Mozart)",
 "cat": "Instrumental",
-"q": "楽譜の MIDI に楽器の情報が無く、楽器を推測した"
+"q": "楽譜の MIDI に楽器の情報が無く、楽器を推測した",
+"grade": "C"
 },
 "cprelude1": {
 "score": 573.7,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "quartet4": {
 "score": 548.0,
 "article": "String Quartets, Op. 18 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "impc": {
 "score": 543.6,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "horntrio": {
 "score": 539.4,
 "article": "Horn Trio (Brahms)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "caprichoarabe": {
 "score": 532.8,
 "article": "Capricho árabe",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "queennight": {
 "score": 529.6,
 "article": "Der Hölle Rache kocht in meinem Herzen",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "merrypeasant": {
 "score": 528.2,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bittendes": {
 "score": 511.5,
 "article": "Kinderszenen",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "minuetgm": {
 "score": 508.4,
 "article": "Notebook for Anna Magdalena Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude8": {
 "score": 502.0,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "aufdemwasser": {
 "score": 494.4,
 "article": "Auf dem Wasser zu singen",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "sonata6b": {
 "score": 469.7,
 "article": "Piano Sonata No. 6 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "solace": {
 "score": 462.4,
 "article": "Solace (Joplin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bethena": {
 "score": 462.2,
 "article": "Bethena",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "preludio1006": {
 "score": 460.2,
 "article": "Partita for Violin No. 3 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "consolation1": {
 "score": 459.9,
 "article": "Consolations (Liszt)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "organsonata6": {
 "score": 450.1,
 "article": "Organ Sonatas (Mendelssohn)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude10": {
 "score": 446.2,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "romance2": {
 "score": 435.8,
 "article": "Romance No. 2 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "imp1422": {
 "score": 434.9,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k457c": {
 "score": 433.4,
 "article": "Piano Sonata No. 14 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "albumblatt": {
 "score": 433.0,
 "article": "Lyric Pieces",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "wiegenlied": {
 "score": 425.0,
 "article": "Wiegenlied, D 498 (Schubert)",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "horn2": {
 "score": 420.6,
 "article": "Horn Concerto No. 2 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "ansylvia": {
 "score": 418.9,
 "article": "An Sylvia",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "haffner": {
 "score": 406.9,
 "article": "Serenade No. 7 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "C"
 },
 "minuetam": {
 "score": 406.7,
 "article": "Notebook for Anna Magdalena Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k309": {
 "score": 405.2,
 "article": "Piano Sonata No. 7 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude22": {
 "score": 401.6,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata20a": {
 "score": 391.0,
 "article": "Piano Sonatas Nos. 19 and 20 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "vsonata7": {
 "score": 381.8,
 "article": "Violin Sonata No. 7 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "sonata5a": {
 "score": 377.1,
 "article": "Piano Sonata No. 5 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "cprelude19": {
 "score": 365.1,
 "article": "Preludes (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "imp1423": {
 "score": 362.4,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "romanticpieces": {
 "score": 357.9,
 "article": "Romantic Pieces (Dvořák)",
 "cat": "Instrumental",
-"q": "半音のぶつかり 15%"
+"q": "半音のぶつかり 15%",
+"grade": "C"
 },
 "lisztballade2": {
 "score": 356.5,
 "article": "Ballade No. 2 (Liszt)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "B"
 },
 "soldiers": {
 "score": 352.1,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "gigue1006": {
 "score": 345.2,
 "article": "Partita for Violin No. 3 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "rach232": {
 "score": 344.0,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "huntquartet": {
 "score": 341.5,
 "article": "String Quartet No. 17 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "babillarde": {
 "score": 337.0,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fuga2": {
 "score": 333.6,
 "article": "Prelude and Fugue in C minor, BWV 847",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "nouvelle1": {
 "score": 327.4,
 "article": "Trois nouvelles études",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "imp1421": {
 "score": 310.6,
 "article": "Impromptus (Schubert)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "invention": {
 "score": 305.3,
 "article": "Inventions and Sinfonias (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata25c": {
 "score": 302.5,
 "article": "Piano Sonata No. 25 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "morningprayer": {
 "score": 300.0,
 "article": "Pyotr Ilyich Tchaikovsky",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "impertinence": {
 "score": 300.0,
 "article": "George Frideric Handel",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "morceau": {
 "score": 300.0,
 "article": "Camille Saint-Saëns",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "moment3": {
 "score": 300.0,
 "article": "Franz Schubert",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ichliebedich": {
 "score": 300.0,
 "article": "Edvard Grieg",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "enfantillages": {
 "score": 300.0,
 "article": "Erik Satie",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "searchlight": {
 "score": 300.0,
 "article": "Scott Joplin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "mscherzo": {
 "score": 300.0,
 "article": "Felix Mendelssohn",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "prelude45": {
 "score": 300.0,
 "article": "Frédéric Chopin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "toccata910": {
 "score": 300.0,
 "article": "Johann Sebastian Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "haydn1c": {
 "score": 300.0,
 "article": "Joseph Haydn",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "thunder": {
 "score": 300.0,
 "article": "Johann Strauss II",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "romanze282": {
 "score": 300.0,
 "article": "Robert Schumann",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "brahmswaltz10": {
 "score": 300.0,
 "article": "Johannes Brahms",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "elcapitan": {
 "score": 294.9,
 "article": "John Philip Sousa",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "k457b": {
 "score": 288.9,
 "article": "Piano Sonata No. 14 (Mozart)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "easywinners": {
 "score": 276.8,
 "article": "The Easy Winners",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "bourree1006": {
 "score": 276.1,
 "article": "Partita for Violin No. 3 (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "mazurka331": {
 "score": 272.2,
 "article": "Mazurkas, Op. 33 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rimskyetude": {
 "score": 270.6,
 "article": "Nikolai Rimsky-Korsakov",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "magnetic": {
 "score": 266.4,
 "article": "Magnetic Rag",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "melodie": {
 "score": 264.1,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "prelude544": {
 "score": 263.8,
 "article": "Prelude and Fugue in B minor, BWV 544",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "sonata19b": {
 "score": 260.7,
 "article": "Piano Sonatas Nos. 19 and 20 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "handsacross": {
 "score": 258.3,
 "article": "Hands Across the Sea (march)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "scriabin21": {
 "score": 245.3,
 "article": "Alexander Scriabin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "mazurka61": {
 "score": 236.4,
 "article": "Mazurkas, Op. 6 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rach234": {
 "score": 229.3,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "field": {
 "score": 227.9,
 "article": "John Field (composer)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "chasse": {
 "score": 224.7,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "etude109": {
 "score": 222.4,
 "article": "Étude Op. 10, No. 9 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "apresunreve": {
 "score": 221.3,
 "article": "Gabriel Fauré",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "B"
 },
 "fuga1001": {
 "score": 217.9,
 "article": "Sonatas and partitas for solo violin (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "andantek315": {
 "score": 216.9,
 "article": "Andante in C for Flute and Orchestra (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "kingcotton": {
 "score": 215.1,
 "article": "King Cotton (march)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "jagerlied": {
 "score": 211.3,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata25b": {
 "score": 201.6,
 "article": "Piano Sonata No. 25 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "sonata19a": {
 "score": 195.5,
 "article": "Piano Sonatas Nos. 19 and 20 (Beethoven)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "hornquintet": {
 "score": 194.8,
 "article": "Horn Quintet (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "clementi": {
 "score": 183.1,
 "article": "Muzio Clementi",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "originalrags": {
 "score": 182.8,
 "article": "Original Rags",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "romance1": {
 "score": 181.5,
 "article": "Romance No. 1 (Beethoven)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "marinersong": {
 "score": 176.1,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "elite": {
 "score": 175.9,
 "article": "Elite Syncopations",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rach236": {
 "score": 172.0,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "courant": {
 "score": 168.5,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "invincible": {
 "score": 164.7,
 "article": "The Invincible Eagle",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "invention4": {
 "score": 152.7,
 "article": "Inventions and Sinfonias (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "horn4": {
 "score": 151.0,
 "article": "Horn Concerto No. 4 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "sheherazade68": {
 "score": 150.9,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "hgavotte": {
 "score": 150.0,
 "article": "George Frideric Handel",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "woodensoldiers": {
 "score": 150.0,
 "article": "Pyotr Ilyich Tchaikovsky",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "marchmil": {
 "score": 150.0,
 "article": "Franz Schubert",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "littleprelude1": {
 "score": 150.0,
 "article": "Johann Sebastian Bach",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "giguek574": {
 "score": 150.0,
 "article": "Wolfgang Amadeus Mozart",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "pineapple": {
 "score": 150.0,
 "article": "Scott Joplin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "haydn1a": {
 "score": 150.0,
 "article": "Joseph Haydn",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ssromance": {
 "score": 150.0,
 "article": "Camille Saint-Saëns",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "B"
 },
 "brahms15": {
 "score": 150.0,
 "article": "Johannes Brahms",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "ifyeloveme": {
 "score": 141.7,
 "article": "If Ye Love Me",
 "cat": "Instrumental",
-"song": true
+"song": true,
+"grade": "A"
 },
 "rach231": {
 "score": 137.6,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "progres": {
 "score": 134.8,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "firstloss": {
 "score": 132.1,
 "article": "Album for the Young",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "scriabin16": {
 "score": 122.7,
 "article": "Alexander Scriabin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "tambourin": {
 "score": 120.1,
 "article": "Jean-Philippe Rameau",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "rach239": {
 "score": 114.7,
 "article": "Preludes, Op. 23 (Rachmaninoff)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "fairest": {
 "score": 113.2,
 "article": "The Fairest of the Fair",
 "cat": "Instrumental",
-"q": "半音のぶつかり 84%（移調楽器のパートが記譜のまま）"
+"q": "半音のぶつかり 84%（移調楽器のパートが記譜のまま）",
+"grade": "C"
 },
 "styrienne": {
 "score": 112.3,
 "article": "Friedrich Burgmüller",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "horn3": {
 "score": 112.2,
 "article": "Horn Concerto No. 3 (Mozart)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "A"
 },
 "berceusedolly": {
 "score": 110.7,
 "article": "Gabriel Fauré",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 },
 "presto1001": {
 "score": 109.0,
 "article": "Sonatas and partitas for solo violin (Bach)",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "waltz692": {
 "score": 103.8,
 "article": "Waltzes, Op. 69 (Chopin)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "invention8": {
 "score": 101.8,
 "article": "Inventions and Sinfonias (Bach)",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "quartettsatz": {
 "score": 100.0,
 "article": "Franz Schubert",
-"cat": "Instrumental"
+"cat": "Instrumental",
+"grade": "B"
 },
 "haydn2c": {
 "score": 100.0,
 "article": "Joseph Haydn",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "peacherine": {
 "score": 100.0,
 "article": "Scott Joplin",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "oldfrench": {
 "score": 100.0,
 "article": "Pyotr Ilyich Tchaikovsky",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "menuettk2": {
 "score": 100.0,
 "article": "Wolfgang Amadeus Mozart",
-"cat": "Piano"
+"cat": "Piano",
+"grade": "A"
 },
 "brahmswaltz3": {
 "score": 100.0,
 "article": "Johannes Brahms",
-"cat": "Guitar"
+"cat": "Guitar",
+"grade": "A"
 }
 }

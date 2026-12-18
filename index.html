@@ -805,7 +805,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'I',ls:'title+'},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'A-I',ls:'title+'},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
@@ -1165,13 +1165,16 @@ const kPref=c=>({7:4,5:3,9:2,4:1})[c.keys]||0;
 function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const x=Math.abs(dOf(c)-d);if(x<bd||x==bd&&kPref(c)>kPref(best)){bd=x;best=c}}return best}
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
-// 曲フォルダ: 収録曲は有名な順 (tools/fame.json) に I (有名なピアノ曲 50) / II (次の 150) / III (残り) と、楽器の分類
-// (鳴らす楽器で Piano / Instrumental (弦・管・オルガンなど) / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は I)
+// 曲フォルダ: 収録曲は点検の判定 (tools/fame.json の grade) で A (破綻しにくい) / B (要確認) / C (危うい) に分け、
+// A の中を有名な順に A-I (有名なピアノ曲 50) / A-II (次の 150) / A-III (残り) に分ける。ほかに楽器の分類
+// (鳴らす楽器で Piano / Instrumental (弦・管・オルガンなど) / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は A-I)
 const MINE='読み込んだ曲';
 // 開発者モード (URL に ?dev。?dev=0 で解除、ブラウザに覚える): 隔離した曲 (Quarantine) を出し、結果画面で曲の質を
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
-const FOLDERS=[['ALL'],['I'],['II'],['III'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
+const FOLDERS=[['A'],['A-I'],['A-II'],['A-III'],['B'],['C'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
+// 前のフォルダ名を覚えている人は新しいフォルダへ
+{const old={ALL:'A',I:'A-I',II:'A-II',III:'A-III'}[S.folder];if(old)S.folder=old}
 // テスターの評価 (開発者モードだけ): 楽曲そのものではなく、こちらの再生 (演奏) の品質が聴くに堪えるかを nice / ok / garbage のボタンで付けてもらい、サーバ (server/) に集める。
 // ボタンは押すたびに 1 票 (連打できる。画面には書かない)。右クリックかフリックで自分の票を 1 つ取り消す。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
 // 押した票はまとめて送り、送れなかった分はブラウザに残して次に送る。曲は曲の id (譜面のファイル名の前半) で数える。
@@ -1229,7 +1232,7 @@ function bumpRate(k,r,b,d){const n=RSUM[k]||{},q=RQ.length;
   let rs=el.querySelector('.rs');if(!rs){rs=document.createElement('span');rs.className='rs';el.append(rs)}
   rs.textContent=RATE_API?`送信待ち ${q} 件`:`サーバ未設定（${q} 件をこの端末に保存）`}
  const p=document.createElement('span');p.className='plus';p.textContent=d>0?'+1':'−1';p.style.left=(35+Math.random()*30)+'%';b.append(p);setTimeout(()=>p.remove(),650)}
-const inFoldId=(c,id)=>id==MINE?c.group!='収録曲':c.group=='収録曲'&&(id=='ALL'?!(c.fd||[]).includes('Quarantine'):(c.fd||[]).includes(id));
+const inFoldId=(c,id)=>id==MINE?c.group!='収録曲':c.group=='収録曲'&&(c.fd||[]).includes(id);
 const inFold=c=>inFoldId(c,S.folder);
 const foldName=id=>id==MINE?'Imported':id;
 function foldList(){
@@ -1294,7 +1297,7 @@ function renderMenu(scroll){
  $('kf').innerHTML=`<button class="all" data-kf="all" aria-pressed="${S.kf=='all'}">${V.t.all}<i class="kh" aria-hidden="true">0</i></button><div class="kn"><span class="lb" aria-hidden="true">${V.t.keys}</span>`
   +kl.map(k=>`<button data-kf="${k}" aria-pressed="${S.kf==k}" aria-label="${k}KEY">${k}</button>`).join('')+'</div>';
  const fl=foldList();
- if(fl.length&&!fl.some(f=>f[0]==S.folder)){S.folder=(fl.find(f=>f[0]=='I')||fl[0])[0];saveS()}
+ if(fl.length&&!fl.some(f=>f[0]==S.folder)){S.folder=(fl.find(f=>f[0]=='A-I')||fl[0])[0];saveS()}
  $('folds').innerHTML=fl.map(([id,k])=>`<option value="${esc(id)}"${id==S.folder?' selected':''}>${esc(foldName(id))}</option>`).join('');
  $('folds').disabled=fl.length<2;$('fold').classList.toggle('dis',fl.length<2);
  const groups=groupsOf();let sel=cur();

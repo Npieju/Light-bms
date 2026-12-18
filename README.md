@@ -25,7 +25,7 @@ https://npieju.github.io/Light-bms/
 
 [Mutopia Project](https://www.mutopiaproject.org/) の楽譜から、有名な順に 350 曲（有名さは英語版 Wikipedia の閲覧数で測った）。
 
-- フォルダ: I（ピアノ曲の有名な 50 曲。最初はここ）・II・III・ALL、楽器で分けた Piano・Instrumental・Guitar
+- フォルダ: 曲ごとの実装の点検で、A（破綻しにくい）・B（要確認）・C（危うい）に分けている。A の中は有名な順に A-I（ピアノ曲の有名な 50 曲。最初はここ）・A-II・A-III。ほかに楽器で分けた Piano・Instrumental・Guitar
 - 難易度: p はメロディだけ、mf はメロディとバス、f は伴奏も含めてほぼ全部の音を叩く。叩かない音は自動で鳴る
 - 各曲 2 分前後。長い曲は区間を省いてつないでいる（省いた所はサブタイトルに書いてある）
 
