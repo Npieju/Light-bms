@@ -805,10 +805,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem('pf2-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pf2-'+k,JSON.stringify(v))}catch(e){}}};
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const VIEW={pos:50,side:'L',ww:64,bw:56,sw:96,gap:2,kh:16,lift:0,sud:0,nh:14,jy:62,dim:55,beam:true,fs:true,klab:fine};
-const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'A-I',ls:'title+'},VIEW,store.get('set',{}));
+const S=Object.assign({hs:2,off:0,asc:true,sel:'',rand:'off',gauge:'normal',scroll:'bpm',skin:'score',dp:2,kf:'all',sd:-1,sdir:1,bgm:true,sfx:true,folder:'A-I',ls:'comp+'},VIEW,store.get('set',{}));
 // 自分でスキンを選んだことがなければ標準 (楽譜) にする (以前は LUMEN が標準で、設定に保存されていたため)
 if(!S.skinPicked)S.skin='score';
 // スマホ (指で触る小さな画面) では、キー数を自分で選んだことがなければ 4 鍵で絞り込んで開く
+// 曲の並びは作曲家の順が標準 (以前は曲名の順が標準で、設定に保存されていたため、自分で選んだことがなければ作曲家の順にする)
+if(!S.lsPicked)S.ls='comp+';
 if(!S.kfPicked&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)S.kf=4;
 const bests=store.get('best3',{});
 const saveS=()=>store.set('set',S);
@@ -1242,18 +1244,30 @@ function foldList(){
  return out;
 }
 // 曲のリストの並び (S.ls): 「◯ 曲」を押すたびに 作曲家 → 作曲家 (逆) → 曲名 → 曲名 (逆) → 長さ → 長さ (逆) と切り替える。
-// 曲名の順は収録曲なら目録の順 (曲名のよみの順)、手持ちの BMS は曲名の文字の順。作曲家は姓 (イニシャルの後) のよみの順
+// 曲名の順は収録曲なら目録の順 (曲名のよみの順)、手持ちの BMS は曲名の文字の順。
+// 作曲家は原語の綴りの姓の ABC 順 (曲名は和訳だが、カタカナの人名は音を写しただけなので、よみの順は使わない)。
+// 表にない人 (手持ちの BMS など) は、ラテン文字の名前ならその姓で並べ、それ以外は後ろに回す
 const LSORT=['comp+','comp-','title+','title-','len+','len-'];
 const LSN={'comp+':'composer ↑','comp-':'composer ↓','title+':'title ↑','title-':'title ↓','len+':'length ↑','len-':'length ↓'};
 const LSR={'comp+':'作曲家の順','comp-':'作曲家の逆順','title+':'曲名の順','title-':'曲名の逆順','len+':'短い順','len-':'長い順'};
-const JA=new Intl.Collator('ja');
+const JA=new Intl.Collator('ja'),EN=new Intl.Collator('en',{sensitivity:'base'});
 const surname=a=>(a||'').replace(/^.*[.．]\s*/,'');
+const COMPOSER_EN={'アダン':'Adam','スクリャービン':'Scriabin','ドヴォルザーク':'Dvořák','ヴィヴァルディ':'Vivaldi','ルージェ・ド・リール':'Rouget de Lisle',
+ 'グノー':'Gounod','サン＝サーンス':'Saint-Saëns','ドビュッシー':'Debussy','ペツォールト':'Petzold','スカルラッティ':'Scarlatti','グリーグ':'Grieg','サティ':'Satie',
+ 'ハイドン':'Haydn','シューベルト':'Schubert','ショパン':'Chopin','タレガ':'Tárrega','メンデルスゾーン':'Mendelssohn','リスト':'Liszt','ヘンデル':'Handel',
+ 'アレグリ':'Allegri','ビゼー':'Bizet','フォーレ':'Fauré','ヴェルディ':'Verdi','パーセル':'Purcell','ブルクミュラー':'Burgmüller','スーザ':'Sousa','ラモー':'Rameau',
+ 'バッハ':'Bach','シュトラウス2世':'Strauss II','パッヘルベル':'Pachelbel','フィールド':'Field','ブラームス':'Brahms','ベートーヴェン':'Beethoven','ミンクス':'Minkus',
+ 'クレメンティ':'Clementi','ムソルグスキー':'Mussorgsky','パガニーニ':'Paganini','リムスキー＝コルサコフ':'Rimsky-Korsakov','チャイコフスキー':'Tchaikovsky',
+ 'シューマン':'Schumann','フォスター':'Foster','ジョプリン':'Joplin','ラフマニノフ':'Rachmaninoff','タリス':'Tallis','モーツァルト':'Mozart'};
+// 並べるための鍵: [0=ABC で並べる / 1=後ろ, 姓, 名前全体]
+const compKey=a=>{const n=surname(a),en=COMPOSER_EN[n]||(/^[\x20-\x7e\u00c0-\u024f]+$/.test(n)&&/[A-Za-z]/.test(n)?n.replace(/^.*\s(?=\S+$)/,''):null);return en?[0,en,a||'']:[1,a||'',a||'']};
+const compCmp=(a,b)=>{const x=compKey(a),y=compKey(b);return x[0]-y[0]||(x[0]?JA:EN).compare(x[1],y[1])||EN.compare(x[2],y[2])};
 const songLen=s=>Math.max(...s.charts.map(c=>(c._st||(c.notes?stats(c):{end:0})).end||0));
 function sortSongs(songs){
- const ls=LSORT.includes(S.ls)?S.ls:'title+',dir=ls.endsWith('-')?-1:1,o=s=>s.charts[0]._o;
+ const ls=LSORT.includes(S.ls)?S.ls:'comp+',dir=ls.endsWith('-')?-1:1,o=s=>s.charts[0]._o;
  const tc=(a,b)=>o(a)!=null&&o(b)!=null?o(a)-o(b):JA.compare(a.t,b.t);
  const len=new Map(ls.startsWith('len')?songs.map(s=>[s,songLen(s)]):[]);
- songs.sort(ls.startsWith('comp')?(a,b)=>dir*(JA.compare(surname(a.a),surname(b.a))||JA.compare(a.a,b.a))||tc(a,b)
+ songs.sort(ls.startsWith('comp')?(a,b)=>dir*compCmp(a.a,b.a)||tc(a,b)
   :ls.startsWith('len')?(a,b)=>dir*(len.get(a)-len.get(b))||tc(a,b):(a,b)=>dir*tc(a,b));
 }
 function groupsOf(){
@@ -1322,8 +1336,8 @@ function renderMenu(scroll){
  if(S.sd>=0&&!cols.includes(S.sd)){S.sd=-1;saveS()}
  const arw=S.sdir>0?'↑':'↓';
  $('cnt').disabled=false;
- $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<span class="srt">${DC[S.sd].s} level ${arw}</span>`:`<span class="srt">${LSN[S.ls]||LSN['title+']}</span>`);
- $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSR[S.ls]||LSR['title+']}）。押すと並びを切り替える`);
+ $('cnt').innerHTML=V.t.songs(g.songs.length)+(S.sd>=0?`<span class="srt">${DC[S.sd].s} level ${arw}</span>`:`<span class="srt">${LSN[S.ls]||LSN['comp+']}</span>`);
+ $('cnt').setAttribute('aria-label',S.sd>=0?`${DC[S.sd].r} のレベル順（${S.sdir>0?'低い順':'高い順'}）。押すと曲の並びに戻す`:`${g.songs.length} 曲（${LSR[S.ls]||LSR['comp+']}）。押すと並びを切り替える`);
  $('colh').innerHTML=cols.map(d=>`<button class="hc${d==sd?' on':''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d==sd}">${DC[d].s}${S.sd==d?`<small aria-hidden="true">${arw}</small>`:''}</button>`).join('');
  const focused=$('songs').contains(document.activeElement);
  $('songs').innerHTML=g.songs.map(s=>{
@@ -1372,7 +1386,7 @@ $('songs').addEventListener('click',e=>{
 $('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
  if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
  S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
-$('cnt').addEventListener('click',()=>{if(S.sd>=0)S.sd=-1;else S.ls=LSORT[(LSORT.indexOf(S.ls)+1)%LSORT.length];sfx('tap');saveS();renderMenu(true)});
+$('cnt').addEventListener('click',()=>{if(S.sd>=0)S.sd=-1;else{S.ls=LSORT[(LSORT.indexOf(S.ls)+1)%LSORT.length];S.lsPicked=true}sfx('tap');saveS();renderMenu(true)});
 $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
 $('folds').onchange=e=>{S.folder=e.target.value;S.sd=-1;sfx('tap');saveS();renderMenu(true);attract();e.target.blur()};
 document.querySelector('.opts').addEventListener('click',e=>{
