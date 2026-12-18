@@ -329,10 +329,17 @@ def build(song, dk):
             else:
                 rep += 1
         last[e['lane']] = e
+    # 検査: 同じ声部の同じ高さの音が続くのに (0.6 秒以内)、別のレーンに散った箇所 (同音連打は同じレーンが自然)
+    scat, lastv = 0, {}
+    for e in sorted((e for e in ev if e['lane'] is not None), key=lambda e: (e['t'], e['m'])):
+        p = lastv.get((e['tr'], e['m']))
+        if p and 1e-6 < e['t'] - p['t'] < 0.6 and p['lane'] != e['lane']:
+            scat += 1
+        lastv[(e['tr'], e['m'])] = e
     dropped = sum(1 for e in play if e['lane'] is None)
     end_t = b2t(total_q)
     print(f'{name:16s} {int(end_t // 60)}:{int(end_t % 60):02d}  notes {notes:4d}  ☆{level:<2d} '
-          f'違う音の縦連 {jacks}  同音連打 {rep}  BGM落ち {dropped}  音 {len(samples)}')
+          f'違う音の縦連 {jacks}  同音連打 {rep}  同音の散らばり {scat}  BGM落ち {dropped}  音 {len(samples)}')
     return name, samples
 
 
