@@ -6,7 +6,7 @@
   python3 tools/ratings.py [--api URL] --apply    tools/fame.json の q (隔離) を書き換え、フォルダと目録を作り直す
 
 決め方 (票が MIN_VOTES 以上の曲だけ): garbage が票の半分以上なら隔離する (一度隔離した曲は戻さない)
---api を省くと index.html の RATE_API_DEFAULT を使う。
+--api を省くと js/config.js の RATE_API_DEFAULT (ゲームと同じ URL) を使う。
 """
 import argparse, json, re, subprocess, sys, urllib.request
 from pathlib import Path
@@ -20,9 +20,11 @@ def main():
     ap.add_argument('--api')
     ap.add_argument('--apply', action='store_true')
     a = ap.parse_args()
-    api = a.api or re.search(r"const RATE_API_DEFAULT='([^']*)'", (ROOT / 'index.html').read_text()).group(1)
+    # ゲームと同じ設定 (js/config.js) を node で import して読む
+    js = "import('./js/config.js').then(m => console.log(m.RATE_API_DEFAULT))"
+    api = a.api or subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
     if not api:
-        sys.exit('評価のサーバが決まっていません (--api URL か、index.html の RATE_API_DEFAULT)')
+        sys.exit('評価のサーバが決まっていません (--api URL か、js/config.js の RATE_API_DEFAULT)')
     req = urllib.request.Request(api.rstrip('/') + '/summary', headers={'User-Agent': 'klavierstueck-ratings/1.0'})
     summary = json.load(urllib.request.urlopen(req, timeout=30))
     fame_p = ROOT / 'tools' / 'fame.json'

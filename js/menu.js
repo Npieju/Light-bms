@@ -1,4 +1,5 @@
 // 選曲画面。
+import {RATE_API_DEFAULT} from './config.js';
 import {$, cv, esc, store, S, bests, saveS} from './core.js';
 import {GT} from './rules.js';
 import {V, DC} from './words.js';
@@ -54,7 +55,6 @@ const FOLDERS=[['A'],['A-I'],['A-II'],['A-III'],['B'],['C'],...(DEV?[['Quarantin
 // ボタンは押すたびに 1 票 (連打できる。画面には書かない)。右クリックかフリックで自分の票を 1 つ取り消す。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
 // 押した票はまとめて送り、送れなかった分はブラウザに残して次に送る。曲は曲の id (譜面のファイル名の前半) で数える。
 // Quarantine は再生 (演奏) がまともに聴けないと判断して隔離した曲 (tools/fame.json の q)。ALL などには出さない
-const RATE_API_DEFAULT='https://klavierstueck-ratings.npieju.workers.dev';  // 評価のサーバ (server/ を公開した URL)。?api=URL でも指定できる (ブラウザに覚える)
 const RATE_API=DEV?(()=>{const q=new URLSearchParams(location.search);if(q.has('api'))store.set('api',q.get('api'));return (store.get('api','')||RATE_API_DEFAULT).replace(/\/$/,'')})():'';
 const TESTER=!DEV?'':store.get('tester')||(()=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);store.set('tester',id);return id})();
 const RQ=DEV?store.get('rateq',[]):[];   // まだ送っていない票 [{song, chart, rating, where (result/pause/menu), at}]

@@ -3,7 +3,7 @@
 開発者モード（`?dev`）で遊ぶテスターが付けた、曲の再生（演奏）の品質の評価（nice / ok / garbage のボタン。押すたびに 1 票。楽曲そのものの評価ではない）を集める、Cloudflare Workers + D1 のサーバです。
 無料の範囲で動きます。
 
-公開中: `https://klavierstueck-ratings.npieju.workers.dev`（D1 のデータベース `klavierstueck-ratings`）。`index.html` の `RATE_API_DEFAULT` に設定済み。
+公開中: `https://klavierstueck-ratings.npieju.workers.dev`（D1 のデータベース `klavierstueck-ratings`）。ゲームの `js/config.js` の `RATE_API_DEFAULT` に設定済み。
 
 ## 公開の手順（最初の 1 回。済み）
 
@@ -17,7 +17,7 @@ npx wrangler secret put ADMIN_KEY                    # 全件の書き出し (/e
 npx wrangler deploy                                  # https://klavierstueck-ratings.<名前>.workers.dev が出る
 ```
 
-出てきた URL を `index.html` の `RATE_API_DEFAULT` に書いて公開します（それまでは `?dev&api=URL` で開くと使えます）。
+出てきた URL を `js/config.js` の `RATE_API_DEFAULT` に書いて公開します（それまでは `?dev&api=URL` で開くと使えます）。
 
 ## 使い方
 
