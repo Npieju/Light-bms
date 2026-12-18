@@ -1,0 +1,61 @@
+// 画面の写真を撮る (作り替えの前後で見た目が変わっていないかを比べるため)。
+// 使い方: python3 -m http.server 8767 を開いた状態で
+//   node tools/ui_snapshots.js <出力フォルダ>            写真を撮る
+//   python3 tools/ui_compare.py <前のフォルダ> <後のフォルダ>   比べる
+// 動きは止め (prefers-reduced-motion)、乱数と時刻は固定して、同じ状態なら同じ写真になるようにする。
+// プレイ中・一時停止は時間で変わるので比べず、エラーが出ないことだけを見る (写真は目で見る用)。
+const {chromium, devices} = require('playwright');
+const fs = require('fs');
+const out = process.argv[2] || 'snapshots';
+const URL = process.env.URL || 'http://localhost:8767/';
+fs.mkdirSync(out, {recursive: true});
+
+const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み前に入れる)
+  let s = 1; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const t0 = 1765000000000; Date.now = () => t0;
+  performance.now = () => 1000;  // プレビューのアニメーションを止める
+  window.requestAnimationFrame = cb => setTimeout(() => cb(1000), 16);
+};
+
+(async () => {
+  const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
+  const errs = [];
+  const page = async (name, opt) => {
+    const ctx = await b.newContext({reducedMotion: 'reduce', ...opt});
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(`${name}: ${e.message}`));
+    p.on('console', m => { if (m.type() == 'error') errs.push(`${name}: ${m.text()}`) });
+    await p.addInitScript(FIX);
+    return p;
+  };
+  const shot = (p, n) => p.screenshot({path: `${out}/${n}.png`});
+  const settle = p => p.waitForTimeout(1500);
+
+  // 選曲画面 (PC・スマホ)、設定、遊び方
+  for (const [n, opt] of [['pc', {viewport: {width: 1280, height: 800}}], ['phone', devices['iPhone 13']]]) {
+    const p = await page(n, opt);
+    await p.goto(URL); await p.waitForTimeout(2500);
+    await shot(p, `${n}-menu`);
+    await p.click('#setb'); await settle(p); await shot(p, `${n}-settings`);
+    await p.click('#setx'); await settle(p);
+    await p.click('#helpb'); await settle(p); await shot(p, `${n}-help`);
+    await p.click('#helpx'); await settle(p);
+    if (n == 'pc') {  // おてほん (自動演奏) で数秒 → 一時停止
+      await p.keyboard.press('a'); await p.waitForTimeout(4000);
+      await p.screenshot({path: `${out}/play-pc.nocompare.png`});
+      await p.keyboard.press('Escape'); await settle(p);
+      await p.screenshot({path: `${out}/pause-pc.nocompare.png`});
+    }
+    await p.context().close();
+  }
+  // 開発者モード (評価のボタン)
+  {
+    const p = await page('dev', devices['iPhone 13']);
+    await p.goto(URL + '?dev'); await p.waitForTimeout(2500);
+    await shot(p, 'phone-menu-dev');
+    await p.context().close();
+  }
+  fs.writeFileSync(`${out}/errors.txt`, errs.join('\n'));
+  console.log(errs.length ? errs.join('\n') : 'エラーなし', '→', out);
+  await b.close();
+})();
