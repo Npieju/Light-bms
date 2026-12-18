@@ -7,7 +7,7 @@
 レーン配置はビームサーチで決める。音の高さに沿った位置、旋律の上下とレーンの左右の一致、
 速い同一レーン連打 (縦連) の回避、ロングノーツ中のレーン占有を評価する。
 
-出力: bms/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, bms/index.json, tools/samples.txt
+出力: bms/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, data/index.json, data/folders.json, data/catalog.json, tools/samples.txt
 キー音 (FLAC): p<強さ0-6><長さa-d><MIDI>.flac (ピアノ)、<楽器><MIDI><長さa-d><強さ0-2>.flac (弦・オルガン)
 """
 import json, re
@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'bms'
+DATA = ROOT / 'data'  # ゲームが読むデータ (譜面の一覧・フォルダ・目録)
 # 曲は楽譜 (Mutopia Project の LilyPond ソース) から作る。曲の定義と演奏の表情付けは midi_songs.py
 import midi_songs
 MIDI_TAKE = {'N': {'mel': 0.2}, 'H': {'mel': 0.12, 'bass': (0.25, 1)},
@@ -382,7 +383,7 @@ FOLDER_II = 150  # フォルダ A-II: 判定 A の残りのうち有名な順に
 
 
 def folders():
-    """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点・分類・点検の判定から作る。
+    """曲フォルダ (data/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点・分類・点検の判定から作る。
     判定 (grade: 曲ごとの実装の点検で、楽器の割り当て・音域・無音のキー音・半音のぶつかりなどから付けたもの) が
     A (破綻しにくい) の曲は A に入れ、A の中を有名な順に A-I (有名なピアノ曲 FOLDER_I 曲)・A-II (残りの FOLDER_II 曲)・A-III (その残り) に分ける。
     B は要確認、C は危うい曲"""
@@ -399,7 +400,7 @@ def folders():
     fd = {i: ['A', 'A-I' if i in one else 'A-II' if rest.index(i) < FOLDER_II else 'A-III'] for i in a}
     fd.update({i: [fame[i]['grade']] for i in ids if i not in fd})
     fd.update({i: ['Quarantine'] for i in quar})
-    (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
+    (DATA / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
 
 
 def dks(s):
@@ -410,8 +411,9 @@ def dks(s):
 
 def main(ids):
     """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
-    最後に、全曲の譜面ファイルから一覧 (bms/index.json) と使うキー音 (tools/samples.txt) を書く"""
+    最後に、全曲の譜面ファイルから一覧 (data/index.json) と使うキー音 (tools/samples.txt) を書く"""
     OUT.mkdir(exist_ok=True)
+    DATA.mkdir(exist_ok=True)
     known = {s.id for s in SONGS}
     import os
     only = os.environ.get('ONLY')  # 例: ONLY=dD で 14KEY の譜面だけ作り直す (ほかの譜面は残す)
@@ -434,7 +436,7 @@ def main(ids):
                 missing.append(name); continue
             index.append(name)
             need |= {w.rsplit('.', 1)[0] for w in re.findall(r'#WAV\w\w (\S+)', (OUT / name).read_bytes().decode('cp932'))}
-    (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
+    (DATA / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')
     folders()

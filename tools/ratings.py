@@ -28,7 +28,7 @@ def main():
     fame_p = ROOT / 'tools' / 'fame.json'
     fame = json.loads(fame_p.read_text())
     titles = {}
-    for e in json.loads((ROOT / 'bms' / 'catalog.json').read_text()):
+    for e in json.loads((ROOT / 'data' / 'catalog.json').read_text()):
         titles.setdefault(e['n'].rsplit('_', 1)[0], e['H']['title'])
     rows, quar = [], []
     for sid, c in summary.items():
@@ -51,7 +51,7 @@ def main():
             v = summary[sid]
             fame[sid]['q'] = f"テスターの評価 (nice {v.get('nice', 0)} / ok {v.get('ok', 0)} / garbage {v.get('garbage', 0)})"
         fame_p.write_text(json.dumps(fame, ensure_ascii=False, indent=0))
-        # フォルダ (bms/folders.json) と目録 (bms/catalog.json) を作り直す (譜面は作り直さない)
+        # フォルダ (data/folders.json) と目録 (data/catalog.json) を作り直す (譜面は作り直さない)
         subprocess.run([sys.executable, str(ROOT / 'tools' / 'gen_charts.py'), '__none__'], check=True)
         print('tools/fame.json を書き換え、フォルダと目録を作り直しました')
 

@@ -2,7 +2,7 @@
 """選曲画面の BGM: E. サティ「ジムノペディ 第1番」(1888, パブリックドメイン) の音符データを作る。
 
 原典にもとづく楽譜から、音の高さと長さだけを 1 小節ずつ書き起こしたもの。
-出力: bms/bgm.json  {"title", "bpm", "beats", "notes": [[拍, MIDI ノート番号, 長さ(拍), 強さ(0-1)], ...]}
+出力: data/bgm.json  {"title", "bpm", "beats", "notes": [[拍, MIDI ノート番号, 長さ(拍), 強さ(0-1)], ...]}
 プレイヤーは収録曲と同じピアノのキー音 (bms/p*.flac) で鳴らす。
 
     python3 tools/make_bgm.py
@@ -139,7 +139,7 @@ out = {
     'bpm': BPM, 'beats': BEATS, 'length': 78 * BEATS + 3,   # 最後の和音の余韻のあと先頭に戻る
     'samples': samples, 'notes': out_notes,
 }
-path = os.path.join(os.path.dirname(__file__), '..', 'bms', 'bgm.json')
+path = os.path.join(os.path.dirname(__file__), '..', 'data', 'bgm.json')
 with open(path, 'w') as f:
     json.dump(out, f, separators=(',', ':'))
 lo = min(n[1] for n in notes); hi = max(n[1] for n in notes)

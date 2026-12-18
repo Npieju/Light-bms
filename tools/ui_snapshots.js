@@ -25,6 +25,7 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(`${name}: ${e.message}`));
     p.on('console', m => { if (m.type() == 'error') errs.push(`${name}: ${m.text()}`) });
+    p.on('response', r => { if (r.status() >= 400) errs.push(`${name}: ${r.status()} ${r.url()}`) });  // 読み込めないファイル
     await p.addInitScript(FIX);
     return p;
   };

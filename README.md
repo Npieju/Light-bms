@@ -56,7 +56,8 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 | 場所 | 中身 |
 | --- | --- |
 | `index.html` | ゲーム本体（1 ファイル） |
-| `bms/` | 譜面、キー音（FLAC）、目録 `catalog.json`、フォルダ分け `folders.json`、BGM `bgm.json` |
+| `bms/` | 譜面とキー音（FLAC） |
+| `data/` | ゲームが読むデータ：目録 `catalog.json`、フォルダ分け `folders.json`、譜面の一覧 `index.json`、選曲画面の BGM `bgm.json` |
 | `tools/midi_songs.py` | 曲の定義（使う区間・テンポ・パートの役割と楽器）と演奏の表情付け |
 | `tools/fame.json` | 曲の有名さ・楽器の分類・隔離の理由 |
 | `tools/ly/` | 元の楽譜（Mutopia の LilyPond ソース） |

@@ -1,4 +1,4 @@
-// 選曲画面用の目録 bms/catalog.json を作る (曲名・レベル・キー数・ノーツ数・BPM・密度グラフ)。
+// 選曲画面用の目録 data/catalog.json を作る (曲名・レベル・キー数・ノーツ数・BPM・密度グラフ)。
 // 起動時は目録だけを読み、譜面の本体は選んだときに読む (100 曲・600 譜面以上を起動時に全部読むと重いため)。
 // 数字がプレイヤーの表示と食い違わないよう、index.html の parseBMS と stats をそのまま使う。
 // 使い方: node tools/make_catalog.js   (gen_charts.py の最後でも実行する)
@@ -20,9 +20,9 @@ const ctx = {S: {asc: true}};
 vm.createContext(ctx);
 vm.runInContext(code + '\nthis.parseBMS=parseBMS;this.stats=stats;', ctx);
 const decode = b => { try { return new TextDecoder('utf-8', {fatal: true}).decode(b) } catch (e) { return new TextDecoder('shift_jis').decode(b) } };
-const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'bms', 'index.json'), 'utf8'));
+const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'index.json'), 'utf8'));
 // 曲フォルダ (gen_charts.py が tools/fame.json から作る)
-const fdf = path.join(ROOT, 'bms', 'folders.json');
+const fdf = path.join(ROOT, 'data', 'folders.json');
 const folders = fs.existsSync(fdf) ? JSON.parse(fs.readFileSync(fdf, 'utf8')) : {};
 const out = [];
 for (const n of list) {
@@ -34,5 +34,5 @@ for (const n of list) {
     ns: c.notes.filter(x => x.l == 0).length,
     st: {...st, end: Math.round(st.end * 100) / 100, avg: Math.round(st.avg * 1000) / 1000}});
 }
-fs.writeFileSync(path.join(ROOT, 'bms', 'catalog.json'), JSON.stringify(out));
+fs.writeFileSync(path.join(ROOT, 'data', 'catalog.json'), JSON.stringify(out));
 console.log(out.length, 'charts in catalog');
