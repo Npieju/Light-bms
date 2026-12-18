@@ -344,7 +344,7 @@ def folders():
     """曲フォルダ (bms/folders.json: 曲 id → フォルダ名の一覧) を tools/fame.json の有名さの点・分類・点検の判定から作る。
     判定 (grade: 曲ごとの実装の点検で、楽器の割り当て・音域・無音のキー音・半音のぶつかりなどから付けたもの) が
     A (破綻しにくい) の曲は A に入れ、A の中を有名な順に A-I (有名なピアノ曲 FOLDER_I 曲)・A-II (残りの FOLDER_II 曲)・A-III (その残り) に分ける。
-    B は要確認、C は危うい曲。ほかに楽器の分類のフォルダ"""
+    B は要確認、C は危うい曲"""
     fame = json.loads((ROOT / 'tools' / 'fame.json').read_text())
     # 隔離した曲 (fame.json の q: 再生がまともに聴けない) は Quarantine だけに入れる
     quar = [s.id for s in SONGS if fame[s.id].get('q')]
@@ -355,8 +355,8 @@ def folders():
     one = [i for i in a if fame[i]['cat'] == 'Piano' and not fame[i].get('song') and not re.search('ピアノ版|オルガン', sub[i][0])
            and '民謡' not in sub[i][1]][:FOLDER_I]
     rest = [i for i in a if i not in one]
-    fd = {i: ['A', 'A-I' if i in one else 'A-II' if rest.index(i) < FOLDER_II else 'A-III', fame[i]['cat']] for i in a}
-    fd.update({i: [fame[i]['grade'], fame[i]['cat']] for i in ids if i not in fd})
+    fd = {i: ['A', 'A-I' if i in one else 'A-II' if rest.index(i) < FOLDER_II else 'A-III'] for i in a}
+    fd.update({i: [fame[i]['grade']] for i in ids if i not in fd})
     fd.update({i: ['Quarantine'] for i in quar})
     (OUT / 'folders.json').write_text(json.dumps(fd, ensure_ascii=False))
 

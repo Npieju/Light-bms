@@ -1168,13 +1168,13 @@ function nearest(s,d){let best=s.charts[0],bd=99;for(const c of s.charts){const 
 // キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
 const inKf=c=>S.kf=='all'||c.keys==S.kf;
 // 曲フォルダ: 収録曲は点検の判定 (tools/fame.json の grade) で A (破綻しにくい) / B (要確認) / C (危うい) に分け、
-// A の中を有名な順に A-I (有名なピアノ曲 50) / A-II (次の 150) / A-III (残り) に分ける。ほかに楽器の分類
-// (鳴らす楽器で Piano / Instrumental (弦・管・オルガンなど) / Guitar)。手持ちの BMS は Imported。S.folder に覚える (標準は A-I)
+// A の中を有名な順に A-I (有名なピアノ曲 50) / A-II (次の 150) / A-III (残り) に分ける。
+// 手持ちの BMS は Imported。S.folder に覚える (標準は A-I。なくなったフォルダを覚えていたら A-I に戻す)
 const MINE='読み込んだ曲';
 // 開発者モード (URL に ?dev。?dev=0 で解除、ブラウザに覚える): 隔離した曲 (Quarantine) を出し、結果画面で曲の質を
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
-const FOLDERS=[['A'],['A-I'],['A-II'],['A-III'],['B'],['C'],['Piano'],['Instrumental'],['Guitar'],...(DEV?[['Quarantine']]:[])];
+const FOLDERS=[['A'],['A-I'],['A-II'],['A-III'],['B'],['C'],...(DEV?[['Quarantine']]:[])];
 // 前のフォルダ名を覚えている人は新しいフォルダへ
 {const old={ALL:'A',I:'A-I',II:'A-II',III:'A-III'}[S.folder];if(old)S.folder=old}
 // テスターの評価 (開発者モードだけ): 楽曲そのものではなく、こちらの再生 (演奏) の品質が聴くに堪えるかを nice / ok / garbage のボタンで付けてもらい、サーバ (server/) に集める。
@@ -1295,7 +1295,7 @@ function stats(c){
  return c._st={n,end,bins,bmax:Math.max(1,...bins),peak:pk,avg:n/end,ln:ns.filter(x=>x.e!=null).length,
   bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
 }
-const credH=()=>`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は README）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${V.t.myFiles}を読み込む</button></p>`;
+const credH=()=>`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${V.t.myFiles}を読み込む</button></p>`;
 let loadMsg='',curSongs=[];
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
 function select(c,keepDp){
