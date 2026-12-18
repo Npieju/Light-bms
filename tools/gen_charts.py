@@ -410,7 +410,7 @@ def dks(s):
 
 def main(ids):
     """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
-    最後に、全曲の譜面ファイルから一覧 (data/index.json) と使うキー音 (tools/samples.txt) を書く"""
+    最後に、全曲の譜面ファイルから一覧 (data/index.json: [{song, chart}]) と使うキー音 (tools/samples.txt) を書く"""
     OUT.mkdir(exist_ok=True)
     DATA.mkdir(exist_ok=True)
     known = {s.id for s in SONGS}
@@ -436,7 +436,7 @@ def main(ids):
             name = s.id + FILE[dk]
             if not chart_path(name).exists():
                 missing.append(name); continue
-            index.append(name)
+            index.append({'song': s.id, 'chart': name})
             need |= {key_name(w) for w in re.findall(r'#WAV\w\w (\S+)', chart_path(name).read_bytes().decode('cp932'))}
     (DATA / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')

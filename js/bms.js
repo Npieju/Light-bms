@@ -1,7 +1,6 @@
 // BMS パーサ (tools/make_catalog.js もここの parseBMS を使う)。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= BMS パーサ ================= */
+export {decodeText, parseBMS, hash, stats};
+
 const KEYMAP={'16':0,'11':1,'12':2,'13':3,'14':4,'15':5,'18':6,'19':7};
 // PMS (9KEY): 1〜5 列 = 11〜15、6〜9 列 = 22〜25。ロングノーツは 51〜55, 62〜65
 const PMSMAP={'11':1,'12':2,'13':3,'14':4,'15':5,'22':6,'23':7,'24':8,'25':9};
@@ -77,4 +76,13 @@ function parseBMS(text,pms){
  return {H,notes,bgm,segs,ms,keys:pms?9:dp?14:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
 }
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
-
+// 譜面の統計 (ノーツ数・長さ・密度・最大の密度・BPM の幅・TOTAL)。選曲画面と目録 (tools/make_catalog.js) で同じものを使う
+function stats(c){
+ if(c._st)return c._st;
+ const ns=c.notes,n=ns.length,end=Math.max(1,ns.reduce((m,x)=>Math.max(m,x.et??x.t),0)),B=48,bins=new Array(B).fill(0);
+ for(const x of ns)bins[Math.min(B-1,Math.floor(x.t/end*B))]++;
+ let pk=0;for(let i=0,j=0;i<n;i++){while(ns[i].t-ns[j].t>=1)j++;pk=Math.max(pk,i-j+1)}
+ const bp=c.segs.map(s=>s.bpm).filter(b=>b>0),lo=Math.round(Math.min(...bp)),hi=Math.round(Math.max(...bp));
+ return c._st={n,end,bins,bmax:Math.max(1,...bins),peak:pk,avg:n/end,ln:ns.filter(x=>x.e!=null).length,
+  bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
+}

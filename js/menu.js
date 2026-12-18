@@ -1,6 +1,16 @@
 // 選曲画面。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
+import {$, cv, esc, store, S, bests, saveS} from './core.js';
+import {GT} from './rules.js';
+import {V, DC} from './words.js';
+import {decodeText, parseBMS, stats} from './bms.js';
+import {sfx} from './audio.js';
+import {CH, loadMsg, cur, lvl} from './library.js';
+import {RN, vis, applyOpt, openSet, ADJ, openAdj} from './settings.js';
+import {G} from './game.js';
+import {attract} from './screens.js';
+import {fitTitles} from './input.js';
+export {subOf, full, MINE, DEV, RATE_API, RQ, showRate, sendRates, loadSum, renderMenu, placeCanvas, moveSong, moveDiff, initMenu};
+
 /* ================= 選曲画面 =================
    1 曲 = 1 行。行の右に難易度ごとのレベルを列で並べ、列の見出しで難易度を切り替える。
    広い画面では左に選んだ譜面の情報と、キャンバスのデモ (プレビュー) を出す。 */
@@ -18,7 +28,7 @@ const maxEx=c=>2*(c.notes?c.notes.filter(n=>n.l!=0||(c.scr&&!S.asc)).length:c._n
 const fullP=new Map();
 function full(c){
  if(!c.lazy)return Promise.resolve(c);
- if(!fullP.has(c.key))fullP.set(c.key,fetch(chartURL(c.key)).then(r=>r.arrayBuffer()).then(b=>{
+ if(!fullP.has(c.key))fullP.set(c.key,fetch(c.path).then(r=>r.arrayBuffer()).then(b=>{
   const p=parseBMS(decodeText(b),/\.pms$/i.test(c.key));
   Object.assign(c,{H:p.H,notes:p.notes,bgm:p.bgm,segs:p.segs,keys:p.keys,scr:p.scr,lazy:false});return c}));
  return fullP.get(c.key);
@@ -40,8 +50,6 @@ const MINE='読み込んだ曲';
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
 const DEV=(()=>{const q=new URLSearchParams(location.search);if(q.has('dev')){store.set('dev',q.get('dev')!='0')}return store.get('dev',false)})();
 const FOLDERS=[['A'],['A-I'],['A-II'],['A-III'],['B'],['C'],...(DEV?[['Quarantine']]:[])];
-// 前のフォルダ名を覚えている人は新しいフォルダへ
-{const old={ALL:'A',I:'A-I',II:'A-II',III:'A-III'}[S.folder];if(old)S.folder=old}
 // テスターの評価 (開発者モードだけ): 楽曲そのものではなく、こちらの再生 (演奏) の品質が聴くに堪えるかを nice / ok / garbage のボタンで付けてもらい、サーバ (server/) に集める。
 // ボタンは押すたびに 1 票 (連打できる。画面には書かない)。右クリックかフリックで自分の票を 1 つ取り消す。結果画面・一時停止画面・選曲画面 (縦画面では選んだ曲の行の下) に出す。
 // 押した票はまとめて送り、送れなかった分はブラウザに残して次に送る。曲は曲の id (譜面のファイル名の前半) で数える。
@@ -51,14 +59,13 @@ const RATE_API=DEV?(()=>{const q=new URLSearchParams(location.search);if(q.has('
 const TESTER=!DEV?'':store.get('tester')||(()=>{const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);store.set('tester',id);return id})();
 const RQ=DEV?store.get('rateq',[]):[];   // まだ送っていない票 [{song, chart, rating, where (result/pause/menu), at}]
 let RSUM={};                         // みんなの票 (サーバの集計 + まだ届いていない自分の票)
-const rkey=c=>c.key.replace(/_[^_]*$/,'');
 const RVAL=['nice','ok','garbage'];
-function rateHTML(c){const k=rkey(c),n=RSUM[k]||{},q=RQ.length;
+function rateHTML(c){const k=c.song,n=RSUM[k]||{},q=RQ.length;
  return `<span class="rq">(debug) この再生の品質は？</span>`+RVAL.map(r=>`<button data-r="${r}">${r}<small>${n[r]||0}</small></button>`).join('')
   +(q?`<span class="rs">${RATE_API?`送信待ち ${q} 件`:`サーバ未設定（${q} 件をこの端末に保存）`}</span>`:'')}
 const RIDS=['rate','prate','drate','srate'];
 function showRate(id,c){const el=$(id);if(!el)return;el.hidden=!DEV||!c||c.group!='収録曲';if(!el.hidden){el.dataset.k=c.key;el.setAttribute('role','group');el.setAttribute('aria-label','再生の品質の評価');el.innerHTML=rateHTML(c)}}
-function refreshRates(k){for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(c&&(!k||rkey(c)==k))el.innerHTML=rateHTML(c)}}
+function refreshRates(k){for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(c&&(!k||c.song==k))el.innerHTML=rateHTML(c)}}
 let sending=false;
 async function sendRates(){if(!DEV||!RATE_API||sending||!RQ.length)return;sending=true;
  try{while(RQ.length){const batch=RQ.slice(0,50);
@@ -66,14 +73,13 @@ async function sendRates(){if(!DEV||!RATE_API||sending||!RQ.length)return;sendin
   if(!r.ok)break;RQ.splice(0,batch.length);store.set('rateq',RQ)}}catch(e){}
  sending=false;await loadSum();refreshRates()}
 let sendT=0;const sendSoon=()=>{clearTimeout(sendT);sendT=setTimeout(sendRates,800)};
-// 開発者モードではサーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す
-if(DEV&&RATE_API)setInterval(()=>{if(!document.hidden&&G.mode!='play')loadSum().then(()=>refreshRates())},30000);
+
 async function loadSum(){if(!DEV||!RATE_API)return;try{const r=await fetch(RATE_API+'/summary');if(r.ok){RSUM=await r.json();
  for(const v of RQ){const n=RSUM[v.song]=RSUM[v.song]||{};n[v.rating]=Math.max(0,(n[v.rating]||0)+(v.d||1))}}}catch(e){}}
 // 票を入れる (d=1) / 取り消す (d=-1)。取り消せるのは、この端末で入れた票 (MYV) の数まで
 const MYV=DEV?store.get('myv',{}):{};
 function vote(b,d){const box=b.closest('.rate'),c=CH.find(x=>x.key==box.dataset.k);if(!c)return;
- const k=rkey(c),r=b.dataset.r,mine=MYV[k]=MYV[k]||{};
+ const k=c.song,r=b.dataset.r,mine=MYV[k]=MYV[k]||{};
  if(d<0&&!(mine[r]>0))return;
  mine[r]=(mine[r]||0)+d;store.set('myv',MYV);
  const where=box.id=='rate'?'result':box.id=='prate'?'pause':'menu';
@@ -83,18 +89,12 @@ function vote(b,d){const box=b.closest('.rate'),c=CH.find(x=>x.key==box.dataset.
  bumpRate(k,r,b,d);sendSoon()}
 // 押す (クリック・タップ) と +1。右クリックか、ボタンの上で横にはじく (フリック) と -1
 let flicked=0;
-document.addEventListener('click',e=>{if(!DEV)return;const b=e.target.closest('.rate [data-r]');if(!b)return;e.stopPropagation();
- if(Date.now()-flicked<400)return;vote(b,1)},true);
-document.addEventListener('contextmenu',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;e.preventDefault();vote(b,-1)},true);
+
 let fl=null;
-document.addEventListener('pointerdown',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;b.classList.add('dn');
- fl=e.button==0?{b,x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
-document.addEventListener('pointerup',e=>{if(!DEV)return;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn');
- if(fl){const dx=e.clientX-fl.x,dy=e.clientY-fl.y;if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-fl.t<600){flicked=Date.now();vote(fl.b,-1)}}fl=null},true);
-document.addEventListener('pointercancel',()=>{if(!DEV)return;fl=null;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn')},true);
+
 // 連打しても押したボタンを作り直さない。数字と送信待ちの行だけ書き換える
 function bumpRate(k,r,b,d){const n=RSUM[k]||{},q=RQ.length;
- for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(!c||rkey(c)!=k)continue;
+ for(const id of RIDS){const el=$(id),c=el&&!el.hidden&&CH.find(x=>x.key==el.dataset.k);if(!c||c.song!=k)continue;
   const sm=el.querySelector(`[data-r="${r}"] small`);if(sm){sm.textContent=n[r]||0;sm.classList.remove('bump');void sm.offsetWidth;sm.classList.add('bump')}
   let rs=el.querySelector('.rs');if(!rs){rs=document.createElement('span');rs.className='rs';el.append(rs)}
   rs.textContent=RATE_API?`送信待ち ${q} 件`:`サーバ未設定（${q} 件をこの端末に保存）`}
@@ -151,15 +151,6 @@ function groupsOf(){
  return groups;
 }
 // 譜面の数字 (ノーツ数・長さ・密度など) は初回だけ数えて覚えておく
-function stats(c){
- if(c._st)return c._st;
- const ns=c.notes,n=ns.length,end=Math.max(1,ns.reduce((m,x)=>Math.max(m,x.et??x.t),0)),B=48,bins=new Array(B).fill(0);
- for(const x of ns)bins[Math.min(B-1,Math.floor(x.t/end*B))]++;
- let pk=0;for(let i=0,j=0;i<n;i++){while(ns[i].t-ns[j].t>=1)j++;pk=Math.max(pk,i-j+1)}
- const bp=c.segs.map(s=>s.bpm).filter(b=>b>0),lo=Math.round(Math.min(...bp)),hi=Math.round(Math.max(...bp));
- return c._st={n,end,bins,bmax:Math.max(1,...bins),peak:pk,avg:n/end,ln:ns.filter(x=>x.e!=null).length,
-  bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
-}
 const credH=()=>`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${V.t.myFiles}を読み込む</button></p>`;
 let curSongs=[];
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
@@ -240,29 +231,43 @@ function renderMenu(scroll){
 // 広い画面の選曲中だけ、キャンバスを左のプレビュー枠に入れる (レーンは枠の幅に収まるよう layout が縮める)
 const wideMQ=matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
 function placeCanvas(){const pv=wideMQ.matches&&!$('menu').hidden&&G.mode=='menu',host=pv?$('pv'):$('app');if(cv.parentNode!==host)host.insertBefore(cv,host.firstChild)}
-wideMQ.addEventListener('change',placeCanvas);
-$('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;S.kfPicked=true;sfx('tap',[...$('kf').querySelectorAll('button')].indexOf(b));saveS();renderMenu(true)});
-$('songs').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.act=='bms'){openSet('bms');return}
- const c=CH.find(x=>x.key==b.dataset.k);if(c)select(c,b.classList.contains('rm'));
-});
-// 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
-$('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
- if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
- S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
-$('cnt').addEventListener('click',()=>{if(S.sd>=0)S.sd=-1;else{S.ls=LSORT[(LSORT.indexOf(S.ls)+1)%LSORT.length];S.lsPicked=true}sfx('tap');saveS();renderMenu(true)});
-$('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
-$('folds').onchange=e=>{S.folder=e.target.value;S.sd=-1;sfx('tap');saveS();renderMenu(true);attract();e.target.blur()};
-document.querySelector('.opts').addEventListener('click',e=>{
- const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
- if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}
- if(o=='set'){openSet('play');return}
- sfx('open');openAdj(ADJ.indexOf(o),'menu');
-});
-// 下段のキーの案内は、押してもそのキーと同じに動く (マウスで操作できるように)
-$('keys').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(!b||!CH.length)return;const k=b.dataset.key;
- if(k=='up'||k=='down')moveSong(k=='down'?1:-1);else if(k=='left'||k=='right')moveDiff(k=='right'?1:-1);else $(k=='play'?'play':'autob').click()});
+
 function moveSong(k){const i=curSongs.findIndex(s=>s.charts.includes(cur()));if(i<0)return;select(nearest(curSongs[(i+k+curSongs.length)%curSongs.length],S.dp),true)}
 function moveDiff(k){const s=curSongs.find(s=>s.charts.includes(cur()));if(!s)return;const c=s.charts[s.charts.indexOf(cur())+k];if(c)select(c)}
 
+// 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
+function initMenu(){
+ // 開発者モードではサーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す
+ if(DEV&&RATE_API)setInterval(()=>{if(!document.hidden&&G.mode!='play')loadSum().then(()=>refreshRates())},30000);
+ document.addEventListener('click',e=>{if(!DEV)return;const b=e.target.closest('.rate [data-r]');if(!b)return;e.stopPropagation();
+  if(Date.now()-flicked<400)return;vote(b,1)},true);
+ document.addEventListener('contextmenu',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;e.preventDefault();vote(b,-1)},true);
+ document.addEventListener('pointerdown',e=>{if(!DEV)return;const b=e.target.closest&&e.target.closest('.rate [data-r]');if(!b)return;b.classList.add('dn');
+  fl=e.button==0?{b,x:e.clientX,y:e.clientY,t:Date.now()}:null},true);
+ document.addEventListener('pointerup',e=>{if(!DEV)return;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn');
+  if(fl){const dx=e.clientX-fl.x,dy=e.clientY-fl.y;if(Math.abs(dx)>=28&&Math.abs(dx)>Math.abs(dy)*1.5&&Date.now()-fl.t<600){flicked=Date.now();vote(fl.b,-1)}}fl=null},true);
+ document.addEventListener('pointercancel',()=>{if(!DEV)return;fl=null;for(const x of document.querySelectorAll('.rate .dn'))x.classList.remove('dn')},true);
+ wideMQ.addEventListener('change',placeCanvas);
+ $('kf').addEventListener('click',e=>{const b=e.target.closest('[data-kf]');if(!b)return;const v=b.dataset.kf;S.kf=v=='all'?'all':+v;S.kfPicked=true;sfx('tap',[...$('kf').querySelectorAll('button')].indexOf(b));saveS();renderMenu(true)});
+ $('songs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.act=='bms'){openSet('bms');return}
+  const c=CH.find(x=>x.key==b.dataset.k);if(c)select(c,b.classList.contains('rm'));
+ });
+ // 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
+ $('colh').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d;
+  if(S.sd===d)S.sdir=-S.sdir;else{S.sd=d;S.sdir=1}
+  S.dp=d;const s=curSongs.find(s=>s.charts.includes(cur())),c=s?nearest(s,S.dp):cur();if(c==cur())sfx('tap',d);select(c,true)});
+ $('cnt').addEventListener('click',()=>{if(S.sd>=0)S.sd=-1;else{S.ls=LSORT[(LSORT.indexOf(S.ls)+1)%LSORT.length];S.lsPicked=true}sfx('tap');saveS();renderMenu(true)});
+ $('dsel').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)select(CH.find(x=>x.key==b.dataset.k))});
+ $('folds').onchange=e=>{S.folder=e.target.value;S.sd=-1;sfx('tap');saveS();renderMenu(true);attract();e.target.blur()};
+ document.querySelector('.opts').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
+  if(o=='rand'||o=='gauge'){const ks=Object.keys(o=='rand'?RN:GT),i=(ks.indexOf(S[o])+1)%ks.length;S[o]=ks[i];sfx('tap',i);applyOpt(o);b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick');return}
+  if(o=='set'){openSet('play');return}
+  sfx('open');openAdj(ADJ.indexOf(o),'menu');
+ });
+ // 下段のキーの案内は、押してもそのキーと同じに動く (マウスで操作できるように)
+ $('keys').addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(!b||!CH.length)return;const k=b.dataset.key;
+  if(k=='up'||k=='down')moveSong(k=='down'?1:-1);else if(k=='left'||k=='right')moveDiff(k=='right'?1:-1);else $(k=='play'?'play':'autob').click()});
+}

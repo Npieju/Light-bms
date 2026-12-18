@@ -1,7 +1,12 @@
 // 描画。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= 描画 ================= */
+import {$, cv, cx, bg, S} from './core.js';
+import {V, SK, IMG} from './words.js';
+import {lvl} from './library.js';
+import {subOf} from './menu.js';
+import {vis} from './settings.js';
+import {KLAB, G, vtime, t2b, tick} from './game.js';
+export {W, HY, wOf, GAP, layout, paintBg, resetHud, frame};
+
 // 画面の寸法 (layout で決める): キャンバスの幅・高さ・画素の倍率、判定線の高さ、鍵盤の高さ、レーン全体の左端と幅
 let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
@@ -204,4 +209,3 @@ function frame(){
  // 縦画面の選曲中はキャンバスが画面の後ろに隠れるので描かない
  if(!(G.mode=='menu'&&!$('menu').hidden&&cv.parentNode===$('app')))draw();
 }
-

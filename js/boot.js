@@ -1,7 +1,13 @@
 // 起動。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= 起動 ================= */
+import {$, S} from './core.js';
+import {ac, ensureAC, buses, bgmUpdate} from './audio.js';
+import {loadBuiltin} from './library.js';
+import {DEV, sendRates, loadSum, renderMenu} from './menu.js';
+import {G} from './game.js';
+import {frame} from './render.js';
+import {attract} from './screens.js';
+export {initBoot};
+
 const boot=async d=>{
  if(d&&d.sel)S.sel=d.sel;
  requestAnimationFrame(frame);
@@ -18,5 +24,9 @@ const boot=async d=>{
  // 許されていなければ、最初の画面 (遊び方) を閉じる操作で鳴る (unlockAudio)
  try{ensureAC();buses();ac.addEventListener('statechange',()=>{if(ac.state=='running')bgmUpdate()});ac.resume().catch(()=>{});if(ac.state=='running')bgmUpdate()}catch(e){}
 };
-window.claude?.hot?.snapshot?.(()=>({sel:S.sel}));
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+
+// 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
+function initBoot(){
+ window.claude?.hot?.snapshot?.(()=>({sel:S.sel}));
+ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}

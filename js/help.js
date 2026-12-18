@@ -1,6 +1,8 @@
 // 遊び方の中身 (遊び方の画面と、起動したときの小さな画面の 3 ステップ)。
-// スキンの言葉づかいを適用するとき (words.js の applySkin) に描くので、words.js より前に読む。
-// 中で使う名前 (kName など) は呼んだときに解決される。
+import {$} from './core.js';
+import {V} from './words.js';
+export {renderHelp};
+
 function renderHelp(){
  const ds=[2,3,4].map(d=>V.ds[d]).join(' / '),row=([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`,J=V.judge,g=V.gauge;
  $('hsteps').innerHTML=$('isteps').innerHTML=`<li><b>曲を選ぶ</b></li>`

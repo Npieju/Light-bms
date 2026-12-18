@@ -1,7 +1,8 @@
 // 音: キー音の読み込みと再生、選曲画面の BGM と操作の効果音。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= 音 ================= */
+import {$, keyURL, S} from './core.js';
+import {G} from './game.js';
+export {ac, ensureAC, getBuf, snd, hush, buses, bgmUpdate, sfx, unlockAudio, initAudio};
+
 let ac=null,mst=null;
 function ensureAC(){
  if(ac)return ac;
@@ -116,10 +117,14 @@ const SFX={
  stamp:k=>{const t=ac.currentTime;if(k=='ok'||k=='fc')pianoChord(t);else click(t,.45,480,.07)},
 };
 function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
-// 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
-// iPhone の Safari は消音スイッチが入っていると Web Audio を鳴らさない。音楽の再生として扱ってもらい、消音でも鳴らす (Safari 16.4 以降)
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-function unlockAudio(){ensureAC();if(ac.state!='running'&&!(G&&G.paused))ac.resume();buses();bgmUpdate()}
-addEventListener('pointerdown',unlockAudio,{capture:true});
-addEventListener('keydown',unlockAudio,{capture:true});
 
+function unlockAudio(){ensureAC();if(ac.state!='running'&&!(G&&G.paused))ac.resume();buses();bgmUpdate()}
+
+// 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
+function initAudio(){
+ // 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
+ // iPhone の Safari は消音スイッチが入っていると Web Audio を鳴らさない。音楽の再生として扱ってもらい、消音でも鳴らす (Safari 16.4 以降)
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ addEventListener('pointerdown',unlockAudio,{capture:true});
+ addEventListener('keydown',unlockAudio,{capture:true});
+}

@@ -1,0 +1,15 @@
+{
+  "name": "klavierstueck",
+  "private": true,
+  "description": "Klavierstück の開発用の道具 (ゲーム本体は依存なしで動く)",
+  "scripts": {
+    "check": "node tools/check_js.js",
+    "snapshots": "node tools/ui_snapshots.js",
+    "catalog": "node tools/make_catalog.js"
+  },
+  "devDependencies": {
+    "eslint-scope": "^8.2.0",
+    "espree": "^10.3.0",
+    "globals": "^15.14.0"
+  }
+}

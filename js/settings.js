@@ -1,9 +1,17 @@
 // 設定。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= 設定 ================= */
+import {$, esc, VIEW, S, saveS} from './core.js';
+import {SKINS} from './skins.js';
+import {GT} from './rules.js';
+import {V, applySkin} from './words.js';
+import {bgmUpdate, sfx, unlockAudio} from './audio.js';
+import {CH, bmsMsg, clearImported, importFiles} from './library.js';
+import {DEV, RATE_API, RQ, sendRates, renderMenu, placeCanvas} from './menu.js';
+import {G} from './game.js';
+import {W, wOf, layout} from './render.js';
+import {attract, renderPause} from './screens.js';
+export {RN, vis, OPTS, renderSet, applyOpt, setKey, openSet, closeSet, ADJ, ai, openAdj, closeAdj, setAdj, closeIntro, openHelp, closeHelp, initSettings};
+
 const RN={off:'OFF',mirror:'MIRROR',random:'RANDOM',rran:'R-RANDOM',sran:'S-RANDOM'};
-const GT={aeasy:{n:'ASSIST EASY',init:20,clear:60,g:1.2,d:.6,lamp:2},easy:{n:'EASY',init:20,clear:80,g:1,d:.8,lamp:3},normal:{n:'NORMAL',init:20,clear:80,g:1,d:1,lamp:4},hard:{n:'HARD',init:100,hard:1,lamp:5},exhard:{n:'EX-HARD',init:100,hard:2,lamp:6}};
 const vis=()=>(1-S.sud/100)*2.4/S.hs;
 const OPTS=[
  {t:'play',id:'rand',get n(){return V.t.randN},get seg(){return Object.keys(RN).map(k=>[k,V.rand[k]])}},
@@ -50,21 +58,7 @@ function renderSet(){
 }
 const NOTES_OPT=['rand','asc','side'];
 function applyOpt(id){saveS();if(id=='skin')applySkin();if(id=='bgm')bgmUpdate();if(NOTES_OPT.includes(id))attract();else layout();renderMenu();if(id=='sud'||id=='hs'){const e=$('v-hs');if(e)e.textContent=OPTS[2].f(S.hs)}renderPause()}
-$('sbody').addEventListener('change',e=>{if(e.target.id=='tname'){S.tname=e.target.value.trim().slice(0,40);saveS()}});
-$('sbody').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;S[id]=+e.target.value;const o=OPTS.find(x=>x.id==id);$('v-'+id).textContent=o.f(S[id]);applyOpt(id)});
-$('sbody').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- const id=b.dataset.id,act=b.dataset.act;
- if(b.dataset.adj){openAdj(+b.dataset.adj);return}
- if(act=='adj'){openAdj(0);return}
- if(act=='rsend'){sendRates().then(()=>renderSet());return}
- if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
- if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
- if(act=='clr'){clearImported();if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
- if(act=='reset'){Object.assign(S,VIEW);renderSet();applyOpt('view')}
- if(act=='fit'){const tot=G.lanes.reduce((s,l)=>s+wOf(l),0),k=(W-S.gap*(G.lanes.length-1)-4)/tot;for(const p of['ww','bw','sw'])S[p]=Math.max(20,Math.round(S[p]*k));renderSet();applyOpt('view')}
-});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;renderSet()}});
+
 /* 設定のキー操作: ↑↓ で行を選び、←→ で値を変える (タブの行ではタブを切り替え)、ENTER / SPACE で押す、1 2 3 でタブ。
    キーで動かしている間だけ、選んでいる行に印を付ける (マウスで触ると消える) */
 let sc=0;
@@ -84,8 +78,7 @@ function setKey(e){
  if(sw){if(act||(d>0)!=(sw.getAttribute('aria-pressed')=='true'))sw.click();return true}
  if(act&&r.matches('button')){r.click();return true}
  return d!=0}
-$('set').addEventListener('pointerdown',()=>$('set').classList.remove('kbd'));
-for(const id of['fi','fd'])$(id).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+
 function openSet(t){if(t)tab=t;sc=0;sfx('open');$('menu').hidden=true;$('set').hidden=false;placeCanvas();renderSet();$('setx').focus()}
 function closeSet(){sfx('close');$('set').hidden=true;$('menu').hidden=false;renderMenu()}
 /* 画面を見ながら調整: 設定画面を閉じ、小さな浮きパネルで 1 項目ずつ変える */
@@ -114,31 +107,58 @@ function setAdj(val){
  S[o.id]=val;applyOpt(o.id);
  if(!o.seg&&!o.tog){$('aval').textContent=o.f(val);$('arng').value=val}else renderAdj();
 }
-$('actl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(o.tog?b.dataset.v=='1':b.dataset.v)});
-$('actl').addEventListener('input',e=>{if(e.target.id=='arng')setAdj(+e.target.value)});
-// スライダーを触っている間はパネルを薄くして後ろを見やすく
-$('actl').addEventListener('pointerdown',e=>{if(e.target.id=='arng')$('adj').classList.add('ghost')});
-addEventListener('pointerup',()=>$('adj').classList.remove('ghost'));addEventListener('pointercancel',()=>$('adj').classList.remove('ghost'));
+
 // −/＋ は押し続けると連続で変わる
 let rep=null;const stopRep=()=>{clearTimeout(rep);rep=null};
-$('actl').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);
- const go=(delay)=>{setAdj(S[o.id]+ +b.dataset.d*o.step);rep=setTimeout(()=>go(Math.max(40,delay*.8)),delay)};stopRep();go(380)});
-for(const ev of['pointerup','pointerleave','pointercancel'])$('actl').addEventListener(ev,stopRep);
-$('actl').addEventListener('keydown',e=>{const b=e.target.closest('[data-d]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(S[o.id]+ +b.dataset.d*o.step)}});
-$('aprev').onclick=()=>{ai=(ai+ADJ.length-1)%ADJ.length;aAt=null;renderAdj()};
-$('anext').onclick=()=>{ai=(ai+1)%ADJ.length;aAt=null;renderAdj()};
-$('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf($('adj').dataset.at)+1)%3];$('adj').dataset.at=aAt};
-$('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
-$('aok').onclick=closeAdj;
-$('setb').onclick=()=>openSet();$('setx').onclick=closeSet;
+
 // 遊び方 (選曲画面の上に重ねて出す。外側を押すか Esc で閉じる)。呼び方はスキンの言葉づかいに合わせて作る
 // 最初の画面: どこかに触れるかキーを押すと閉じる (その操作で音も鳴り始める)
 function closeIntro(){if($('intro').hidden)return;$('intro').hidden=true;unlockAudio();renderMenu()}
-$('intro').addEventListener('click',e=>{e.stopPropagation();closeIntro()});
+
 function openHelp(){sfx('open');$('help').hidden=false;$('help').querySelector('.card').scrollTop=0;$('helpx').focus()}
 function closeHelp(){sfx('close');$('help').hidden=true;$('helpb').focus()}
-$('helpb').onclick=openHelp;$('helpx').onclick=closeHelp;
-$('help').addEventListener('click',e=>{if(e.target.id=='help')closeHelp()});
-$('htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;for(const t of $('htabs').children)t.setAttribute('aria-selected',t==b);for(const d of $('help').querySelectorAll('[data-hp]'))d.hidden=d.dataset.hp!=b.dataset.ht});
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
+
+// 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
+function initSettings(){
+ $('sbody').addEventListener('change',e=>{if(e.target.id=='tname'){S.tname=e.target.value.trim().slice(0,40);saveS()}});
+ $('sbody').addEventListener('input',e=>{const id=e.target.dataset.id;if(!id)return;S[id]=+e.target.value;const o=OPTS.find(x=>x.id==id);$('v-'+id).textContent=o.f(S[id]);applyOpt(id)});
+ $('sbody').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.id,act=b.dataset.act;
+  if(b.dataset.adj){openAdj(+b.dataset.adj);return}
+  if(act=='adj'){openAdj(0);return}
+  if(act=='rsend'){sendRates().then(()=>renderSet());return}
+  if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
+  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
+  if(act=='clr'){clearImported();if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
+  if(act=='reset'){Object.assign(S,VIEW);renderSet();applyOpt('view')}
+  if(act=='fit'){const tot=G.lanes.reduce((s,l)=>s+wOf(l),0),k=(W-S.gap*(G.lanes.length-1)-4)/tot;for(const p of['ww','bw','sw'])S[p]=Math.max(20,Math.round(S[p]*k));renderSet();applyOpt('view')}
+ });
+ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;renderSet()}});
+ $('set').addEventListener('pointerdown',()=>$('set').classList.remove('kbd'));
+ for(const id of['fi','fd'])$(id).onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+ $('actl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(o.tog?b.dataset.v=='1':b.dataset.v)});
+ $('actl').addEventListener('input',e=>{if(e.target.id=='arng')setAdj(+e.target.value)});
+ // スライダーを触っている間はパネルを薄くして後ろを見やすく
+ $('actl').addEventListener('pointerdown',e=>{if(e.target.id=='arng')$('adj').classList.add('ghost')});
+ addEventListener('pointerup',()=>$('adj').classList.remove('ghost'));
+ addEventListener('pointercancel',()=>$('adj').classList.remove('ghost'));
+ $('actl').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);
+  const go=(delay)=>{setAdj(S[o.id]+ +b.dataset.d*o.step);rep=setTimeout(()=>go(Math.max(40,delay*.8)),delay)};stopRep();go(380)});
+ for(const ev of['pointerup','pointerleave','pointercancel'])$('actl').addEventListener(ev,stopRep);
+ $('actl').addEventListener('keydown',e=>{const b=e.target.closest('[data-d]');if(b&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const o=OPTS.find(x=>x.id==ADJ[ai]);setAdj(S[o.id]+ +b.dataset.d*o.step)}});
+ $('aprev').onclick=()=>{ai=(ai+ADJ.length-1)%ADJ.length;aAt=null;renderAdj()};
+ $('anext').onclick=()=>{ai=(ai+1)%ADJ.length;aAt=null;renderAdj()};
+ $('amove').onclick=()=>{const order=['top','mid','bot'];aAt=order[(order.indexOf($('adj').dataset.at)+1)%3];$('adj').dataset.at=aAt};
+ $('adef').onclick=()=>{const id=ADJ[ai];setAdj(id=='hs'?2:VIEW[id])};
+ $('aok').onclick=closeAdj;
+ $('setb').onclick=()=>openSet();
+ $('setx').onclick=closeSet;
+ $('intro').addEventListener('click',e=>{e.stopPropagation();closeIntro()});
+ $('helpb').onclick=openHelp;
+ $('helpx').onclick=closeHelp;
+ $('help').addEventListener('click',e=>{if(e.target.id=='help')closeHelp()});
+ $('htabs').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;for(const t of $('htabs').children)t.setAttribute('aria-selected',t==b);for(const d of $('help').querySelectorAll('[data-hp]'))d.hidden=d.dataset.hp!=b.dataset.ht});
+ addEventListener('dragover',e=>e.preventDefault());
+ addEventListener('drop',e=>{e.preventDefault();if(G.mode=='menu'&&e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])});
+}

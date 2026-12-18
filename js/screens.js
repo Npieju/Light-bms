@@ -1,7 +1,13 @@
 // 画面遷移。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= 画面遷移 ================= */
+import {$, S, saveS} from './core.js';
+import {V} from './words.js';
+import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
+import {cur} from './library.js';
+import {full, showRate, renderMenu, placeCanvas} from './menu.js';
+import {CODES, G, setup} from './game.js';
+import {layout, resetHud} from './render.js';
+export {attract, start, renderPause, pause, resume, initScreens};
+
 let lastMode='play';
 function attract(){
  const c=cur();if(!c||G.mode!='menu')return;
@@ -32,11 +38,19 @@ function renderPause(){
  showRate('prate',G.ch);
  $('pq').innerHTML=[['hs','ハイスピード',.25,.5,10,v=>v.toFixed(2)],['sud','SUDDEN+',5,0,80,v=>v+'%'],['lift','LIFT',5,0,50,v=>v+'%']].map(([id,n,st,lo,hi,f])=>`<div class="o t"><span>${n}　<b>${f(S[id])}</b></span><div class="btns"><button class="btn sm" data-p="${id}" data-d="${-st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を下げる">−</button><button class="btn sm" data-p="${id}" data-d="${st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を上げる">＋</button></div></div>`).join('');
 }
-$('pq').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;S[id]=Math.min(+b.dataset.hi,Math.max(+b.dataset.lo,Math.round((S[id]+ +b.dataset.d)*100)/100));saveS();layout();renderPause()});
+
 function pause(){if(G.paused||!(G.mode=='play'||G.mode=='auto'))return;G.paused=true;ac.suspend();renderPause();renderPauseKeys();$('pause').hidden=false;$('resume').focus()}
 function resume(){G.paused=false;$('pause').hidden=true;ac.resume()}
-$('play').onclick=()=>start('play');$('autob').onclick=()=>start('auto');
-$('pz').onclick=pause;$('resume').onclick=resume;
-$('retry').onclick=()=>{ac.resume();start(lastMode)};
-$('quit').onclick=toMenu;$('back').onclick=toMenu;$('again').onclick=()=>start(lastMode);
 
+// 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
+function initScreens(){
+ $('pq').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;S[id]=Math.min(+b.dataset.hi,Math.max(+b.dataset.lo,Math.round((S[id]+ +b.dataset.d)*100)/100));saveS();layout();renderPause()});
+ $('play').onclick=()=>start('play');
+ $('autob').onclick=()=>start('auto');
+ $('pz').onclick=pause;
+ $('resume').onclick=resume;
+ $('retry').onclick=()=>{ac.resume();start(lastMode)};
+ $('quit').onclick=toMenu;
+ $('back').onclick=toMenu;
+ $('again').onclick=()=>start(lastMode);
+}

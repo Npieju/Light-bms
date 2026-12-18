@@ -1,7 +1,12 @@
 // ゲーム: 判定・ゲージ・スコア。
-// index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
-// どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
-/* ================= ゲーム ================= */
+import {$, esc, store, S, bests} from './core.js';
+import {GT} from './rules.js';
+import {V, SK} from './words.js';
+import {ac, snd, hush, bgmUpdate, sfx} from './audio.js';
+import {subOf, showRate} from './menu.js';
+import {HY, layout} from './render.js';
+export {CODES, KLAB, G, setup, vtime, t2b, press, release, tick};
+
 const WIN=[.035,.075,.13,.2],RANKS=[.6,.8,1,1.25];
 const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HARD CLEAR','FULL COMBO'];
 // 14KEY は IIDX のダブルプレーと同じ並び (1P: Z S X D C F V、2P: M K , L . ; /)
@@ -147,4 +152,3 @@ function finish(){
    if(e<1)requestAnimationFrame(step);else{$('rk').textContent=rkT;$('rs').textContent=rsT}};step()}
  clearTimeout(finish.tm);finish.tm=setTimeout(()=>{if(rs.hidden||G.mode!='result')return;stp.hidden=demo;void stp.offsetWidth;if(!still)stp.classList.add('in');if(!demo)sfx('stamp',kind);$('rn').hidden=!nb},still?0:950);
 }
-

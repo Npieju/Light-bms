@@ -29,7 +29,7 @@ def main():
     fame = json.loads(fame_p.read_text())
     titles = {}
     for e in json.loads((ROOT / 'data' / 'catalog.json').read_text()):
-        titles.setdefault(e['n'].rsplit('_', 1)[0], e['H']['title'])
+        titles.setdefault(e['song'], e['H']['title'])
     rows, quar = [], []
     for sid, c in summary.items():
         if sid not in fame:
