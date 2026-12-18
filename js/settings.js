@@ -60,7 +60,7 @@ $('sbody').addEventListener('click',e=>{
  if(act=='rsend'){sendRates().then(()=>renderSet());return}
  if(id){const o=id=='skin'?SKIN_OPT:OPTS.find(x=>x.id==id);S[id]=o.tog?!S[id]:b.dataset.v;if(id=='skin'){S.skinPicked=true;applySkin()}sfx('tap');renderSet();applyOpt(id);return}
  if(act=='fi')$('fi').click();if(act=='fd')$('fd').click();
- if(act=='clr'){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg='';if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
+ if(act=='clr'){clearImported();if(!CH.some(c=>c.key==S.sel))S.sel=CH[0]?.key||'';renderMenu();renderSet();attract()}
  if(act=='reset'){Object.assign(S,VIEW);renderSet();applyOpt('view')}
  if(act=='fit'){const tot=G.lanes.reduce((s,l)=>s+wOf(l),0),k=(W-S.gap*(G.lanes.length-1)-4)/tot;for(const p of['ww','bw','sw'])S[p]=Math.max(20,Math.round(S[p]*k));renderSet();applyOpt('view')}
 });

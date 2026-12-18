@@ -161,7 +161,7 @@ function stats(c){
   bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
 }
 const credH=()=>`<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${V.t.myFiles}を読み込む</button></p>`;
-let loadMsg='',curSongs=[];
+let curSongs=[];
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
 function select(c,keepDp){
  if(!c)return;const p=cur(),same=p&&p.H.title==c.H.title&&p.H.artist==c.H.artist;

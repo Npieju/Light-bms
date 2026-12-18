@@ -3,6 +3,7 @@
 // どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
 /* ================= 譜面一覧 ================= */
 const CH=[],files=new Map();
+let loadMsg='';  // 収録曲を読み込めなかったときの知らせ (選曲画面に出す)
 function findFile(dir,name){
  const base=(dir+name.replace(/\\/g,'/')).toLowerCase();if(files.has(base))return files.get(base);
  const stem=base.replace(/\.[^./]+$/,'');
@@ -33,7 +34,9 @@ async function loadBuiltin(){
   list.forEach((n,i)=>addChart(texts[i],n,'収録曲',getter));
  }catch(e){loadMsg=`収録曲を読み込めませんでした。${V.t.myFiles}は「設定 → ${V.t.bmsTab}」から読み込めます。`}
 }
-let bmsMsg='';
+let bmsMsg='';  // 手持ちの譜面を読み込んだ結果の知らせ (設定に出す)
+// 読み込んだ (手持ちの) 譜面とファイルを消す
+function clearImported(){for(let i=CH.length-1;i>=0;i--)if(CH[i].group!='収録曲')CH.splice(i,1);files.clear();bmsMsg=''}
 async function importFiles(list){
  const bms=[];
  for(const f of list){const p=(f.webkitRelativePath||f.name).replace(/\\/g,'/');files.set(p.toLowerCase(),f);if(/\.(bms|bme|bml|pms)$/i.test(p))bms.push({f,p})}

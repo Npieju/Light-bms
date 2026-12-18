@@ -2,6 +2,8 @@
 // index.html から順番に読む (core → help → words → bms → audio → library → menu → settings → game → render → screens → input → boot)。
 // どのファイルも同じグローバルの名前を使う (前のファイルの const・function をそのまま使える)。
 /* ================= 描画 ================= */
+// 画面の寸法 (layout で決める): キャンバスの幅・高さ・画素の倍率、判定線の高さ、鍵盤の高さ、レーン全体の左端と幅
+let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 function rr(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 // 白鍵と黒鍵は交互 (4KEY は ド・ド#・レ・レ# と同じ 白・黒・白・黒。5KEY は さらに ミ)
 const isW=l=>(G.ch&&G.ch.keys==14&&l>7?l-7:l)%2;  // 14KEY は左右それぞれ 白・黒・白…
@@ -188,7 +190,8 @@ function draw(){
   cx.fillStyle=SK.tx2;font(700,15);cx.fillText(subOf(G.ch)+'  '+(G.mode=='auto'?V.t.autoJ:lvl(G.ch)),mx,HY*.4+34);
  }
 }
-let lastEx=-1,lastG=-1,lastP=-1;
+let lastEx=-1,lastG=-1,lastP=-1;  // HUD に最後に書いた値 (変わったときだけ書き換える)
+function resetHud(){lastEx=lastG=lastP=-1}
 function frame(){
  requestAnimationFrame(frame);
  if(!G.ch)return;if(!W)layout();if(!W)return;

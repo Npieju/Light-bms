@@ -1,14 +1,31 @@
 // 画面の写真を撮る (作り替えの前後で見た目が変わっていないかを比べるため)。
-// 使い方: python3 -m http.server 8767 を開いた状態で
-//   node tools/ui_snapshots.js <出力フォルダ>            写真を撮る
-//   python3 tools/ui_compare.py <前のフォルダ> <後のフォルダ>   比べる
+// 使い方:
+//   node tools/ui_snapshots.js <出力フォルダ>                 リポジトリのファイルを自分で配信して写真を撮る
+//   URL=https://… node tools/ui_snapshots.js <出力フォルダ>   公開中のサイトなど、ほかの URL の写真を撮る
+//   python3 tools/ui_compare.py <前のフォルダ> <後のフォルダ>  比べる
 // 動きは止め (prefers-reduced-motion)、乱数と時刻は固定して、同じ状態なら同じ写真になるようにする。
 // プレイ中・一時停止は時間で変わるので比べず、エラーが出ないことだけを見る (写真は目で見る用)。
 const {chromium, devices} = require('playwright');
-const fs = require('fs');
+const fs = require('fs'), path = require('path'), http = require('http');
 const out = process.argv[2] || 'snapshots';
-const URL = process.env.URL || 'http://localhost:8767/';
+const ROOT = path.resolve(__dirname, '..');
 fs.mkdirSync(out, {recursive: true});
+
+// リポジトリのファイルをそのまま配信する小さなサーバ (URL を指定しないとき)
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.webp': 'image/webp', '.flac': 'audio/flac', '.webmanifest': 'application/manifest+json'};
+function serve() {
+  const srv = http.createServer((req, res) => {
+    let p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end() }
+    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+    fs.readFile(p, (err, data) => {
+      if (err) { res.writeHead(404); return res.end() }
+      res.writeHead(200, {'content-type': TYPES[path.extname(p)] || 'application/octet-stream'}); res.end(data);
+    });
+  });
+  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
+}
 
 const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み前に入れる)
   let s = 1; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -18,6 +35,8 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
 };
 
 (async () => {
+  const srv = process.env.URL ? null : await serve();
+  const URL = process.env.URL || `http://127.0.0.1:${srv.address().port}/`;
   const b = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
   const errs = [];
   const page = async (name, opt) => {
@@ -27,6 +46,9 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
     p.on('console', m => { if (m.type() == 'error') errs.push(`${name}: ${m.text()}`) });
     p.on('response', r => { if (r.status() >= 400) errs.push(`${name}: ${r.status()} ${r.url()}`) });  // 読み込めないファイル
     await p.addInitScript(FIX);
+    // 評価サーバ (?dev のとき) には行かず、票のない決まった答えを返す (本番に触らない・写真を毎回同じにする)
+    await p.route(/workers\.dev\//, r => r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'},
+      body: r.request().method() == 'POST' ? '{"ok":true}' : '{}'}));
     return p;
   };
   const shot = (p, n) => p.screenshot({path: `${out}/${n}.png`});
@@ -78,4 +100,5 @@ const FIX = () => {  // 乱数と時刻を固定する (ページの読み込み
   fs.writeFileSync(`${out}/errors.txt`, errs.join('\n'));
   console.log(errs.length ? errs.join('\n') : 'エラーなし', '→', out);
   await b.close();
+  if (srv) srv.close();
 })();

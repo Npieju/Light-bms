@@ -19,7 +19,7 @@ async function start(mode){
  let i=0;
  await Promise.all(Array.from({length:6},async()=>{while(i<ids.length){const v=ids[i++];const b=await c.get(c.H.wav[v]);if(b)buf[v]=b;else miss++;done++;show()}}));
  G.buf=buf;$('load').hidden=true;
- lastEx=lastG=lastP=-1;setup(c,mode);
+ resetHud();setup(c,mode);
  if(miss)$('ht').textContent+=`（音声 ${miss} 個なし）`;
 }
 function toMenu(){hush();$('res').hidden=$('pause').hidden=$('hud').hidden=$('load').hidden=true;$('menu').hidden=false;if(ac&&ac.state!='running')ac.resume();G.mode='menu';sfx('back');const m=$('menu');m.classList.remove('back');void m.offsetWidth;m.classList.add('back');renderMenu();attract();bgmUpdate()}

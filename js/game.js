@@ -7,7 +7,6 @@ const LAMPN=['','FAILED','ASSIST CLEAR','EASY CLEAR','CLEAR','HARD CLEAR','EX HA
 // 14KEY は IIDX のダブルプレーと同じ並び (1P: Z S X D C F V、2P: M K , L . ; /)
 const CODES={14:{KeyZ:1,KeyS:2,KeyX:3,KeyD:4,KeyC:5,KeyF:6,KeyV:7,KeyM:8,KeyK:9,Comma:10,KeyL:11,Period:12,Semicolon:13,Slash:14},9:{KeyA:1,KeyS:2,KeyD:3,KeyF:4,Space:5,KeyJ:6,KeyK:7,KeyL:8,Semicolon:9},4:{KeyD:1,KeyF:2,KeyJ:3,KeyK:4,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0},7:{KeyS:1,KeyD:2,KeyF:3,Space:4,KeyJ:5,KeyK:6,KeyL:7,KeyA:0,ShiftLeft:0,ShiftRight:0},5:{KeyD:1,KeyF:2,Space:3,KeyJ:4,KeyK:5,KeyA:0,KeyS:0,ShiftLeft:0,ShiftRight:0}};
 const KLAB={14:['','Z','S','X','D','C','F','V','M','K',',','L','.',';','/'],9:['','A','S','D','F','SPC','J','K','L',';'],4:['A','D','F','J','K'],7:['A','S','D','F','SPC','J','K','L'],5:['A','D','F','SPC','J','K']};
-let W=0,H=0,dpr=1,HY=0,KH=0,AX=0,AW=0;
 const G={mode:'menu',ch:null,notes:[],bgm:[],lanes:[],lx:{},lw:{},q:{},qi:{},held:{},holdN:{},fl:{},lastV:{},buf:{},parts:[],jd:null,toast:null,
  start:0,lat:0,bi:0,ai:0,endT:0,cnt:[0,0,0,0,0],fast:0,slow:0,ex:0,combo:0,max:0,gauge:20,inc:1,win:WIN,paused:false,auto:true,silent:true,dh:0,gt:GT.normal,failed:false};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
