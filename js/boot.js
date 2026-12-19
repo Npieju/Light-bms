@@ -1,15 +1,15 @@
 // 起動。
-import {$, S} from './core.js';
+import {$, settings} from './core.js';
 import {ac, ensureAC, buses, bgmUpdate} from './audio.js';
 import {loadBuiltin} from './library.js';
 import {DEV, sendRates, loadSum, renderMenu} from './menu.js';
-import {G} from './game.js';
+import {game} from './game.js';
 import {frame} from './render.js';
 import {attract} from './screens.js';
 export {initBoot};
 
 const boot = async d => {
-  if (d && d.sel) S.sel = d.sel;
+  if (d && d.sel) settings.sel = d.sel;
   requestAnimationFrame(frame);
   // 最初の画面 (遊び方) は、操作なしでは音を出せないときだけ出す。
   // よく訪れていて音を許されている環境 (ブラウザが覚えている) では、すぐ音が出るので出さない
@@ -31,7 +31,7 @@ const boot = async d => {
   if (DEV) {
     sendRates();
     loadSum().then(() => {
-      if (G.mode == 'menu') renderMenu();
+      if (game.mode == 'menu') renderMenu();
     });
   }
   // 音: ブラウザが許していれば (よく訪れるサイト、音を許可したサイト) 操作を待たずに BGM を流す。
@@ -49,6 +49,6 @@ const boot = async d => {
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initBoot() {
-  window.claude?.hot?.snapshot?.(() => ({sel: S.sel}));
+  window.claude?.hot?.snapshot?.(() => ({sel: settings.sel}));
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 }

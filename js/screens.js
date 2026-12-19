@@ -1,21 +1,21 @@
 // 画面遷移。
-import {$, S, saveS} from './core.js';
-import {V} from './words.js';
+import {$, settings, saveS} from './core.js';
+import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {full, showRate, renderMenu, placeCanvas} from './menu.js';
-import {CODES, G, setup} from './game.js';
+import {CODES, game, setup} from './game.js';
 import {layout, resetHud} from './render.js';
 export {attract, start, renderPause, pause, resume, initScreens};
 
 let lastMode = 'play';
 function attract() {
   const c = cur();
-  if (!c || G.mode != 'menu') return;
+  if (!c || game.mode != 'menu') return;
   if (c.lazy) {
     full(c)
       .then(() => {
-        if (cur() === c && G.mode == 'menu') setup(c, 'menu');
+        if (cur() === c && game.mode == 'menu') setup(c, 'menu');
       })
       .catch(() => {});
     return;
@@ -36,7 +36,7 @@ async function start(mode) {
   ac.resume();
   lastMode = mode;
   hush();
-  if (G.mode == 'menu') sfx('play');
+  if (game.mode == 'menu') sfx('play');
   $('menu').hidden = $('res').hidden = $('pause').hidden = $('set').hidden = true;
   $('load').hidden = false;
   placeCanvas();
@@ -63,7 +63,7 @@ async function start(mode) {
       }
     }),
   );
-  G.buf = buf;
+  game.buf = buf;
   $('load').hidden = true;
   resetHud();
   setup(c, mode);
@@ -74,7 +74,7 @@ function toMenu() {
   $('res').hidden = $('pause').hidden = $('hud').hidden = $('load').hidden = true;
   $('menu').hidden = false;
   if (ac && ac.state != 'running') ac.resume();
-  G.mode = 'menu';
+  game.mode = 'menu';
   sfx('back');
   const m = $('menu');
   m.classList.remove('back');
@@ -86,16 +86,16 @@ function toMenu() {
 }
 function renderPauseKeys() {
   const names = {Space: 'SPACE', Semicolon: ';', ShiftLeft: 'SHIFT', ShiftRight: 'SHIFT'},
-    m = G.ch ? CODES[G.ch.keys] : {},
+    m = game.ch ? CODES[game.ch.keys] : {},
     by = {};
   for (const [code, l] of Object.entries(m))
-    if (G.lanes.includes(l)) (by[l] = by[l] || []).push(names[code] || code.replace(/^(Key|Digit)/, ''));
-  const lanes = G.lanes.map(l => (by[l] ? `<kbd>${[...new Set(by[l])].join('/')}</kbd>` : '')).join('');
+    if (game.lanes.includes(l)) (by[l] = by[l] || []).push(names[code] || code.replace(/^(Key|Digit)/, ''));
+  const lanes = game.lanes.map(l => (by[l] ? `<kbd>${[...new Set(by[l])].join('/')}</kbd>` : '')).join('');
   $('pkeys').innerHTML =
-    `弾く ${lanes}<br><kbd>↑</kbd><kbd>↓</kbd> ${V.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${V.t.sud}　<kbd>ESC</kbd> 一時停止`;
+    `弾く ${lanes}<br><kbd>↑</kbd><kbd>↓</kbd> ${vocab.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${vocab.t.sud}　<kbd>ESC</kbd> 一時停止`;
 }
 function renderPause() {
-  showRate('prate', G.ch);
+  showRate('prate', game.ch);
   $('pq').innerHTML = [
     ['hs', 'ハイスピード', 0.25, 0.5, 10, v => v.toFixed(2)],
     ['sud', 'SUDDEN+', 5, 0, 80, v => v + '%'],
@@ -103,14 +103,14 @@ function renderPause() {
   ]
     .map(
       ([id, n, st, lo, hi, f]) =>
-        `<div class="o t"><span>${n}　<b>${f(S[id])}</b></span><div class="btns"><button class="btn sm" data-p="${id}" data-d="${-st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を下げる">−</button><button class="btn sm" data-p="${id}" data-d="${st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を上げる">＋</button></div></div>`,
+        `<div class="o t"><span>${n}　<b>${f(settings[id])}</b></span><div class="btns"><button class="btn sm" data-p="${id}" data-d="${-st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を下げる">−</button><button class="btn sm" data-p="${id}" data-d="${st}" data-lo="${lo}" data-hi="${hi}" aria-label="${n}を上げる">＋</button></div></div>`,
     )
     .join('');
 }
 
 function pause() {
-  if (G.paused || !(G.mode == 'play' || G.mode == 'auto')) return;
-  G.paused = true;
+  if (game.paused || !(game.mode == 'play' || game.mode == 'auto')) return;
+  game.paused = true;
   ac.suspend();
   renderPause();
   renderPauseKeys();
@@ -118,7 +118,7 @@ function pause() {
   $('resume').focus();
 }
 function resume() {
-  G.paused = false;
+  game.paused = false;
   $('pause').hidden = true;
   ac.resume();
 }
@@ -129,7 +129,10 @@ function initScreens() {
     const b = e.target.closest('[data-p]');
     if (!b) return;
     const id = b.dataset.p;
-    S[id] = Math.min(+b.dataset.hi, Math.max(+b.dataset.lo, Math.round((S[id] + +b.dataset.d) * 100) / 100));
+    settings[id] = Math.min(
+      +b.dataset.hi,
+      Math.max(+b.dataset.lo, Math.round((settings[id] + +b.dataset.d) * 100) / 100),
+    );
     saveS();
     layout();
     renderPause();

@@ -1,13 +1,13 @@
 // 選曲画面。
 import {RATE_API_DEFAULT} from './config.js';
-import {$, cv, esc, store, S, bests, saveS} from './core.js';
+import {$, canvas, esc, store, settings, bests, saveS} from './core.js';
 import {GT} from './rules.js';
-import {V, DC} from './words.js';
+import {vocab, diffs} from './words.js';
 import {decodeText, parseBMS, stats} from './bms.js';
 import {sfx} from './audio.js';
-import {CH, loadMsg, cur, lvl} from './library.js';
+import {charts, loadMsg, cur, lvl} from './library.js';
 import {RN, vis, applyOpt, openSet, ADJ, openAdj} from './settings.js';
-import {G} from './game.js';
+import {game} from './game.js';
 import {attract} from './screens.js';
 import {fitTitles} from './input.js';
 export {
@@ -30,19 +30,22 @@ export {
 /* ================= 選曲画面 =================
    1 曲 = 1 行。行の右に難易度ごとのレベルを列で並べ、列の見出しで難易度を切り替える。
    広い画面では左に選んだ譜面の情報と、キャンバスのデモ (プレビュー) を出す。 */
-// 難易度の名前 (DC) はスキンの言葉づかい (VOCAB) から applySkin で作る
-const dOf = c => (c.H.diff > 0 && DC[c.H.diff] ? c.H.diff : 0);
+// 難易度の名前 (diffs) はスキンの言葉づかい (VOCAB) から applySkin で作る
+const dOf = c => (c.H.diff > 0 && diffs[c.H.diff] ? c.H.diff : 0);
 const lvN = c => (c.H.diff == 5 ? '★' : '') + (c.H.level || '?');
 const lvH = c => `<span>${c.H.diff == 5 ? '<i class="st">★</i>' : ''}${esc(c.H.level || '?')}</span>`;
 // 譜面ごとのキー数 (5K / 7K / 7K+S)。同じ曲でも難易度によって違う
-const kOf = c => c.keys + V.k + (c.scr ? '+S' : ''),
-  kName = c => c.keys + V.kName + (c.scr ? V.scr : '');
+const kOf = c => c.keys + vocab.k + (c.scr ? '+S' : ''),
+  kName = c => c.keys + vocab.kName + (c.scr ? vocab.scr : '');
 // BMS のサブタイトルが「[5KEY NORMAL]」のような付け札だけなら、楽譜スキンではそのスキンの呼び方で出す
 const subOf = c =>
-  !V.grade && /^\[\d+KEYS?[^\]]*\]$/i.test(c.H.sub || '') ? `${kOf(c)} ${DC[dOf(c)].n}` : c.H.sub || '';
+  !vocab.grade && /^\[\d+KEYS?[^\]]*\]$/i.test(c.H.sub || '') ? `${kOf(c)} ${diffs[dOf(c)].n}` : c.H.sub || '';
 const LCOL = ['var(--dim)', 'var(--l1)', 'var(--l2)', 'var(--l3)', 'var(--l4)', 'var(--l5)', 'var(--l6)', 'var(--l7)'];
 const maxEx = c =>
-  2 * (c.notes ? c.notes.filter(n => n.l != 0 || (c.scr && !S.asc)).length : c._nk + (c.scr && !S.asc ? c._ns : 0));
+  2 *
+  (c.notes
+    ? c.notes.filter(n => n.l != 0 || (c.scr && !settings.asc)).length
+    : c._nk + (c.scr && !settings.asc ? c._ns : 0));
 // 目録から作った譜面 (lazy) は、遊ぶときやプレビューのときに本体を読んで中身を入れる
 const fullP = new Map();
 function full(c) {
@@ -67,7 +70,7 @@ function bestOf(c) {
   const b = bests[c.key];
   if (!b) return null;
   const r = b.ex / Math.max(1, maxEx(c));
-  return {lamp: b.lamp, ex: b.ex, r, dj: b.ex ? (V.grade ? djOf(r) : (r * 100).toFixed(1) + '%') : '—'};
+  return {lamp: b.lamp, ex: b.ex, r, dj: b.ex ? (vocab.grade ? djOf(r) : (r * 100).toFixed(1) + '%') : '—'};
 }
 // 同じ難易度の列には 7K → 5K → 9K → 4K の順で出す (ALL のとき 4K/9K が 5K/7K を隠さないように)
 const kPref = c => ({7: 4, 5: 3, 9: 2, 4: 1})[c.keys] || 0;
@@ -83,11 +86,11 @@ function nearest(s, d) {
   }
   return best;
 }
-// キー数の絞り込み: S.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
-const inKf = c => S.kf == 'all' || c.keys == S.kf;
+// キー数の絞り込み: settings.kf は 'all' か キー数 (5, 7 …)。ボタンは読み込んだ譜面にあるキー数だけ出す
+const inKf = c => settings.kf == 'all' || c.keys == settings.kf;
 // 曲フォルダ: 収録曲は点検の判定 (tools/fame.json の grade) で A (破綻しにくい) / B (要確認) / C (危うい) に分け、
 // A の中を有名な順に A-I (有名なピアノ曲 50) / A-II (次の 150) / A-III (残り) に分ける。
-// 手持ちの BMS は Imported。S.folder に覚える (標準は A-I。なくなったフォルダを覚えていたら A-I に戻す)
+// 手持ちの BMS は Imported。settings.folder に覚える (標準は A-I。なくなったフォルダを覚えていたら A-I に戻す)
 const MINE = '読み込んだ曲';
 // 開発者モード (URL に ?dev。?dev=0 で解除、ブラウザに覚える): 隔離した曲 (Quarantine) を出し、結果画面で曲の質を
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
@@ -148,7 +151,7 @@ function showRate(id, c) {
 function refreshRates(k) {
   for (const id of RIDS) {
     const el = $(id),
-      c = el && !el.hidden && CH.find(x => x.key == el.dataset.k);
+      c = el && !el.hidden && charts.find(x => x.key == el.dataset.k);
     if (c && (!k || c.song == k)) el.innerHTML = rateHTML(c);
   }
 }
@@ -162,7 +165,7 @@ async function sendRates() {
       const r = await fetch(RATE_API + '/rate', {
         method: 'POST',
         headers: {'content-type': 'text/plain'},
-        body: JSON.stringify({tester: TESTER, name: S.tname || '', votes: batch}),
+        body: JSON.stringify({tester: TESTER, name: settings.tname || '', votes: batch}),
       });
       if (!r.ok) break;
       RQ.splice(0, batch.length);
@@ -196,7 +199,7 @@ async function loadSum() {
 const MYV = DEV ? store.get('myv', {}) : {};
 function vote(b, d) {
   const box = b.closest('.rate'),
-    c = CH.find(x => x.key == box.dataset.k);
+    c = charts.find(x => x.key == box.dataset.k);
   if (!c) return;
   const k = c.song,
     r = b.dataset.r,
@@ -224,7 +227,7 @@ function bumpRate(k, r, b, d) {
     q = RQ.length;
   for (const id of RIDS) {
     const el = $(id),
-      c = el && !el.hidden && CH.find(x => x.key == el.dataset.k);
+      c = el && !el.hidden && charts.find(x => x.key == el.dataset.k);
     if (!c || c.song != k) continue;
     const sm = el.querySelector(`[data-r="${r}"] small`);
     if (sm) {
@@ -249,10 +252,10 @@ function bumpRate(k, r, b, d) {
   setTimeout(() => p.remove(), 650);
 }
 const inFoldId = (c, id) => (id == MINE ? c.group != '収録曲' : c.group == '収録曲' && (c.fd || []).includes(id));
-const inFold = c => inFoldId(c, S.folder);
+const inFold = c => inFoldId(c, settings.folder);
 const foldName = id => (id == MINE ? 'Imported' : id);
 function foldList() {
-  const n = pred => new Set(CH.filter(c => pred(c) && inKf(c)).map(c => c.H.title + '\n' + c.H.artist)).size,
+  const n = pred => new Set(charts.filter(c => pred(c) && inKf(c)).map(c => c.H.title + '\n' + c.H.artist)).size,
     out = [];
   for (const [id] of FOLDERS) {
     const k = n(c => inFoldId(c, id));
@@ -262,7 +265,7 @@ function foldList() {
   if (m) out.push([MINE, m]);
   return out;
 }
-// 曲のリストの並び (S.ls): 「◯ 曲」を押すたびに 作曲家 → 作曲家 (逆) → 曲名 → 曲名 (逆) → 長さ → 長さ (逆) と切り替える。
+// 曲のリストの並び (settings.ls): 「◯ 曲」を押すたびに 作曲家 → 作曲家 (逆) → 曲名 → 曲名 (逆) → 長さ → 長さ (逆) と切り替える。
 // 曲名の順は収録曲なら目録の順 (曲名のよみの順)、手持ちの BMS は曲名の文字の順。
 // 作曲家は原語の綴りの姓の ABC 順 (曲名は和訳だが、カタカナの人名は音を写しただけなので、よみの順は使わない)。
 // 表にない人 (手持ちの BMS など) は、ラテン文字の名前ならその姓で並べ、それ以外は後ろに回す
@@ -348,7 +351,7 @@ const compCmp = (a, b) => {
 };
 const songLen = s => Math.max(...s.charts.map(c => (c._st || (c.notes ? stats(c) : {end: 0})).end || 0));
 function sortSongs(songs) {
-  const ls = LSORT.includes(S.ls) ? S.ls : 'comp+',
+  const ls = LSORT.includes(settings.ls) ? settings.ls : 'comp+',
     dir = ls.endsWith('-') ? -1 : 1,
     o = s => s.charts[0]._o;
   const tc = (a, b) => (o(a) != null && o(b) != null ? o(a) - o(b) : JA.compare(a.t, b.t));
@@ -363,7 +366,7 @@ function sortSongs(songs) {
 }
 function groupsOf() {
   const groups = [];
-  for (const c of CH) {
+  for (const c of charts) {
     if (!inKf(c) || !inFold(c)) continue;
     let g = groups.find(x => x.name == c.group);
     if (!g) groups.push((g = {name: c.group, songs: []}));
@@ -375,13 +378,13 @@ function groupsOf() {
   for (const g of groups)
     for (const s of g.songs)
       s.charts.sort((a, b) => dOf(a) - dOf(b) || a.keys - b.keys || (+a.H.level || 0) - (+b.H.level || 0));
-  // 難易度の列の見出しを押したときは、その難易度のレベル順 (S.sd: 難易度, S.sdir: 1 低い順 / -1 高い順)。
+  // 難易度の列の見出しを押したときは、その難易度のレベル順 (settings.sd: 難易度, settings.sdir: 1 低い順 / -1 高い順)。
   // その難易度がない曲は後ろ、同じレベルは収録順のまま。レベルは列に出している譜面 (同じ難易度ならキー数の多い方) で見る
-  if (S.sd >= 0)
+  if (settings.sd >= 0)
     for (const g of groups) {
       const lv = s => {
         let b = null;
-        for (const c of s.charts) if (dOf(c) == S.sd && (!b || c.keys > b.keys)) b = c;
+        for (const c of s.charts) if (dOf(c) == settings.sd && (!b || c.keys > b.keys)) b = c;
         return b ? parseFloat(b.H.level) : NaN;
       };
       const k = new Map(g.songs.map((s, i) => [s, [lv(s), i]]));
@@ -390,14 +393,14 @@ function groupsOf() {
           [y, j] = k.get(b),
           nx = isNaN(x),
           ny = isNaN(y);
-        return nx - ny || (nx ? 0 : (x - y) * S.sdir) || i - j;
+        return nx - ny || (nx ? 0 : (x - y) * settings.sdir) || i - j;
       });
     }
   return groups;
 }
 // 譜面の数字 (ノーツ数・長さ・密度など) は初回だけ数えて覚えておく
 const credH = () =>
-  `<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${V.t.myFiles}を読み込む</button></p>`;
+  `<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${vocab.t.myFiles}を読み込む</button></p>`;
 let curSongs = [];
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
 function select(c, keepDp) {
@@ -414,29 +417,34 @@ function select(c, keepDp) {
             curSongs.findIndex(s => s.charts.includes(c)),
           ),
         );
-  S.sel = c.key;
-  if (!keepDp) S.dp = dOf(c);
+  settings.sel = c.key;
+  if (!keepDp) settings.dp = dOf(c);
   saveS();
   renderMenu(true);
   attract();
 }
 let lastSelKey = '';
 function renderMenu(scroll) {
-  const kl = [...new Set(CH.map(c => c.keys))].sort((a, b) => b - a);
-  if (S.kf != 'all' && !kl.includes(S.kf)) S.kf = 'all';
+  const kl = [...new Set(charts.map(c => c.keys))].sort((a, b) => b - a);
+  if (settings.kf != 'all' && !kl.includes(settings.kf)) settings.kf = 'all';
   $('kf').hidden = kl.length < 2;
-  $('menu').dataset.kf = S.kf;
+  $('menu').dataset.kf = settings.kf;
   $('kf').innerHTML =
-    `<button class="all" data-kf="all" aria-pressed="${S.kf == 'all'}">${V.t.all}<i class="kh" aria-hidden="true">0</i></button><div class="kn"><span class="lb" aria-hidden="true">${V.t.keys}</span>` +
-    kl.map(k => `<button data-kf="${k}" aria-pressed="${S.kf == k}" aria-label="${k}KEY">${k}</button>`).join('') +
+    `<button class="all" data-kf="all" aria-pressed="${settings.kf == 'all'}">${vocab.t.all}<i class="kh" aria-hidden="true">0</i></button><div class="kn"><span class="lb" aria-hidden="true">${vocab.t.keys}</span>` +
+    kl
+      .map(k => `<button data-kf="${k}" aria-pressed="${settings.kf == k}" aria-label="${k}KEY">${k}</button>`)
+      .join('') +
     '</div>';
   const fl = foldList();
-  if (fl.length && !fl.some(f => f[0] == S.folder)) {
-    S.folder = (fl.find(f => f[0] == 'A-I') || fl[0])[0];
+  if (fl.length && !fl.some(f => f[0] == settings.folder)) {
+    settings.folder = (fl.find(f => f[0] == 'A-I') || fl[0])[0];
     saveS();
   }
   $('folds').innerHTML = fl
-    .map(([id, k]) => `<option value="${esc(id)}"${id == S.folder ? ' selected' : ''}>${esc(foldName(id))}</option>`)
+    .map(
+      ([id, k]) =>
+        `<option value="${esc(id)}"${id == settings.folder ? ' selected' : ''}>${esc(foldName(id))}</option>`,
+    )
     .join('');
   $('folds').disabled = fl.length < 2;
   $('fold').classList.toggle('dis', fl.length < 2);
@@ -445,17 +453,17 @@ function renderMenu(scroll) {
   // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
   if (sel && (!inKf(sel) || !inFold(sel))) {
     const s = groups.flatMap(g => g.songs).find(s => s.t == sel.H.title && s.a == sel.H.artist) || groups[0]?.songs[0];
-    sel = s ? nearest(s, S.dp) : null;
+    sel = s ? nearest(s, settings.dp) : null;
     if (sel) {
-      S.sel = sel.key;
+      settings.sel = sel.key;
       saveS();
       attract();
     }
   }
   $('play').disabled = $('autob').disabled = !sel;
-  $('o-rand').textContent = V.rand[S.rand];
-  $('o-gauge').textContent = V.gauge[S.gauge];
-  $('o-hs').innerHTML = `${S.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
+  $('o-rand').textContent = vocab.rand[settings.rand];
+  $('o-gauge').textContent = vocab.gauge[settings.gauge];
+  $('o-hs').innerHTML = `${settings.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
   if (!sel) {
     $('songs').innerHTML = `<p class="msg">${esc(loadMsg || '譜面を読み込み中…')}</p>` + credH();
     $('cnt').textContent = '';
@@ -469,31 +477,31 @@ function renderMenu(scroll) {
   $('dt').hidden = false;
   const g = groups.find(x => x.songs.some(s => s.charts.includes(sel))) || groups[0];
   curSongs = g.songs;
-  $('foldn').textContent = foldName(S.folder);
+  $('foldn').textContent = foldName(settings.folder);
   const cols = [...new Set(g.songs.flatMap(s => s.charts.map(dOf)))].sort((a, b) => a - b),
     sd = dOf(sel);
   // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
-  if (S.sd >= 0 && !cols.includes(S.sd)) {
-    S.sd = -1;
+  if (settings.sd >= 0 && !cols.includes(settings.sd)) {
+    settings.sd = -1;
     saveS();
   }
-  const arw = S.sdir > 0 ? '↑' : '↓';
+  const arw = settings.sdir > 0 ? '↑' : '↓';
   $('cnt').disabled = false;
   $('cnt').innerHTML =
-    V.t.songs(g.songs.length) +
-    (S.sd >= 0
-      ? `<span class="srt">${DC[S.sd].s} level ${arw}</span>`
-      : `<span class="srt">${LSN[S.ls] || LSN['comp+']}</span>`);
+    vocab.t.songs(g.songs.length) +
+    (settings.sd >= 0
+      ? `<span class="srt">${diffs[settings.sd].s} level ${arw}</span>`
+      : `<span class="srt">${LSN[settings.ls] || LSN['comp+']}</span>`);
   $('cnt').setAttribute(
     'aria-label',
-    S.sd >= 0
-      ? `${DC[S.sd].r} のレベル順（${S.sdir > 0 ? '低い順' : '高い順'}）。押すと曲の並びに戻す`
-      : `${g.songs.length} 曲（${LSR[S.ls] || LSR['comp+']}）。押すと並びを切り替える`,
+    settings.sd >= 0
+      ? `${diffs[settings.sd].r} のレベル順（${settings.sdir > 0 ? '低い順' : '高い順'}）。押すと曲の並びに戻す`
+      : `${g.songs.length} 曲（${LSR[settings.ls] || LSR['comp+']}）。押すと並びを切り替える`,
   );
   $('colh').innerHTML = cols
     .map(
       d =>
-        `<button class="hc${d == sd ? ' on' : ''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${DC[d].r}（レベル順に並べる）" aria-pressed="${d == sd}">${DC[d].s}${S.sd == d ? `<small aria-hidden="true">${arw}</small>` : ''}</button>`,
+        `<button class="hc${d == sd ? ' on' : ''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${diffs[d].r}（レベル順に並べる）" aria-pressed="${d == sd}">${diffs[d].s}${settings.sd == d ? `<small aria-hidden="true">${arw}</small>` : ''}</button>`,
     )
     .join('');
   const focused = $('songs').contains(document.activeElement);
@@ -501,7 +509,7 @@ function renderMenu(scroll) {
     g.songs
       .map(s => {
         const on = s.charts.includes(sel),
-          rc = on ? sel : nearest(s, S.dp),
+          rc = on ? sel : nearest(s, settings.dp),
           b = bestOf(rc),
           lamp = b ? b.lamp : 0,
           by = {};
@@ -512,16 +520,16 @@ function renderMenu(scroll) {
         let h = `<div class="sr${on ? ' on' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
         if (on) {
           const st = stats(rc);
-          h += `<span class="meta">${V.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${V.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + V.t.notes].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
+          h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
         }
-        h += `</span><span class="lm" style="color:${LCOL[lamp]}">${V.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${V.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
+        h += `</span><span class="lm" style="color:${LCOL[lamp]}">${vocab.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${vocab.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
         return (
           h +
           cols
             .map(d => {
               const c = by[d];
               return c
-                ? `<button class="cl${c == rc ? ' a' : ''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${DC[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`
+                ? `<button class="cl${c == rc ? ' a' : ''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${diffs[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`
                 : '<span class="cl x" aria-hidden="true">–</span>';
             })
             .join('') +
@@ -559,26 +567,26 @@ function renderMenu(scroll) {
   $('dsub').textContent = subOf(sel);
   showRate('drate', sel);
   $('dnm').innerHTML =
-    DC[sd].n == DC[sd].r ? esc(DC[sd].n) : `<span class="dyn">${esc(DC[sd].n)}</span>　${esc(DC[sd].r)}`;
+    diffs[sd].n == diffs[sd].r ? esc(diffs[sd].n) : `<span class="dyn">${esc(diffs[sd].n)}</span>　${esc(diffs[sd].r)}`;
   $('dlv').innerHTML = (sel.H.diff == 5 ? '<i>★</i>' : '') + esc(sel.H.level || '?');
   $('dkey').textContent = kName(sel);
   $('dtbl').innerHTML = [
     st.bpm,
     st.n,
     Math.round(st.total),
-    V.rank[sel.H.rank] ?? V.rank[2],
+    vocab.rank[sel.H.rank] ?? vocab.rank[2],
     mmss(st.end),
     st.avg.toFixed(1),
     st.peak,
     st.ln || '—',
   ]
-    .map((v, i) => [V.tbl[i], v])
+    .map((v, i) => [vocab.tbl[i], v])
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
     .join('');
   $('dsel').innerHTML = g.songs[si].charts
     .map(
       c =>
-        `<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c == sel}"><span>${DC[dOf(c)].n}</span><b>${lvH(c)}<i>${kOf(c)}</i></b></button>`,
+        `<button data-k="${esc(c.key)}" style="--dc:var(--d${dOf(c)})" aria-pressed="${c == sel}"><span>${diffs[dOf(c)].n}</span><b>${lvH(c)}<i>${kOf(c)}</i></b></button>`,
     )
     .join('');
   $('dlen').textContent = mmss(st.end);
@@ -590,31 +598,31 @@ function renderMenu(scroll) {
     )
     .join('');
   $('dpb').innerHTML =
-    `<span class="lb">${V.t.pb}</span>` +
+    `<span class="lb">${vocab.t.pb}</span>` +
     [
-      [V.t.lampT, `<dd class="ln" style="color:${LCOL[lamp]}"><i class="lp l${lamp}"></i>${V.lamp[lamp]}</dd>`],
-      ...(V.grade ? [[V.t.dj, `<dd>${b ? b.dj : '—'}</dd>`]] : []),
-      [V.t.ex, `<dd>${b ? b.ex : 0}<small>/ ${maxEx(sel)}</small></dd>`],
-      [V.t.rateT, `<dd>${rate(b)}</dd>`],
+      [vocab.t.lampT, `<dd class="ln" style="color:${LCOL[lamp]}"><i class="lp l${lamp}"></i>${vocab.lamp[lamp]}</dd>`],
+      ...(vocab.grade ? [[vocab.t.dj, `<dd>${b ? b.dj : '—'}</dd>`]] : []),
+      [vocab.t.ex, `<dd>${b ? b.ex : 0}<small>/ ${maxEx(sel)}</small></dd>`],
+      [vocab.t.rateT, `<dd>${rate(b)}</dd>`],
     ]
       .map(([k, v]) => `<div><dt>${k}</dt>${v}</div>`)
       .join('');
-  $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${DC[sd].n}</span>`;
+  $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
   $('plv').textContent = lvN(sel);
   placeCanvas();
 }
 // 広い画面の選曲中だけ、キャンバスを左のプレビュー枠に入れる (レーンは枠の幅に収まるよう layout が縮める)
 const wideMQ = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');
 function placeCanvas() {
-  const pv = wideMQ.matches && !$('menu').hidden && G.mode == 'menu',
+  const pv = wideMQ.matches && !$('menu').hidden && game.mode == 'menu',
     host = pv ? $('pv') : $('app');
-  if (cv.parentNode !== host) host.insertBefore(cv, host.firstChild);
+  if (canvas.parentNode !== host) host.insertBefore(canvas, host.firstChild);
 }
 
 function moveSong(k) {
   const i = curSongs.findIndex(s => s.charts.includes(cur()));
   if (i < 0) return;
-  select(nearest(curSongs[(i + k + curSongs.length) % curSongs.length], S.dp), true);
+  select(nearest(curSongs[(i + k + curSongs.length) % curSongs.length], settings.dp), true);
 }
 function moveDiff(k) {
   const s = curSongs.find(s => s.charts.includes(cur()));
@@ -628,7 +636,7 @@ function initMenu() {
   // 開発者モードではサーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す
   if (DEV && RATE_API)
     setInterval(() => {
-      if (!document.hidden && G.mode != 'play') loadSum().then(() => refreshRates());
+      if (!document.hidden && game.mode != 'play') loadSum().then(() => refreshRates());
     }, 30000);
   document.addEventListener(
     'click',
@@ -695,8 +703,8 @@ function initMenu() {
     const b = e.target.closest('[data-kf]');
     if (!b) return;
     const v = b.dataset.kf;
-    S.kf = v == 'all' ? 'all' : +v;
-    S.kfPicked = true;
+    settings.kf = v == 'all' ? 'all' : +v;
+    settings.kfPicked = true;
     sfx('tap', [...$('kf').querySelectorAll('button')].indexOf(b));
     saveS();
     renderMenu(true);
@@ -708,7 +716,7 @@ function initMenu() {
       openSet('bms');
       return;
     }
-    const c = CH.find(x => x.key == b.dataset.k);
+    const c = charts.find(x => x.key == b.dataset.k);
     if (c) select(c, b.classList.contains('rm'));
   });
   // 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
@@ -716,22 +724,22 @@ function initMenu() {
     const b = e.target.closest('[data-d]');
     if (!b) return;
     const d = +b.dataset.d;
-    if (S.sd === d) S.sdir = -S.sdir;
+    if (settings.sd === d) settings.sdir = -settings.sdir;
     else {
-      S.sd = d;
-      S.sdir = 1;
+      settings.sd = d;
+      settings.sdir = 1;
     }
-    S.dp = d;
+    settings.dp = d;
     const s = curSongs.find(s => s.charts.includes(cur())),
-      c = s ? nearest(s, S.dp) : cur();
+      c = s ? nearest(s, settings.dp) : cur();
     if (c == cur()) sfx('tap', d);
     select(c, true);
   });
   $('cnt').addEventListener('click', () => {
-    if (S.sd >= 0) S.sd = -1;
+    if (settings.sd >= 0) settings.sd = -1;
     else {
-      S.ls = LSORT[(LSORT.indexOf(S.ls) + 1) % LSORT.length];
-      S.lsPicked = true;
+      settings.ls = LSORT[(LSORT.indexOf(settings.ls) + 1) % LSORT.length];
+      settings.lsPicked = true;
     }
     sfx('tap');
     saveS();
@@ -739,11 +747,11 @@ function initMenu() {
   });
   $('dsel').addEventListener('click', e => {
     const b = e.target.closest('[data-k]');
-    if (b) select(CH.find(x => x.key == b.dataset.k));
+    if (b) select(charts.find(x => x.key == b.dataset.k));
   });
   $('folds').onchange = e => {
-    S.folder = e.target.value;
-    S.sd = -1;
+    settings.folder = e.target.value;
+    settings.sd = -1;
     sfx('tap');
     saveS();
     renderMenu(true);
@@ -756,8 +764,8 @@ function initMenu() {
     const o = b.dataset.o;
     if (o == 'rand' || o == 'gauge') {
       const ks = Object.keys(o == 'rand' ? RN : GT),
-        i = (ks.indexOf(S[o]) + 1) % ks.length;
-      S[o] = ks[i];
+        i = (ks.indexOf(settings[o]) + 1) % ks.length;
+      settings[o] = ks[i];
       sfx('tap', i);
       applyOpt(o);
       b.classList.remove('tick');
@@ -775,7 +783,7 @@ function initMenu() {
   // 下段のキーの案内は、押してもそのキーと同じに動く (マウスで操作できるように)
   $('keys').addEventListener('click', e => {
     const b = e.target.closest('[data-key]');
-    if (!b || !CH.length) return;
+    if (!b || !charts.length) return;
     const k = b.dataset.key;
     if (k == 'up' || k == 'down') moveSong(k == 'down' ? 1 : -1);
     else if (k == 'left' || k == 'right') moveDiff(k == 'right' ? 1 : -1);

@@ -1,6 +1,6 @@
 // 音: キー音の読み込みと再生、選曲画面の BGM と操作の効果音。
-import {$, keyURL, S} from './core.js';
-import {G} from './game.js';
+import {$, keyURL, settings} from './core.js';
+import {game} from './game.js';
 export {ac, ensureAC, getBuf, snd, hush, buses, bgmUpdate, sfx, unlockAudio, initAudio};
 
 let ac = null,
@@ -40,7 +40,7 @@ function getBuf(key, fetcher) {
 }
 const liveSrc = {};
 function snd(v, when) {
-  const b = G.buf[v];
+  const b = game.buf[v];
   if (!b || !ac) return;
   const p = liveSrc[v];
   if (p) {
@@ -96,7 +96,7 @@ async function bgmLoad() {
   );
   return (BG = d);
 }
-const wantBgm = () => S.bgm && G.mode == 'menu' && !document.hidden && $('load').hidden;
+const wantBgm = () => settings.bgm && game.mode == 'menu' && !document.hidden && $('load').hidden;
 let bgmBusy = false;
 async function bgmUpdate() {
   if (!ac || bgmBusy) return;
@@ -247,7 +247,7 @@ const SFX = {
   },
 };
 function sfx(name, arg) {
-  if (!S.sfx || !ac) return;
+  if (!settings.sfx || !ac) return;
   buses();
   try {
     SFX[name](arg);
@@ -256,7 +256,7 @@ function sfx(name, arg) {
 
 function unlockAudio() {
   ensureAC();
-  if (ac.state != 'running' && !(G && G.paused)) ac.resume();
+  if (ac.state != 'running' && !(game && game.paused)) ac.resume();
   buses();
   bgmUpdate();
 }

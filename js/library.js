@@ -1,14 +1,14 @@
 // 譜面一覧: 目録 (data/catalog.json) と譜面の読み込み。
-import {keyURL, S, saveS} from './core.js';
-import {V} from './words.js';
+import {keyURL, settings, saveS} from './core.js';
+import {vocab} from './words.js';
 import {decodeText, parseBMS, hash} from './bms.js';
 import {getBuf} from './audio.js';
 import {MINE, renderMenu} from './menu.js';
 import {renderSet} from './settings.js';
 import {attract} from './screens.js';
-export {CH, loadMsg, loadBuiltin, bmsMsg, clearImported, importFiles, cur, lvl};
+export {charts, loadMsg, loadBuiltin, bmsMsg, clearImported, importFiles, cur, lvl};
 
-const CH = [],
+const charts = [],
   files = new Map();
 let loadMsg = ''; // 収録曲を読み込めなかったときの知らせ (選曲画面に出す)
 function findFile(dir, name) {
@@ -24,9 +24,9 @@ function addChart(text, key, group, getter) {
   c.key = key;
   c.group = group;
   c.get = getter;
-  const i = CH.findIndex(x => x.key == key);
-  if (i >= 0) CH[i] = c;
-  else CH.push(c);
+  const i = charts.findIndex(x => x.key == key);
+  if (i >= 0) charts[i] = c;
+  else charts.push(c);
   return c;
 }
 async function loadBuiltin() {
@@ -53,21 +53,21 @@ async function loadBuiltin() {
         path: e.path,
         group: '収録曲',
         fd: e.fd || [],
-        _o: CH.length,
+        _o: charts.length,
         get: getter,
       };
-      const i = CH.findIndex(x => x.key == c.key);
-      if (i >= 0) CH[i] = c;
-      else CH.push(c);
+      const i = charts.findIndex(x => x.key == c.key);
+      if (i >= 0) charts[i] = c;
+      else charts.push(c);
     }
   } catch (e) {
-    loadMsg = `収録曲を読み込めませんでした。${V.t.myFiles}は「設定 → ${V.t.bmsTab}」から読み込めます。`;
+    loadMsg = `収録曲を読み込めませんでした。${vocab.t.myFiles}は「設定 → ${vocab.t.bmsTab}」から読み込めます。`;
   }
 }
 let bmsMsg = ''; // 手持ちの譜面を読み込んだ結果の知らせ (設定に出す)
 // 読み込んだ (手持ちの) 譜面とファイルを消す
 function clearImported() {
-  for (let i = CH.length - 1; i >= 0; i--) if (CH[i].group != '収録曲') CH.splice(i, 1);
+  for (let i = charts.length - 1; i >= 0; i--) if (charts[i].group != '収録曲') charts.splice(i, 1);
   files.clear();
   bmsMsg = '';
 }
@@ -95,14 +95,14 @@ async function importFiles(list) {
     }
   }
   if (first) {
-    S.sel = first.key;
-    S.folder = MINE;
+    settings.sel = first.key;
+    settings.folder = MINE;
     saveS();
   }
-  bmsMsg = bms.length ? `${ok} 譜面を読み込みました。` : `${V.t.fileKinds}が見つかりませんでした。`;
+  bmsMsg = bms.length ? `${ok} 譜面を読み込みました。` : `${vocab.t.fileKinds}が見つかりませんでした。`;
   renderMenu();
   renderSet();
   attract();
 }
-const cur = () => CH.find(c => c.key == S.sel) || CH[0];
+const cur = () => charts.find(c => c.key == settings.sel) || charts[0];
 const lvl = c => (c.H.diff == 5 ? '★' : '☆') + (c.H.level || '?');

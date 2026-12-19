@@ -215,7 +215,7 @@ function parseBMS(text, pms) {
   notes.sort((a, c) => a.t - c.t);
   bgm.sort((a, c) => a.t - c.t);
   return {
-    H,
+    H: H,
     notes,
     bgm,
     segs,

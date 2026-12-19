@@ -1,14 +1,14 @@
 // スキンと言葉づかい (楽譜スキンの呼び方 / BMS の呼び方)。
-import {S} from './core.js';
+import {settings} from './core.js';
 import {VOCAB, SKINS} from './skins.js';
 import {renderHelp} from './help.js';
-import {G} from './game.js';
-import {W, paintBg} from './render.js';
-export {V, DC, SK, IMG, applySkin, initWords};
+import {game} from './game.js';
+import {viewW, paintBg} from './render.js';
+export {vocab, diffs, skin, IMG, applySkin, initWords};
 
-let V = VOCAB.bms,
-  DC = [];
-let SK = SKINS[S.skin] || SKINS.score;
+let vocab = VOCAB.bms,
+  diffs = [];
+let skin = SKINS[settings.skin] || SKINS.score;
 // 楽譜スキンのプレイ画面で使う紙の画像。読めたら背景を描き直す
 const IMG = {};
 function loadImgs() {
@@ -16,21 +16,21 @@ function loadImgs() {
     if (IMG[n]) continue;
     const i = new Image();
     i.onload = () => {
-      if (SK.deco && typeof W != 'undefined' && W && G.ch) paintBg();
+      if (skin.deco && typeof viewW != 'undefined' && viewW && game.ch) paintBg();
     };
     i.src = 'img/' + n + '.webp';
     IMG[n] = i;
   }
 }
 function applySkin() {
-  const k = SKINS[S.skin] ? S.skin : 'score';
-  SK = SKINS[k];
+  const k = SKINS[settings.skin] ? settings.skin : 'score';
+  skin = SKINS[k];
   document.documentElement.dataset.skin = k;
-  if (SK.deco) loadImgs();
-  V = VOCAB[SK.v];
-  DC = V.diff.map((n, i) => ({n, s: V.ds[i], r: V.read[i]}));
+  if (skin.deco) loadImgs();
+  vocab = VOCAB[skin.v];
+  diffs = vocab.diff.map((n, i) => ({n, s: vocab.ds[i], r: vocab.read[i]}));
   // 画面に書いてある言葉 (data-v="キー") を差し替える
-  for (const e of document.querySelectorAll('[data-v]')) e.textContent = V.t[e.dataset.v];
+  for (const e of document.querySelectorAll('[data-v]')) e.textContent = vocab.t[e.dataset.v];
   if (typeof renderHelp == 'function') renderHelp();
 }
 

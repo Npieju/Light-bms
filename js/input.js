@@ -1,7 +1,7 @@
 // 入力。
-import {$, cv, S, saveS} from './core.js';
+import {$, canvas, settings, saveS} from './core.js';
 import {ac, bgmUpdate} from './audio.js';
-import {CH} from './library.js';
+import {charts} from './library.js';
 import {moveSong, moveDiff} from './menu.js';
 import {
   vis,
@@ -17,14 +17,14 @@ import {
   openHelp,
   closeHelp,
 } from './settings.js';
-import {CODES, G, press, release} from './game.js';
+import {CODES, game, press, release} from './game.js';
 import {GAP, layout} from './render.js';
 import {start, pause, resume} from './screens.js';
 export {fitTitles, initInput};
 
 const tapTime = e => (ac ? ac.currentTime - Math.max(0, Math.min(0.1, (performance.now() - e.timeStamp) / 1000)) : 0);
 const laneAt = x => {
-  for (const l of G.lanes) if (x >= G.lx[l] - GAP / 2 && x < G.lx[l] + G.lw[l] + GAP / 2) return l;
+  for (const l of game.lanes) if (x >= game.lx[l] - GAP / 2 && x < game.lx[l] + game.lw[l] + GAP / 2) return l;
   return null;
 };
 const ptr = new Map();
@@ -38,16 +38,16 @@ const up = e => {
 };
 
 const keyLane = e => {
-  if (!G.ch) return null;
-  const l = CODES[G.ch.keys][e.code];
-  return l != null && G.lanes.includes(l) ? l : null;
+  if (!game.ch) return null;
+  const l = CODES[game.ch.keys][e.code];
+  return l != null && game.lanes.includes(l) ? l : null;
 };
 const nudge = (id, d, lo, hi) => {
-  S[id] = Math.min(hi, Math.max(lo, Math.round((S[id] + d) * 100) / 100));
+  settings[id] = Math.min(hi, Math.max(lo, Math.round((settings[id] + d) * 100) / 100));
   saveS();
   layout();
-  G.toast = {
-    s: id == 'hs' ? `HS ${S.hs.toFixed(2)}　${vis().toFixed(2)} 秒` : `SUDDEN+ ${S.sud}%`,
+  game.toast = {
+    s: id == 'hs' ? `HS ${settings.hs.toFixed(2)}　${vis().toFixed(2)} 秒` : `SUDDEN+ ${settings.sud}%`,
     t: performance.now(),
   };
 };
@@ -89,15 +89,15 @@ function fitTitles() {
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initInput() {
-  cv.addEventListener('pointerdown', e => {
-    if (G.mode != 'play' || G.paused) return;
+  canvas.addEventListener('pointerdown', e => {
+    if (game.mode != 'play' || game.paused) return;
     e.preventDefault();
-    const l = laneAt(e.clientX - cv.getBoundingClientRect().left);
+    const l = laneAt(e.clientX - canvas.getBoundingClientRect().left);
     if (l == null) return;
     ptr.set(e.pointerId, l);
     press(l, tapTime(e));
   });
-  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, up);
+  for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, up);
   addEventListener('keydown', e => {
     if (!$('intro').hidden) {
       e.preventDefault();
@@ -122,7 +122,7 @@ function initInput() {
       return;
     }
     // 一時停止: Esc (P) でつづける、R ではじめから、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
-    if (G.paused && !$('pause').hidden) {
+    if (game.paused && !$('pause').hidden) {
       const k = e.code;
       if (k == 'Enter' || k == 'NumpadEnter' || k == 'Tab') return;
       e.preventDefault();
@@ -137,16 +137,16 @@ function initInput() {
       }
       return;
     }
-    if ((e.code == 'Escape' || e.code == 'KeyP') && (G.mode == 'play' || G.mode == 'auto')) {
-      G.paused ? resume() : pause();
+    if ((e.code == 'Escape' || e.code == 'KeyP') && (game.mode == 'play' || game.mode == 'auto')) {
+      game.paused ? resume() : pause();
       return;
     }
-    if (G.mode == 'menu' && e.code == 'Escape' && !$('adj').hidden) {
+    if (game.mode == 'menu' && e.code == 'Escape' && !$('adj').hidden) {
       closeAdj();
       return;
     }
     // 画面を見ながら調整: ←→ で値、↑↓ で項目
-    if (G.mode == 'menu' && !$('adj').hidden) {
+    if (game.mode == 'menu' && !$('adj').hidden) {
       const k = e.code,
         o = OPTS.find(x => x.id == ADJ[ai]);
       if (k == 'ArrowLeft' || k == 'ArrowRight') {
@@ -155,9 +155,9 @@ function initInput() {
         if (o.tog) setAdj(d > 0);
         else if (o.seg) {
           const ks = o.seg.map(x => String(x[0])),
-            i = ks.indexOf(String(S[o.id]));
+            i = ks.indexOf(String(settings[o.id]));
           setAdj(ks[Math.min(ks.length - 1, Math.max(0, i + d))]);
-        } else setAdj(S[o.id] + d * o.step);
+        } else setAdj(settings[o.id] + d * o.step);
         return;
       }
       if (k == 'ArrowUp' || k == 'ArrowDown') {
@@ -167,11 +167,11 @@ function initInput() {
       }
       return;
     }
-    if (G.mode == 'menu' && (e.code == 'Escape' || (e.code == 'KeyS' && !e.repeat)) && !$('set').hidden) {
+    if (game.mode == 'menu' && (e.code == 'Escape' || (e.code == 'KeyS' && !e.repeat)) && !$('set').hidden) {
       closeSet();
       return;
     }
-    if (G.mode == 'menu' && !$('set').hidden) {
+    if (game.mode == 'menu' && !$('set').hidden) {
       if (setKey(e)) {
         e.preventDefault();
         $('set').classList.add('kbd');
@@ -179,7 +179,7 @@ function initInput() {
       return;
     }
     // 選曲画面: ↑↓ で曲、←→ で難易度、Enter で演奏、A でオート
-    if (G.mode == 'menu' && !$('menu').hidden && !e.altKey && !e.ctrlKey && !e.metaKey && CH.length) {
+    if (game.mode == 'menu' && !$('menu').hidden && !e.altKey && !e.ctrlKey && !e.metaKey && charts.length) {
       const k = e.code,
         ae = document.activeElement,
         onSel = ae && ae.matches && ae.matches('.sr.on .rm');
@@ -229,7 +229,7 @@ function initInput() {
         return;
       }
     }
-    if ((G.mode == 'play' || G.mode == 'auto') && !G.paused) {
+    if ((game.mode == 'play' || game.mode == 'auto') && !game.paused) {
       if (e.code == 'ArrowUp') {
         nudge('hs', 0.25, 0.5, 10);
         e.preventDefault();
@@ -251,7 +251,7 @@ function initInput() {
         return;
       }
     }
-    if (G.mode != 'play' || G.paused) return;
+    if (game.mode != 'play' || game.paused) return;
     const l = keyLane(e);
     if (l == null) return;
     e.preventDefault();
@@ -259,13 +259,13 @@ function initInput() {
   });
   addEventListener('keyup', e => {
     const l = keyLane(e);
-    if (l != null && G.mode == 'play') release(l, tapTime(e));
+    if (l != null && game.mode == 'play') release(l, tapTime(e));
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
     bgmUpdate();
   });
-  ro.observe(cv);
+  ro.observe(canvas);
   {
     let fr = 0;
     addEventListener('resize', () => {

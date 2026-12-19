@@ -1,13 +1,13 @@
 // 設定。
-import {$, esc, VIEW, S, saveS} from './core.js';
+import {$, esc, VIEW, settings, saveS} from './core.js';
 import {SKINS} from './skins.js';
 import {GT} from './rules.js';
-import {V, applySkin} from './words.js';
+import {vocab, applySkin} from './words.js';
 import {bgmUpdate, sfx, unlockAudio} from './audio.js';
-import {CH, bmsMsg, clearImported, importFiles} from './library.js';
+import {charts, bmsMsg, clearImported, importFiles} from './library.js';
 import {DEV, RATE_API, RQ, sendRates, renderMenu, placeCanvas} from './menu.js';
-import {G} from './game.js';
-import {W, wOf, layout} from './render.js';
+import {game} from './game.js';
+import {viewW, wOf, layout} from './render.js';
 import {attract, renderPause} from './screens.js';
 export {
   RN,
@@ -30,33 +30,33 @@ export {
 };
 
 const RN = {off: 'OFF', mirror: 'MIRROR', random: 'RANDOM', rran: 'R-RANDOM', sran: 'S-RANDOM'};
-const vis = () => ((1 - S.sud / 100) * 2.4) / S.hs;
+const vis = () => ((1 - settings.sud / 100) * 2.4) / settings.hs;
 const OPTS = [
   {
     t: 'play',
     id: 'rand',
     get n() {
-      return V.t.randN;
+      return vocab.t.randN;
     },
     get seg() {
-      return Object.keys(RN).map(k => [k, V.rand[k]]);
+      return Object.keys(RN).map(k => [k, vocab.rand[k]]);
     },
   },
   {
     t: 'play',
     id: 'gauge',
     get n() {
-      return V.t.gaugeN;
+      return vocab.t.gaugeN;
     },
     get seg() {
-      return Object.keys(GT).map(k => [k, V.gauge[k]]);
+      return Object.keys(GT).map(k => [k, vocab.gauge[k]]);
     },
   },
   {
     t: 'play',
     id: 'hs',
     get n() {
-      return V.t.hsN;
+      return vocab.t.hsN;
     },
     min: 0.5,
     max: 10,
@@ -113,7 +113,7 @@ const OPTS = [
     t: 'play',
     id: 'sud',
     get n() {
-      return V.t.sudN;
+      return vocab.t.sudN;
     },
     min: 0,
     max: 80,
@@ -130,7 +130,7 @@ const OPTS = [
 const SKIN_OPT = {t: 'skin', id: 'skin', n: 'スキン', seg: Object.entries(SKINS).map(([k, v]) => [k, v.n])};
 let tab = 'play';
 function optHTML(o) {
-  const v = S[o.id];
+  const v = settings[o.id];
   if (o.seg)
     return `<div class="o"><div><span>${o.n}</span></div><div class="seg">${o.seg.map(([k, n]) => `<button data-id="${o.id}" data-v="${k}" aria-pressed="${v == k}">${n}</button>`).join('')}</div></div>`;
   if (o.tog)
@@ -139,12 +139,12 @@ function optHTML(o) {
 }
 const valText = o =>
   o.seg
-    ? (o.seg.find(([k]) => k == S[o.id])?.[1] ?? '')
+    ? (o.seg.find(([k]) => k == settings[o.id])?.[1] ?? '')
     : o.tog
-      ? S[o.id]
+      ? settings[o.id]
         ? 'ON'
         : 'OFF'
-      : o.f(S[o.id]).replace(/（.*）/, '');
+      : o.f(settings[o.id]).replace(/（.*）/, '');
 function renderSet() {
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t == tab);
   let h = OPTS.filter(o => o.t == tab)
@@ -156,7 +156,7 @@ function renderSet() {
       h +
       (!DEV
         ? ''
-        : `<div class="o"><div><span>テスター（再生の品質の評価）</span><b>送信待ち ${RQ.length} 票</b></div><small>${RATE_API ? `送信先 ${esc(RATE_API)}` : 'サーバ未設定（票はこの端末に保存。?api=URL で指定）'}</small></div><div class="o"><div><label for="tname">名前（任意）</label></div><input id="tname" maxlength="40" value="${esc(S.tname || '')}" placeholder="票と一緒に送る名前"></div><div class="btns"><button class="btn sm" data-act="rsend">いま送る</button></div>`);
+        : `<div class="o"><div><span>テスター（再生の品質の評価）</span><b>送信待ち ${RQ.length} 票</b></div><small>${RATE_API ? `送信先 ${esc(RATE_API)}` : 'サーバ未設定（票はこの端末に保存。?api=URL で指定）'}</small></div><div class="o"><div><label for="tname">名前（任意）</label></div><input id="tname" maxlength="40" value="${esc(settings.tname || '')}" placeholder="票と一緒に送る名前"></div><div class="btns"><button class="btn sm" data-act="rsend">いま送る</button></div>`);
   }
   // 演奏詳細: 演奏のこまかな設定と、レーン・表示の調整 (速さと上を隠すは「演奏」にあるので除く)
   if (tab == 'detail')
@@ -169,7 +169,7 @@ function renderSet() {
       }).join('') +
       `<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
   if (tab == 'bms')
-    h = `<p class="note">${V.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${CH.some(c => c.group != '収録曲') ? '<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>' : ''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
+    h = `<p class="note">${vocab.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${charts.some(c => c.group != '収録曲') ? '<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>' : ''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
   $('sbody').innerHTML = h;
   markSet();
 }
@@ -183,7 +183,7 @@ function applyOpt(id) {
   renderMenu();
   if (id == 'sud' || id == 'hs') {
     const e = $('v-hs');
-    if (e) e.textContent = OPTS[2].f(S.hs);
+    if (e) e.textContent = OPTS[2].f(settings.hs);
   }
   renderPause();
 }
@@ -319,7 +319,7 @@ function closeAdj() {
 }
 function renderAdj() {
   const o = OPTS.find(x => x.id == ADJ[ai]),
-    v = S[o.id];
+    v = settings[o.id];
   $('adj').dataset.at = aAt || AT[o.id] || 'top';
   $('aname').textContent = o.n;
   $('aidx').textContent = `${ai + 1} / ${ADJ.length}`;
@@ -331,14 +331,14 @@ function renderAdj() {
   else
     h = `<div class="ar"><button class="ib" data-d="-1" aria-label="減らす">−</button><b id="aval">${o.f(v)}</b><button class="ib" data-d="1" aria-label="増やす">＋</button></div><input type="range" id="arng" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" aria-label="${o.n}">`;
   $('actl').innerHTML = h;
-  if (o.id == 'jy') G.jd = {j: 0, t: performance.now() + 1e9, f: 'FAST', c: 123};
-  else if (G.jd && G.jd.t > performance.now()) G.jd = null;
+  if (o.id == 'jy') game.jd = {j: 0, t: performance.now() + 1e9, f: 'FAST', c: 123};
+  else if (game.jd && game.jd.t > performance.now()) game.jd = null;
 }
 function setAdj(val) {
   const o = OPTS.find(x => x.id == ADJ[ai]);
   if (!o.seg && !o.tog)
     val = Math.min(o.max, Math.max(o.min, Math.round(Math.round(val / o.step) * o.step * 100) / 100));
-  S[o.id] = val;
+  settings[o.id] = val;
   applyOpt(o.id);
   if (!o.seg && !o.tog) {
     $('aval').textContent = o.f(val);
@@ -378,16 +378,16 @@ function closeHelp() {
 function initSettings() {
   $('sbody').addEventListener('change', e => {
     if (e.target.id == 'tname') {
-      S.tname = e.target.value.trim().slice(0, 40);
+      settings.tname = e.target.value.trim().slice(0, 40);
       saveS();
     }
   });
   $('sbody').addEventListener('input', e => {
     const id = e.target.dataset.id;
     if (!id) return;
-    S[id] = +e.target.value;
+    settings[id] = +e.target.value;
     const o = OPTS.find(x => x.id == id);
-    $('v-' + id).textContent = o.f(S[id]);
+    $('v-' + id).textContent = o.f(settings[id]);
     applyOpt(id);
   });
   $('sbody').addEventListener('click', e => {
@@ -409,9 +409,9 @@ function initSettings() {
     }
     if (id) {
       const o = id == 'skin' ? SKIN_OPT : OPTS.find(x => x.id == id);
-      S[id] = o.tog ? !S[id] : b.dataset.v;
+      settings[id] = o.tog ? !settings[id] : b.dataset.v;
       if (id == 'skin') {
-        S.skinPicked = true;
+        settings.skinPicked = true;
         applySkin();
       }
       sfx('tap');
@@ -423,20 +423,20 @@ function initSettings() {
     if (act == 'fd') $('fd').click();
     if (act == 'clr') {
       clearImported();
-      if (!CH.some(c => c.key == S.sel)) S.sel = CH[0]?.key || '';
+      if (!charts.some(c => c.key == settings.sel)) settings.sel = charts[0]?.key || '';
       renderMenu();
       renderSet();
       attract();
     }
     if (act == 'reset') {
-      Object.assign(S, VIEW);
+      Object.assign(settings, VIEW);
       renderSet();
       applyOpt('view');
     }
     if (act == 'fit') {
-      const tot = G.lanes.reduce((s, l) => s + wOf(l), 0),
-        k = (W - S.gap * (G.lanes.length - 1) - 4) / tot;
-      for (const p of ['ww', 'bw', 'sw']) S[p] = Math.max(20, Math.round(S[p] * k));
+      const tot = game.lanes.reduce((s, l) => s + wOf(l), 0),
+        k = (viewW - settings.gap * (game.lanes.length - 1) - 4) / tot;
+      for (const p of ['ww', 'bw', 'sw']) settings[p] = Math.max(20, Math.round(settings[p] * k));
       renderSet();
       applyOpt('view');
     }
@@ -475,7 +475,7 @@ function initSettings() {
     e.preventDefault();
     const o = OPTS.find(x => x.id == ADJ[ai]);
     const go = delay => {
-      setAdj(S[o.id] + +b.dataset.d * o.step);
+      setAdj(settings[o.id] + +b.dataset.d * o.step);
       rep = setTimeout(() => go(Math.max(40, delay * 0.8)), delay);
     };
     stopRep();
@@ -487,7 +487,7 @@ function initSettings() {
     if (b && (e.key == 'Enter' || e.key == ' ')) {
       e.preventDefault();
       const o = OPTS.find(x => x.id == ADJ[ai]);
-      setAdj(S[o.id] + +b.dataset.d * o.step);
+      setAdj(settings[o.id] + +b.dataset.d * o.step);
     }
   });
   $('aprev').onclick = () => {
@@ -530,6 +530,6 @@ function initSettings() {
   addEventListener('dragover', e => e.preventDefault());
   addEventListener('drop', e => {
     e.preventDefault();
-    if (G.mode == 'menu' && e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]);
+    if (game.mode == 'menu' && e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]);
   });
 }

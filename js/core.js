@@ -1,13 +1,13 @@
 // 共通: $ ・設定 S と保存 (store)・調べもの用の表示 (?debug=1)・キャンバス。
-export {$, keyURL, cv, cx, bg, esc, store, VIEW, S, bests, saveS, initCore};
+export {$, keyURL, canvas, ctx, bgCanvas, esc, store, VIEW, settings, bests, saveS, initCore};
 
 const $ = id => document.getElementById(id);
 // 収録曲のキー音の場所: 譜面の #WAV は譜面のフォルダ (bms/<曲id>/) からの相対パス (../keys/<楽器>/<名前>.flac)
 const keyURL = name => new URL(name.replace(/\\/g, '/'), new URL('bms/_/', location.href)).href;
 
-const cv = $('cv'),
-  cx = cv.getContext('2d'),
-  bg = document.createElement('canvas');
+const canvas = $('cv'),
+  ctx = canvas.getContext('2d'),
+  bgCanvas = document.createElement('canvas');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const store = {
   get(k, d) {
@@ -77,9 +77,9 @@ function loadSettings() {
   if (old) s.folder = old;
   return s;
 }
-const S = loadSettings();
+const settings = loadSettings();
 const bests = store.get('best3', {});
-const saveS = () => store.set('set', S);
+const saveS = () => store.set('set', settings);
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initCore() {
