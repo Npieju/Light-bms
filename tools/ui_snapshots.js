@@ -179,7 +179,8 @@ function serve() {
       await p.goto(URL + query);
       await p.waitForTimeout(2500);
       if ((await steps(p)) != 'skip') {
-        await p.screenshot({path: `${out}/${scene}.png`});
+        // 曲の進み具合の線 (#hprog) は実際の時間で伸びるので、写真では塗りつぶす
+        await p.screenshot({path: `${out}/${scene}.png`, mask: [p.locator('#hprog')]});
         const styles = await p.evaluate(dumpStyles);
         fs.writeFileSync(`${out}/${scene}.styles.json.gz`, zlib.gzipSync(JSON.stringify(styles)));
       }
