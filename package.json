@@ -15,6 +15,7 @@
     "eslint-scope": "^8.2.0",
     "espree": "^10.3.0",
     "globals": "^15.14.0",
+    "postcss": "^8.5.35",
     "prettier": "^3.10.3"
   }
 }

@@ -10,12 +10,11 @@
 出力: bms/<id>/<id>_4.bms, _4h.bms, _5.bms, _7.bme, _7a.bme, _9.pms, _9a.pms, _14.bme, _14a.bme, data/index.json, data/folders.json, data/catalog.json, tools/samples.txt
 キー音 (FLAC, bms/keys/<楽器>/): p<強さ0-6><長さa-d><MIDI>.flac (ピアノ)、<楽器><MIDI><長さa-e><強さ0-2>.flac (ほかの楽器)。置き場所の決まりは paths.py
 """
-import json, re
+import argparse, json, re, subprocess
 from fractions import Fraction as F
 from math import gcd
-from pathlib import Path
 
-from paths import ROOT, BMS as OUT, DATA, chart_path, key_ref, key_name, all_charts
+from paths import ROOT, BMS as OUT, DATA, chart_path, key_ref, key_name, all_charts, song_id
 # 曲は楽譜 (Mutopia Project の LilyPond ソース) から作る。曲の定義と演奏の表情付けは midi_songs.py
 import midi_songs
 MIDI_TAKE = {'N': {'mel': 0.2}, 'H': {'mel': 0.12, 'bass': (0.25, 1)},
@@ -63,8 +62,6 @@ DIFFS = {
               rng={'mel': (8, 14), 'mel2': (8, 14), 'bass': (1, 7), 'acc': (1, 7)}),
     'D': dict(keys=14, name='ANOTHER', diff=4, rank=2, take={'mel': 0.06, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
               rng={'mel': (8, 14), 'mel2': (8, 14), 'bass': (1, 7), 'acc': (1, 7)}),
-    'I': dict(keys=7, name='INSANE', diff=5, rank=2, take={'mel': 0.05, 'mel2': 0.05, 'bass': 0.1, 'acc': 0.05},
-              rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (0, 0), 'acc': (1, 7)}),
 }
 
 
@@ -197,15 +194,16 @@ def assign(notes, rng, beam=48):
             byid[nid]['lane'] = l
 
 
-KEYCH = {0: '16', 1: '11', 2: '12', 3: '13', 4: '14', 5: '15', 6: '18', 7: '19'}
+# 5・7KEY のチャンネル: 1〜5 列 = 11〜15、6・7 列 = 18・19 (ロングノーツは 5x。スクラッチ 16 は使わない)
+KEYCH = {1: '11', 2: '12', 3: '13', 4: '14', 5: '15', 6: '18', 7: '19'}
 LNCH = {k: '5' + v[1] for k, v in KEYCH.items()}
 # 14KEY (DP): 1〜7 列 = 1P の 11〜15・18・19、8〜14 列 = 2P の 21〜25・28・29 (ロングノーツは 5x / 6x)
-DPCH = {**{k: v for k, v in KEYCH.items() if k}, **{k + 7: '2' + v[1] for k, v in KEYCH.items() if k}}
+DPCH = {**KEYCH, **{k + 7: '2' + v[1] for k, v in KEYCH.items()}}
 DPLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in DPCH.items()}
 B36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 b36 = lambda i: B36[i // 36] + B36[i % 36]
 lcm = lambda a, b: a * b // gcd(a, b)
-FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'I': '_7i.bme', 'n': '_4.bms', 'h': '_4h.bms',
+FILE = {'N': '_5.bms', 'H': '_7.bme', 'A': '_7a.bme', 'n': '_4.bms', 'h': '_4h.bms',
         'p': '_9.pms', 'q': '_9a.pms', 'd': '_14.bme', 'D': '_14a.bme'}
 # 9KEY は 7KEY の HYPER / ANOTHER と同じ音を叩く (曲ごとの指定もそのまま使う)
 TAKE_ALIAS = {'p': 'H', 'q': 'A'}
@@ -328,8 +326,7 @@ def build(song, dk):
     dur = ts[-1] - ts[0]
     peak = max(sum(1 for x in ts if s0 <= x < s0 + 4) for s0 in ts) / 4
     raw = notes / dur * 1.1 + peak * 0.25
-    # INSANE は ★ 表記 (☆12 の上が ★1)
-    level = max(1, round(raw - 11)) if dk == 'I' else max(1, min(12, round(raw)))
+    level = max(1, min(12, round(raw)))
     total = max(260, round(7.605 * notes / (0.01 * notes + 6.5)))
     head = [
         '*---------------------- HEADER FIELD', f'*RAWLEVEL {raw:.3f}', '#PLAYER 3' if D['keys'] == 14 else '#PLAYER 1', '#GENRE CLASSIC',
@@ -340,7 +337,7 @@ def build(song, dk):
     ] + [f'#BPM{k} {v}' for v, k in bpmdef.items()] + [f'#WAV{wid[s]} {key_ref(s)}' for s in samples] + [
         '', '*---------------------- MAIN DATA FIELD', '']
     name = song.id + FILE[dk]
-    chart_path(name).parent.mkdir(exist_ok=True)
+    chart_path(name).parent.mkdir(parents=True, exist_ok=True)
     chart_path(name).write_bytes(('\r\n'.join(head + lines) + '\r\n').encode('cp932'))
     # 検査: 同じレーンに違う音が速く続く箇所 (縦連トリル)
     last, jacks, rep = {}, 0, 0
@@ -408,34 +405,74 @@ def dks(s):
     return s.charts + ex + ('dD' if 'q' in ex else 'd')
 
 
-def main(ids):
-    """ids を指定するとその曲だけ作り直す (時間がかかるので曲ごとに分けて実行できる)。
-    最後に、全曲の譜面ファイルから一覧 (data/index.json: [{song, chart}]) と使うキー音 (tools/samples.txt) を書く"""
-    OUT.mkdir(exist_ok=True)
-    DATA.mkdir(exist_ok=True)
-    known = {s.id for s in SONGS}
-    import os
-    only = os.environ.get('ONLY')  # 例: ONLY=dD で 14KEY の譜面だけ作り直す (ほかの譜面は残す)
+def main():
+    ap = argparse.ArgumentParser(
+        description='収録曲の譜面を作り、譜面の一覧 (data/index.json)・使うキー音 (tools/samples.txt)・フォルダ・目録を作り直す')
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument('--songs', nargs='+', metavar='曲id', help='この曲の譜面を作り直す')
+    what.add_argument('--all', action='store_true', help='全曲の譜面を作り直す (数時間かかる。--jobs で並べる)')
+    what.add_argument('--index-only', action='store_true', help='譜面は作らず、一覧・フォルダ・目録だけ作り直す')
+    ap.add_argument('--kinds', default=''.join(FILE), help=f'作る譜面の種類 (既定は全部: {"".join(FILE)}。例: dD で 14KEY だけ)')
+    ap.add_argument('--jobs', type=int, default=1, help='並べて作る数 (CPU の数まで)')
+    a = ap.parse_args()
+    unknown = [k for k in a.kinds if k not in FILE]
+    if unknown:
+        ap.error(f'譜面の種類にないもの: {unknown}')
+    known = {s.id: s for s in SONGS}
+    if a.songs:
+        missing = [i for i in a.songs if i not in known]
+        if missing:
+            ap.error(f'曲の定義 (midi_songs.py) にない曲: {missing}')
+    targets = [] if a.index_only else [s for s in SONGS if a.all or s.id in a.songs]
+    build_all(targets, a.kinds, a.jobs)
+    remove_stale(known)
+    write_index()
+
+
+def _build_one(job):
+    song_i, dk = job
+    build(SONGS[song_i], dk)
+
+
+def build_all(songs, kinds, jobs):
+    """譜面を作る (前の譜面は上書きする)。作り直した曲の、もう作らない種類の譜面は消す"""
+    pos = {s.id: i for i, s in enumerate(SONGS)}
+    work = [(pos[s.id], dk) for s in songs for dk in dks(s) if dk in kinds]
+    if jobs > 1:
+        import multiprocessing
+        with multiprocessing.Pool(jobs) as pool:
+            for _ in pool.imap_unordered(_build_one, work):
+                pass
+    else:
+        for job in work:
+            _build_one(job)
+    for s in songs:
+        keep = {s.id + FILE[dk] for dk in dks(s)}
+        for f in (OUT / s.id).glob('*'):
+            if f.suffix in ('.bms', '.bme', '.pms') and f.name not in keep:
+                f.unlink()
+
+
+def remove_stale(known):
+    """曲の定義から外した曲の譜面とフォルダを消す"""
     for f in all_charts():
-        sid = f.name.rsplit('_', 1)[0]
-        if only and sid in known and not any(f.name == sid + FILE[d] for d in only):
-            continue
-        if sid not in known or (ids and sid in ids) or not ids:
+        if song_id(f.name) not in known:
             f.unlink()
-    for d in OUT.iterdir():  # 外した曲の空のフォルダを消す
+    for d in OUT.iterdir():
         if d.is_dir() and d.name != 'keys' and not any(d.iterdir()):
             d.rmdir()
-    for s in SONGS:
-        if not ids or s.id in ids:
-            for dk in dks(s):
-                if not only or dk in only:
-                    build(s, dk)
+
+
+def write_index():
+    """いまある譜面から、譜面の一覧 (data/index.json: [{song, chart}])・使うキー音 (tools/samples.txt)・フォルダ・目録を作る"""
+    DATA.mkdir(exist_ok=True)
     index, need, missing = [], set(), []
     for s in SONGS:
         for dk in dks(s):
             name = s.id + FILE[dk]
             if not chart_path(name).exists():
-                missing.append(name); continue
+                missing.append(name)
+                continue
             index.append({'song': s.id, 'chart': name})
             need |= {key_name(w) for w in re.findall(r'#WAV\w\w (\S+)', chart_path(name).read_bytes().decode('cp932'))}
     (DATA / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
@@ -443,10 +480,8 @@ def main(ids):
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')
     folders()
     # 選曲画面用の目録 (起動時はこれだけを読む)
-    import subprocess
     subprocess.run(['node', str(ROOT / 'tools' / 'make_catalog.js')], check=True)
 
 
 if __name__ == '__main__':
-    import sys
-    main(sys.argv[1:])
+    main()

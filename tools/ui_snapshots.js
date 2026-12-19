@@ -3,6 +3,7 @@
 // 使い方:
 //   node tools/ui_snapshots.js <出力フォルダ>                 リポジトリのファイルを自分で配信して撮る
 //   URL=https://… node tools/ui_snapshots.js <出力フォルダ>   公開中のサイトなど、ほかの URL を撮る
+//   SCENES=play node tools/ui_snapshots.js <出力フォルダ>      名前に play を含む場面だけ撮る (正規表現)
 //   python3 tools/ui_compare.py <前のフォルダ> <後のフォルダ>  比べる
 // 出力: <場面>.png (写真)、<場面>.styles.json.gz (要素ごとの計算済みスタイル)、errors.txt (ページのエラー・読めないファイル)
 // 動きは止め (prefers-reduced-motion)、乱数と時刻は固定して、同じ状態なら同じ結果になるようにする。
@@ -44,9 +45,29 @@ for (const skin of SKINS) {
   for (const view of ['pc1000', 'pc1150', 'pc1350', 'pc1600', 'tablet', 'phoneSmall', 'phoneLand'])
     SCENES.push([`${view}-menu`, view, skin, async () => {}]);
   SCENES.push(['pc-result', 'pc', skin, async p => playToResult(p)]);
+  SCENES.push(['pc-adjust', 'pc', skin, async p => openAdjust(p)]);
+  // 全要素を、マウスを乗せた / 押した / キーボードで選んだ状態にする (写真には写らない :hover などの指定を比べるため)
+  for (const state of ['hover', 'active', 'focus-visible']) {
+    SCENES.push([`pc-menu-${state}`, 'pc', skin, async p => forceState(p, state)]);
+    SCENES.push([
+      `pc-settings-detail-${state}`,
+      'pc',
+      skin,
+      async p => (await openSettings(p, 'detail'), forceState(p, state)),
+    ]);
+    SCENES.push([`pc-pause-${state}`, 'pc', skin, async p => (await pauseDuringAuto(p), forceState(p, state))]);
+  }
+  // 動きを止めない: アニメーションは最初の瞬間で一時停止して、どの動きを何秒で、などの指定を比べる
+  SCENES.push(['pc-menu-motion', 'pc', skin, async () => {}, '', 'motion']);
+  SCENES.push(['pc-result-motion', 'pc', skin, async p => playToResult(p), '', 'motion']);
 }
 SCENES.push(['phone-menu-dev', 'phone', 'score', async () => {}, '?dev']); // 開発者モード (評価のボタン)
-SCENES.push(['pc-menu-hover', 'pc', 'score', async p => p.hover('.sr:nth-child(3)')]); // マウスを乗せたとき
+// プレイ中の画面 (キャンバス): ゲームの時計を止めて、始めてから 12 秒の瞬間を撮る (エリーゼのために、おてほん)
+for (const skin of SKINS) SCENES.push(['pc-play-7key', 'pc', skin, async p => playFrame(p), '', false, 'elise_7a.bme']);
+SCENES.push(['pc-play-14key', 'pc', 'score', async p => playFrame(p), '', false, 'elise_14a.bme']);
+SCENES.push(['pc-play-9key', 'pc', 'score', async p => playFrame(p), '', false, 'elise_9a.pms']);
+SCENES.push(['phone-play-4key', 'phone', 'score', async p => playFrame(p), '', false, 'elise_4.bms']);
+SCENES.push(['pc-menu-hover-row', 'pc', 'score', async p => p.hover('.sr:nth-child(3)')]); // 曲の行にマウスを乗せたとき
 
 async function openSettings(p, tab) {
   await p.click('#setb');
@@ -67,6 +88,29 @@ async function pauseDuringAuto(p) {
   await p.keyboard.press('Escape');
   await p.waitForTimeout(800);
 }
+async function openAdjust(p) {
+  // 画面を見ながら調整 (小さな浮きパネル)
+  await openSettings(p, 'detail');
+  await p.click('[data-act="adj"]');
+  await p.waitForTimeout(800);
+}
+async function forceState(p, state) {
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const {root} = await cdp.send('DOM.getDocument', {depth: -1});
+  const {nodeIds} = await cdp.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: '*'});
+  await Promise.all(nodeIds.map(nodeId => cdp.send('CSS.forcePseudoState', {nodeId, forcedPseudoClasses: [state]})));
+  await p.waitForTimeout(500);
+}
+async function playFrame(p) {
+  // 音の時計 (ゲームの時計) は 0 秒のまま止めてある。おてほんで始め、読み込みが終わったら 12 秒に進めて止める
+  await p.keyboard.press('a');
+  await p.waitForSelector('#load', {state: 'hidden', timeout: 30000});
+  await p.waitForTimeout(500);
+  await p.evaluate(() => (window.__audioTime = 12));
+  await p.waitForTimeout(1500);
+}
 async function playToResult(p) {
   // 短い曲 (ハッシェマン 5 鍵、約 20 秒) をおてほんで最後まで流す。曲は開く前に設定に入れてある
   await p.keyboard.press('a');
@@ -81,6 +125,11 @@ function fixRandomAndTime() {
   Date.now = () => 1765000000000;
   performance.now = () => 1000; // プレビューのアニメーションを止める
   window.requestAnimationFrame = cb => setTimeout(() => cb(1000), 16);
+}
+// ---- ページの中で動かす: 音の時計 (AudioContext の currentTime = ゲームの時計) を window.__audioTime に止める
+function fixAudioClock() {
+  window.__audioTime = 0;
+  Object.defineProperty(BaseAudioContext.prototype, 'currentTime', {get: () => window.__audioTime});
 }
 // ---- ページの中で動かす: 設定を入れる (スキン・選んだ曲・フォルダ)
 function presetSettings(o) {
@@ -154,17 +203,30 @@ function serve() {
   const URL = process.env.URL || `http://127.0.0.1:${srv.address().port}/`;
   const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
   const errs = [];
-  for (const [name, view, skin, steps, query = ''] of SCENES) {
+  const only = process.env.SCENES ? new RegExp(process.env.SCENES) : null;
+  for (const [name, view, skin, steps, query = '', motion, chart] of SCENES) {
     const scene = `${name}${skin == 'score' ? '' : '-' + skin}`;
-    const ctx = await browser.newContext({reducedMotion: 'reduce', ...VIEWS[view]});
+    if (only && !only.test(scene)) continue;
+    const ctx = await browser.newContext({reducedMotion: motion ? 'no-preference' : 'reduce', ...VIEWS[view]});
     const p = await ctx.newPage();
+    let anim = null;
+    if (motion) {
+      // 動いているアニメーションを覚えておき、撮る直前に一時停止して最初の瞬間に戻す (毎回同じ結果にするため)
+      anim = {cdp: await ctx.newCDPSession(p), ids: new Set()};
+      anim.cdp.on('Animation.animationStarted', e => anim.ids.add(e.animation.id));
+      await anim.cdp.send('Animation.enable');
+    }
     p.sceneName = scene;
     p.on('pageerror', e => errs.push(`${scene}: ${e.message}`));
     p.on('console', m => m.type() == 'error' && errs.push(`${scene}: ${m.text()}`));
     p.on('response', r => r.status() >= 400 && errs.push(`${scene}: ${r.status()} ${r.url()}`)); // 読めないファイル
     await p.addInitScript(fixRandomAndTime);
     const preset = {skin, skinPicked: true};
-    if (name == 'pc-result') Object.assign(preset, {folder: 'A', sel: 'haschemann_5.bms'});
+    if (name.startsWith('pc-result')) Object.assign(preset, {folder: 'A', sel: 'haschemann_5.bms'});
+    if (chart) {
+      Object.assign(preset, {folder: 'A', sel: chart, kf: 'all'});
+      await p.addInitScript(fixAudioClock);
+    }
     await p.addInitScript(presetSettings, preset);
     // 評価サーバ (?dev のとき) には行かず、票のない決まった答えを返す (本番に触らない・毎回同じにする)
     await p.route(/workers\.dev\//, r =>
@@ -179,8 +241,15 @@ function serve() {
       await p.goto(URL + query);
       await p.waitForTimeout(2500);
       if ((await steps(p)) != 'skip') {
-        // 曲の進み具合の線 (#hprog) は実際の時間で伸びるので、写真では塗りつぶす
-        await p.screenshot({path: `${out}/${scene}.png`, mask: [p.locator('#hprog')]});
+        if (anim && anim.ids.size) {
+          const animations = [...anim.ids];
+          await anim.cdp.send('Animation.setPaused', {animations, paused: true}).catch(() => {});
+          await anim.cdp.send('Animation.seekAnimations', {animations, currentTime: 0}).catch(() => {});
+          await p.waitForTimeout(300);
+        }
+        // 実際の時間で変わるものは写真では塗りつぶす: 曲の進み具合の線 (#hprog)、一時停止したときのゲーム画面 (#cv。中身は CSS で決まらない)
+        const mask = [p.locator('#hprog'), ...(name.includes('pause') ? [p.locator('#cv')] : [])];
+        await p.screenshot({path: `${out}/${scene}.png`, mask});
         const styles = await p.evaluate(dumpStyles);
         fs.writeFileSync(`${out}/${scene}.styles.json.gz`, zlib.gzipSync(JSON.stringify(styles)));
       }
@@ -190,7 +259,12 @@ function serve() {
     await ctx.close();
   }
   fs.writeFileSync(`${out}/errors.txt`, errs.join('\n'));
-  console.log(`${SCENES.length} 場面`, errs.length ? '\n' + errs.join('\n') : 'エラーなし', '→', out);
+  console.log(
+    `${SCENES.filter(([n, , sk]) => !only || only.test(`${n}${sk == 'score' ? '' : '-' + sk}`)).length} 場面`,
+    errs.length ? '\n' + errs.join('\n') : 'エラーなし',
+    '→',
+    out,
+  );
   await browser.close();
   if (srv) srv.close();
 })();

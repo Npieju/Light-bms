@@ -272,7 +272,6 @@ class MidiSong:
         mel = [e for e in ev if e['v'] == 'mel']
         gmean = sum(e['m'] for e in mel) / max(1, len(mel))
         mq = [e['q'] for e in mel]
-        import bisect
         def local_mean(q, w):
             i, j = bisect.bisect_left(mq, q - w), bisect.bisect_right(mq, q + w)
             seg = mel[i:j]
@@ -445,7 +444,6 @@ def auto_segs(raw, meas, pick, tpts, target=120, tail=True):
         bars.append(bars[-1] + meas)
     n = len(bars) - 1
     sig = [[] for _ in range(n)]
-    import bisect
     for q, d, m, ti, v in raw:
         i = bisect.bisect_right(bars, q) - 1
         if 0 <= i < n:

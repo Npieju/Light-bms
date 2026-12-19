@@ -8,7 +8,7 @@
 決め方 (票が MIN_VOTES 以上の曲だけ): garbage が票の半分以上なら隔離する (一度隔離した曲は戻さない)
 --api を省くと js/config.js の RATE_API_DEFAULT (ゲームと同じ URL) を使う。
 """
-import argparse, json, re, subprocess, sys, urllib.request
+import argparse, json, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,7 +54,7 @@ def main():
             fame[sid]['q'] = f"テスターの評価 (nice {v.get('nice', 0)} / ok {v.get('ok', 0)} / garbage {v.get('garbage', 0)})"
         fame_p.write_text(json.dumps(fame, ensure_ascii=False, indent=0))
         # フォルダ (data/folders.json) と目録 (data/catalog.json) を作り直す (譜面は作り直さない)
-        subprocess.run([sys.executable, str(ROOT / 'tools' / 'gen_charts.py'), '__none__'], check=True)
+        subprocess.run([sys.executable, str(ROOT / 'tools' / 'gen_charts.py'), '--index-only'], check=True)
         print('tools/fame.json を書き換え、フォルダと目録を作り直しました')
 
 

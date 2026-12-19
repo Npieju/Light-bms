@@ -40,7 +40,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `server/` | テスターの評価を集めるサーバ（Cloudflare Workers + D1）。公開済み。説明は `server/README.md` |
 | `tools/paths.py` | ファイルの置き場所の決まり（譜面・キー音・データ）。Python の道具はここから場所を得る |
 | `tools/midi_songs.py` | 曲の定義（区間・テンポ・パートの役割と楽器）と演奏の表情付け |
-| `tools/gen_charts.py` | 譜面・譜面の一覧・フォルダを作り、最後に目録（`make_catalog.js`）を作る。全曲で数時間（4 並列で 2 時間ほど） |
+| `tools/gen_charts.py` | 譜面・譜面の一覧・フォルダを作り、最後に目録（`make_catalog.js`）を作る。使い方は `--help`。全曲で数時間（`--jobs 4` で 2 時間ほど） |
 | `tools/make_catalog.js` | 目録 `data/catalog.json` を作る（ゲームの `js/bms.js` を import して、ゲームと同じ読み方で数える） |
 | `tools/fame.json` | 曲ごとの有名さ・分類・隔離の理由 `q`・点検の判定 `grade`（A/B/C） |
 | `tools/make_samples.py` / `make_gm_samples.py` | キー音を作る（Salamander / FluidR3_GM） |
@@ -85,7 +85,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - ローカルで見る: リポジトリの一番上で `python3 -m http.server 8767`、`http://localhost:8767/`（`?dev` で開発者モード）。
 - JS・CSS を変えたら: `npm run format`（Prettier で書き方をそろえる。設定は `.prettierrc.json`）と `node tools/check_js.js`。
 - 見た目を変えない作り替えの確認: 作業前に `node tools/ui_snapshots.js <前>`、作業後に `node tools/ui_snapshots.js <後>`、`python3 tools/ui_compare.py <前> <後>` が全部「同じ」で、エラーなし（道具が自分でファイルを配信し、評価サーバへの通信は票のない答えに差し替える）。プレイ中・一時停止の写真（`.nocompare.png`）は目で見る。
-- 譜面を作り直す: `python3 tools/gen_charts.py [曲id …]`。全曲は時間がかかるので、曲 id を 4 つに分けて並べて走らせ、最後に `python3 tools/gen_charts.py __none__`（一覧・フォルダ・目録だけ作り直す）。**引数なしで実行すると最初に全部の譜面を消す**ので、途中で止めたら `git checkout -- bms` で戻す。
+- 譜面を作り直す: `python3 tools/gen_charts.py --songs 曲id …`（`--kinds dD` で種類を絞る）。全曲は `--all --jobs 4`（数時間）。一覧・フォルダ・目録だけなら `--index-only`。作り直した曲の譜面は上書きし、もう作らない種類だけを消す（途中で止めても譜面は消えない）。
 - 評価サーバを更新: `server/` で `npx wrangler deploy`（`CLOUDFLARE_API_TOKEN` は環境の秘密として保存済み。値はこちらからは見えない）。
 
 ## 作り替えの計画
