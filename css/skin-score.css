@@ -61,10 +61,6 @@ html[data-skin='score'] .colh {
 html[data-skin='score'] .colh .lb {
   color: #bdb19a;
 }
-html[data-skin='score'] .colh .lb i,
-html[data-skin='score'] .colh .lb b {
-  color: #e6dcc6;
-}
 html[data-skin='score'] .ch {
   align-self: stretch;
   align-items: stretch;

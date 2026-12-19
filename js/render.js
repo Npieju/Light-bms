@@ -184,7 +184,7 @@ function paintScore(b) {
   b.rect(sx1 + 4, ky, viewW - sx1 - 4, keyboardH);
   b.clip();
   const x0 = sx0 - 4 - wk * Math.ceil((sx0 - 4) / wk);
-  for (let i = 0, x = x0; x < viewW; i++, x += wk) {
+  for (let x = x0; x < viewW; x += wk) {
     const g = b.createLinearGradient(0, ky, 0, viewH);
     g.addColorStop(0, '#e7dec8');
     g.addColorStop(1, '#d6c9ab');

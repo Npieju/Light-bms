@@ -9,7 +9,6 @@ export {CODES, KLAB, game, setup, vtime, t2b, press, release, tick};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
   RANKS = [0.6, 0.8, 1, 1.25];
-const LAMPN = ['', 'FAILED', 'ASSIST CLEAR', 'EASY CLEAR', 'CLEAR', 'HARD CLEAR', 'EX HARD CLEAR', 'FULL COMBO'];
 // 14KEY は IIDX のダブルプレーと同じ並び (1P: Z S X D C F V、2P: M K , L . ; /)
 const CODES = {
   14: {

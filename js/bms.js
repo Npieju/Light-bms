@@ -4,7 +4,6 @@ export {decodeText, parseBMS, hash, stats};
 const KEYMAP = {16: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 18: 6, 19: 7};
 // PMS (9KEY): 1〜5 列 = 11〜15、6〜9 列 = 22〜25。ロングノーツは 51〜55, 62〜65
 const PMSMAP = {11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 22: 6, 23: 7, 24: 8, 25: 9};
-const DIFN = ['', 'BEGINNER', 'NORMAL', 'HYPER', 'ANOTHER', 'INSANE'];
 function decodeText(buf) {
   try {
     return new TextDecoder('utf-8', {fatal: true}).decode(buf);
