@@ -1,5 +1,4 @@
-/* 動き (OS で「視差効果を減らす」にしていれば止める)。index.html から読む順番どおりに効く (順番を変えない) */
-/* ---------- 動き (軽め。OS で「視差効果を減らす」にしていれば止める) ---------- */
+/* 動き。OS で「視差効果を減らす」にしていれば止める。 */
 .hb,
 .opt,
 .auto,
@@ -50,74 +49,6 @@
   }
   .play:hover:not(:disabled) {
     filter: brightness(1.08);
-  }
-  html[data-skin='score'] .play:hover:not(:disabled) {
-    filter: brightness(1.12);
-  }
-}
-@keyframes wipe {
-  from {
-    background-size: 0 100%;
-  }
-}
-@keyframes nudge {
-  from {
-    transform: translateX(-10px);
-    opacity: 0.3;
-  }
-}
-@keyframes pop {
-  0% {
-    transform: scale(0.7);
-  }
-  60% {
-    transform: scale(1.08);
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes bigIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.94);
-  }
-}
-@keyframes grow {
-  from {
-    transform: scaleY(0);
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.98);
-  }
-}
-@keyframes sheetUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-}
-@keyframes sheetIn {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-}
-@keyframes tick {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
   }
 }
 .sr.on.in {
@@ -180,5 +111,65 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+@keyframes wipe {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes nudge {
+  from {
+    transform: translateX(-10px);
+    opacity: 0.3;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes bigIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }

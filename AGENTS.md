@@ -32,7 +32,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | --- | --- |
 | `index.html` | ゲームの画面の骨組み（HTML）。`css/` と `js/main.js` を読む |
 | `js/` | ゲームの処理（ES モジュール。下の「JS の決まり」） |
-| `css/` | 見た目。`index.html` の `<link>` の順に効く（`base` → `menu` → `menu-wide` → `panels` → `skin-score` → `result` → `motion`）。画像は `../img/` |
+| `css/` | 見た目（下の「CSS の決まり」） |
 | `bms/<曲id>/` | 譜面（`<曲id>_<種類>.bms/.bme/.pms`、350 曲・2,920 個） |
 | `bms/keys/<楽器>/` | キー音 FLAC 6,469 個（全曲で共通。ピアノは `pf`、ほかは名前の頭 2 文字）。譜面の `#WAV` は `../keys/<楽器>/<名前>.flac` |
 | `data/` | ゲームが読むデータ（下の「データの形」） |
@@ -75,6 +75,28 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `game.js` / `render.js` | ゲーム（判定・ゲージ・スコア） / 描画 |
 | `screens.js` / `input.js` / `boot.js` | 画面遷移 / 入力 / 起動（目録を読んで選曲画面を出す） |
 
+## CSS の決まり（`node tools/check_css.js` で調べる）
+
+- `index.html` は css/ のファイルを、変数 → 土台 → 部品 → スキンの上書き → 動き の順に読む（CSS は後ろのものが前のものを上書きするので、この順番が決まり。順番は `tools/check_css.js` の `ORDER` と一致させる）。
+- 部品のファイルには、全スキン共通の指定だけを書く。スキン別の指定は `skin-名前.css` に書き、どの規則も `html[data-skin='名前']` で始める（例外は `tokens.css` のスキンごとの変数）。
+- LUMEN は `:root` の値そのもの（`tokens.css`）で、上書きのファイルは無い。
+- 画像は `../img/`。CSS のファイルは全部 `css/` の直下に置く（変数の中の `url()` がどのファイルから見た相対パスになるかが、ブラウザによって違うため）。
+
+| ファイル | 中身 |
+| --- | --- |
+| `tokens.css` | スキンごとの色・書体・画像の変数 |
+| `base.css` | ページ全体と、要素（body・button・kbd など）の土台 |
+| `controls.css` | 共通の操作部品: タブ・選択肢・スイッチ・ボタン・キーの印 |
+| `menu.css` / `menu-wide.css` | 選曲画面（縦の画面・スマホ）/ 横の広い画面での見開き |
+| `settings.css` | 設定と、画面を見ながら調整する浮きパネル |
+| `play.css` | プレイ画面: 上の帯（HUD）、曲の進み具合の線、一時停止の調整 |
+| `dialogs.css` | 画面に重ねる窓: 一時停止・結果・遊び方のカード、起動したときの遊び方 |
+| `rating.css` | テスターの評価のボタン（開発者モードだけ） |
+| `result.css` | 結果: 判定の内訳と、CLEAR / NO MISS / FAILED の文字 |
+| `numerals.css` | 数字と強弱記号の書体（いくつもの画面にまたがる） |
+| `skin-score.css` / `skin-classic.css` | 楽譜スキン / CLASSIC スキンの上書き |
+| `motion.css` | 動き（OS で「視差効果を減らす」にしていれば止める） |
+
 ## データの形
 
 - `data/index.json`: 譜面の一覧 `[{song: 曲id, chart: 譜面のファイル名}]`（`gen_charts.py` が作る）。
@@ -103,10 +125,12 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 5. `bms/` を曲ごとのフォルダと共通のキー音に分ける
 - [x] 6. JS を ES モジュールにする（import／export、`main.js` の起動の手順、`tools/check_js.js`）。目録に曲 id と譜面の場所を持たせる
 - [x] 7. `tools/` の整理（曲の定義を songs.py に、キー音の決まりを keysounds.py に、道具は main() で動かす、生成の道具の使い方を明示的に）
-- [ ] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。中心の変数の名前は付け替えた（済: `S`→`settings`、`G`→`game`、`V`→`vocab`、`SK`→`skin`、`DC`→`diffs`、`CH`→`charts`、`cv`/`cx`/`bg`→`canvas`/`ctx`/`bgCanvas`、画面の寸法 `W`/`H`/`HY`/`KH`/`AX`/`AW`→`viewW`/`viewH`/`judgeY`/`keyboardH`/`lanesX`/`lanesW`）。残りは、節をまたいで散らばった同じ画面のスタイル、CSS の後ろのファイルが前のファイルを上書きしている所、関数の中の短い名前
+- [ ] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。中心の変数の名前は付け替えた（済: `S`→`settings`、`G`→`game`、`V`→`vocab`、`SK`→`skin`、`DC`→`diffs`、`CH`→`charts`、`cv`/`cx`/`bg`→`canvas`/`ctx`/`bgCanvas`、画面の寸法 `W`/`H`/`HY`/`KH`/`AX`/`AW`→`viewW`/`viewH`/`judgeY`/`keyboardH`/`lanesX`/`lanesW`）。CSS は部品ごと・スキンごとのファイルに組み直した（済）。残りは、JS の長い関数
 - [ ] 9. キー音の読み込みに失敗したとき（GitHub Pages がたまに 503 を返す）に読み直す。今はその音が鳴らないまま進む
 
 ## 決めたこと・分かったこと（新しいものを上に）
+
+- 2026-12-19: CSS を部品ごと（controls・menu・settings・play・dialogs・rating・result・numerals）とスキンごと（skin-score・skin-classic）のファイルに組み直した。規則を postcss で 1 つずつ振り分け、行き先の中では元の順番を保った。128 場面の写真と全要素の計算済みスタイルが前後で同じ。スキンの変数として tokens.css に入れるのは `:root` と `html[data-skin=…]` そのものの規則だけ（`.ls` などに付けた変数は部品やスキンのファイルに置く。順番で効いているため）。
 
 - 2026-12-19: 直した不具合: LUMEN・CLASSIC で遊び方のタブが表示されず、2 ページ目以降を開けなかった。グリッドのカードの中で `overflow: hidden` のタブの帯が高さ 0 まで縮められていた（`hidden` はスクロールする要素として扱われ、グリッドの中での最小の高さが 0 になる）。`overflow: clip` にした。見た目の検査（計算済みスタイル）を強くしたことで見つかった。
 

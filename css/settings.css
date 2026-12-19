@@ -1,0 +1,194 @@
+/* 設定と、画面を見ながら調整する浮きパネル。 */
+#set {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 62%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-top: 1px solid var(--line2);
+  border-radius: var(--r) var(--r) 0 0;
+  padding: 12px max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  #set {
+    left: auto;
+    top: 0;
+    width: min(420px, 46vw);
+    max-height: none;
+    border-radius: var(--r) 0 0 var(--r);
+    border-top: 0;
+    border-left: 1px solid var(--line2);
+    padding-top: max(14px, env(safe-area-inset-top));
+  }
+}
+.sh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sh h2 {
+  flex: 1;
+  margin: 0 0 0 4px;
+  font: 800 22px/1.1 var(--disp);
+  font-stretch: var(--cond);
+}
+.sbody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 0;
+  padding: 0 0 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.o {
+  display: grid;
+  gap: 8px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.o > div:not(.seg) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+}
+.o b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.o small {
+  color: var(--mut);
+  font-size: 13px;
+}
+.o input[type='range'],
+#adj input[type='range'] {
+  width: 100%;
+  accent-color: var(--fg);
+  height: 28px;
+  margin: 0;
+}
+.o.t {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.note {
+  margin: 0;
+  padding: 10px 2px;
+  color: var(--mut);
+  font-size: 13px;
+}
+.vl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+  text-align: left;
+}
+.vl b {
+  color: var(--mut);
+  font-weight: 700;
+  margin-left: auto;
+}
+.vl::after {
+  content: '›';
+  font-size: 20px;
+  color: var(--mut);
+}
+/* 画面を見ながら調整 (小さな浮きパネル) */
+#adj {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 20px));
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--r);
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  transition: opacity 0.15s;
+  touch-action: manipulation;
+}
+#adj[data-at='top'] {
+  top: max(10px, env(safe-area-inset-top));
+}
+#adj[data-at='mid'] {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#adj[data-at='bot'] {
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+#adj.ghost {
+  opacity: 0.3;
+}
+.ah {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.ah b {
+  display: block;
+  font-size: 15px;
+}
+.ah small {
+  color: var(--mut);
+  font-size: 12px;
+}
+.ar {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.ar .ib {
+  width: 52px;
+  height: 44px;
+  border-radius: var(--r);
+}
+.ar b {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 800;
+  font-stretch: 70%;
+}
+.af {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+.af .btn {
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* 設定の行カーソル (キーで動かしているときだけ) */
+#set.kbd .kc {
+  background: linear-gradient(var(--line3), var(--line3));
+  box-shadow: inset 3px 0 0 var(--fg);
+}
+#setkeys {
+  order: 9;
+  margin-top: 6px;
+}

@@ -1,5 +1,4 @@
-/* 選曲画面 (横・広い画面): 余った幅に譜面の情報とプレビュー。index.html から読む順番どおりに効く (順番を変えない) */
-/* ---------- 選曲画面 (横・広い画面): 余った幅に譜面の情報とプレビュー ---------- */
+/* 選曲画面 (横の広い画面): 余った幅に譜面の情報とプレビュー。 */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   #menu {
     display: grid;
@@ -445,7 +444,6 @@
     padding: 0 22px;
   }
 }
-
 @media (min-width: 900px) and (max-width: 1499px) and (min-aspect-ratio: 1/1) {
   .lm {
     display: none !important;

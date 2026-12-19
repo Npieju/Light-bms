@@ -1,0 +1,32 @@
+/* 数字と強弱記号の書体 (いくつもの画面にまたがる)。 */
+/* 数字と強弱記号の書体 (楽譜スキンではセリフ体) */
+.cl,
+.big b,
+.tbl dd,
+.dsel button b,
+.play .lv,
+.dj,
+.pbt dd,
+.meta em,
+.kf .kn button,
+.sc b,
+.rk > b,
+.rk strong,
+.bar b,
+.ar b {
+  font-family: var(--numf);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.dyn {
+  font-family: var(--dynf);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+/* INSANE の ★ はレベルの数字より小さく (狭いセルに収める) */
+.cl .st,
+.dsel button b .st {
+  font-style: normal;
+  font-size: 0.62em;
+  vertical-align: 0.28em;
+}

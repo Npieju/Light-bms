@@ -1,0 +1,8 @@
+/* CLASSIC スキンの上書き。どの規則も html[data-skin='classic'] で始まる。 */
+html[data-skin='classic'] #hud {
+  background: linear-gradient(rgba(14, 3, 7, 0.92), rgba(14, 3, 7, 0));
+  border-bottom: 0;
+}
+html[data-skin='classic'] .gauge i span.ok {
+  background: var(--acc);
+}

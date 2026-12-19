@@ -1,5 +1,4 @@
-/* 選曲画面 (縦・スマホが基本)。index.html から読む順番どおりに効く (順番を変えない) */
-/* ---------- 選曲画面 (縦・スマホ が基本) ---------- */
+/* 選曲画面 (縦の画面・スマホが基本)。 */
 #menu {
   position: absolute;
   inset: 0;
@@ -407,28 +406,6 @@
   border-top: 1px solid var(--line2);
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* 起動したときの小さな画面 (遊び方の 3 ステップ)。どこに触れても閉じる (ブラウザの決まりで、この操作から音が出せる) */
-.intro.ctr {
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-/* 後ろは暗くも白くもせず、ごく淡くぼかすだけ: ぼかした層を半分だけ重ね、元の絵の質感 (紙の目・文字の輪郭) を残す */
-.intro.ctr::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  -webkit-backdrop-filter: blur(1.5px);
-  backdrop-filter: blur(1.5px);
-  opacity: 0.45;
-  pointer-events: none;
-}
-.intro .card {
-  position: relative;
-  max-width: 420px;
-  cursor: pointer;
-}
-
 .keys {
   display: none;
 }
@@ -562,7 +539,6 @@
     font-stretch: 100%;
   }
 }
-
 /* スマホの横持ちなど、背の低い画面: オプションと PLAY を 1 段にまとめてリストを広く */
 @media (max-height: 520px) and (max-width: 899px), (max-height: 520px) and (max-aspect-ratio: 1/1) {
   .mh {
@@ -607,4 +583,8 @@
     border-top: 0;
     border-left: 1px solid var(--line);
   }
+}
+/* 選んだ曲の備考: 項目の途中では折り返さない (点は前の項目の後ろに付ける) */
+.meta .mi {
+  white-space: nowrap;
 }

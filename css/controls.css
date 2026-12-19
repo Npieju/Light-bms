@@ -1,0 +1,148 @@
+/* 共通の操作部品: タブ・選択肢・スイッチ・ボタン・キーの印。 */
+.tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: var(--r);
+  /* 角を丸めた枠からはみ出さないように切り取る。hidden ではなく clip にする: hidden はスクロールする要素として扱われ、
+     グリッドの中 (遊び方のカード) では高さが 0 まで縮められて、楽譜スキン以外でタブの帯が消えていた (hidden は古いブラウザ向け) */
+  overflow: hidden;
+  overflow: clip;
+  margin-bottom: 10px;
+}
+.tabs button {
+  min-height: 42px;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--mut);
+  font-weight: 700;
+  font-size: 14px;
+}
+.tabs button[aria-selected='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 40px;
+  padding: 0 8px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.seg button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.sw {
+  width: 52px;
+  height: 30px;
+  border: 1px solid var(--line2);
+  border-radius: var(--rp);
+  position: relative;
+  flex: none;
+  padding: 0;
+}
+.sw::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--rp);
+  background: var(--mut);
+  transition: transform 0.15s;
+}
+.sw[aria-pressed='true'] {
+  background: var(--fg);
+}
+.sw[aria-pressed='true']::after {
+  transform: translateX(22px);
+  background: var(--bg);
+}
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btn {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--line2);
+  border-radius: var(--rp);
+  font-weight: 700;
+  font-size: 16px;
+}
+.btn.sm {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0 16px;
+}
+.btn.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--accfg);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.ib {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line2);
+  border-radius: var(--rp);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+}
+/* キーの印: ボタンの右上に小さく。キーボードのある画面 (マウスで操作する画面) だけ出す */
+.kh,
+.keyh {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kh {
+    display: block;
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    font: 600 9px/1 var(--font);
+    font-style: normal;
+    letter-spacing: 0.02em;
+    padding: 2px 3px;
+    border: 1px solid currentColor;
+    border-radius: var(--r);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .keyh {
+    display: block;
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--mut);
+    line-height: 2;
+  }
+  .keyh kbd {
+    margin: 0 1px;
+  }
+}

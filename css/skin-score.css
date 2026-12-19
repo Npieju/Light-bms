@@ -1,13 +1,79 @@
-/* 楽譜スキンの意匠 (紙・本・付箋・鉛筆) とプレイ画面。index.html から読む順番どおりに効く (順番を変えない) */
-/* ---------- 楽譜スキンの意匠: 紙・本・付箋・鉛筆 ---------- */
-html[data-skin='score'] {
-  --hand: 'Klee One', 'Zen Kaku Gothic New', sans-serif;
-  --frame: url(../img/frame.svg) 20/14px/0 stretch;
-  --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80' preserveAspectRatio='none'%3E%3Cpath d='M64 7C33 1 7 17 8 41C9 66 39 79 66 72C92 65 98 40 88 22C80 9 58 3 38 9' fill='none' stroke='%231f1b16' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
-  --parch: url(../img/parch.webp);
-  --fib: url(../img/fiber.webp) 0 0/320px;
-  --cover: url(../img/cover.webp);
-  --selbg: rgba(246, 226, 150, 0.42);
+/* 楽譜スキン: 紙とインク、古い本の意匠。どの規則も html[data-skin='score'] で始まり、部品の指定を上書きする。 */
+html[data-skin='score'] .hc,
+html[data-skin='score'] .dsel button span,
+html[data-skin='score'] #pdn span:last-child {
+  font-family: var(--dynf);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-size: 19px;
+}
+html[data-skin='score'] #pdn span:last-child {
+  font-size: 20px;
+}
+/* 縦書きの「すべて」は回さず正立で */
+html[data-skin='score'] .kf .all {
+  transform: none;
+  text-orientation: upright;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  html[data-skin='score'] .kf .all {
+    font-size: 12px;
+  }
+}
+html[data-skin='score'] .dsel button span {
+  font-size: 20px;
+}
+html[data-skin='score'] .lb {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+html[data-skin='score'] .cl {
+  font-size: 25px;
+  font-weight: 600;
+}
+html[data-skin='score'] .tt b {
+  font-family: var(--disp);
+  font-weight: 700;
+}
+/* 選んだ曲の曲名は 2 行になるとき、1 文字だけ次の行に落ちないように行の長さをそろえる */
+html[data-skin='score'] .sr.on .tt b {
+  text-wrap: balance;
+}
+html[data-skin='score'] .sr.on .tt {
+  flex: 1 1 auto;
+}
+html[data-skin='score'] .sr.on .rm::after {
+  display: none;
+}
+html[data-skin='score'] .brand {
+  font-family: var(--disp);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+html[data-skin='score'] .fold b {
+  font-family: var(--disp);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+html[data-skin='score'] .big b {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[data-skin='score'] .play > b:first-of-type,
+html[data-skin='score'] .auto {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+/* 五線: ヘッダーの下に薄く 5 本 */
+html[data-skin='score'] .mh {
+  background: repeating-linear-gradient(to bottom, transparent 0 5px, var(--line3) 5px 6px) left bottom/100% 30px
+    no-repeat;
 }
 html[data-skin='score'] #menu,
 html[data-skin='score'] #set,
@@ -283,11 +349,6 @@ html[data-skin='score'] .opt:active::before {
 }
 html[data-skin='score'] .opt.tick::before {
   animation: pedal 0.34s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-@keyframes pedal {
-  35% {
-    transform: perspective(60px) rotateX(38deg);
-  }
 }
 html[data-skin='score'] .auto {
   border: 1px solid transparent;
@@ -588,7 +649,6 @@ html[data-skin='score'] .pbt .lb {
     color: #fff6dc;
   }
 }
-
 @media (max-height: 520px) and (max-width: 899px), (max-height: 520px) and (max-aspect-ratio: 1/1) {
   html[data-skin='score'] .ls {
     --ch: 36px;
@@ -616,7 +676,6 @@ html[data-skin='score'] .pbt .lb {
     margin: 6px 0 6px 8px;
   }
 }
-
 /* 楽譜スキンの横画面: 幅を変えても文字がつぶれないように、場所の幅に合わせて並べ方を変える */
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   html[data-skin='score'] .ls,
@@ -708,20 +767,10 @@ html[data-skin='score'] .pbt .lb {
     column-gap: 7px;
   }
 }
-/* 設定の行カーソル (キーで動かしているときだけ) */
-#set.kbd .kc {
-  background: linear-gradient(var(--line3), var(--line3));
-  box-shadow: inset 3px 0 0 var(--fg);
-}
 html[data-skin='score'] #set.kbd .kc {
   background: url(../img/marker.webp) 0 0/100% 100% no-repeat;
   box-shadow: none;
 }
-#setkeys {
-  order: 9;
-  margin-top: 6px;
-}
-/* ---------- 楽譜スキンのプレイ画面: 上の帯は鍵盤蓋と同じ黒塗りに金、ボタンはピアノの鍵 ---------- */
 html[data-skin='score'] #hud {
   background: linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%), #16120f;
   border-bottom: 1px solid rgba(200, 166, 92, 0.55);
@@ -790,4 +839,30 @@ html[data-skin='score'] #pause .btn:active,
 html[data-skin='score'] #res .btn:active {
   transform: translateY(3px);
   box-shadow: 0 0 0 #000;
+}
+html[data-skin='score'] #hprog {
+  background: #e0bd68;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* 楽譜スキンのペダル: 印は名前と値の右に並べる (右上に置くと長い名前に重なる) */
+  html[data-skin='score'] .opt {
+    grid-template-columns: auto auto auto;
+  }
+  html[data-skin='score'] .opt .kh {
+    position: static;
+    grid-row: 1/3;
+    grid-column: 3;
+    align-self: center;
+    margin-left: 2px;
+  }
+}
+@media (hover: hover) {
+  html[data-skin='score'] .play:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+@keyframes pedal {
+  35% {
+    transform: perspective(60px) rotateX(38deg);
+  }
 }

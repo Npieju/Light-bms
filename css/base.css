@@ -1,125 +1,4 @@
-/* 土台: 色と書体の変数 (スキンごと)、ページ全体。index.html から読む順番どおりに効く (順番を変えない) */
-/* ================= スキン =================
-   見た目は CSS 変数 (ここ) と、キャンバス用の SKINS (スクリプト側) の 2 か所で決まる。
-   html[data-skin=...] で切り替え。楽譜 (score) が標準、LUMEN は墨色と罫線、CLASSIC は最初の配色。
-   言葉づかい (難易度・判定などの呼び方) はスクリプトの VOCAB でスキンごとに決める。 */
-:root {
-  color-scheme: dark;
-  --bg: #121110;
-  --bg2: #1a1917;
-  --fg: #eae6dc;
-  --mut: #9c978c;
-  --dim: #8a857b;
-  --faint: #4a4741;
-  --line: rgba(234, 230, 220, 0.16);
-  --line2: rgba(234, 230, 220, 0.4);
-  --line3: rgba(234, 230, 220, 0.08);
-  --acc: #eae6dc;
-  --accfg: #121110;
-  --r: 0px;
-  --rp: 0px;
-  --font: 'Archivo', 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --disp: 'Archivo', 'Zen Kaku Gothic New', sans-serif;
-  --cond: 72%;
-  --num: 62%;
-  --wide: 125%;
-  --d0: #9c978c;
-  --d1: #8dbf7a;
-  --d2: #7fa7db;
-  --d3: #e0b54a;
-  --d4: #e2604a;
-  --d5: #b48be0;
-  --numf: var(--font);
-  --dynf: var(--font);
-  --l1: #d87272;
-  --l2: #b5a6e6;
-  --l3: #8dbf7a;
-  --l4: #7fa7db;
-  --l5: var(--fg);
-  --l6: #e8c547;
-  --l7: #e8c547;
-  --lb1: #b04a4a;
-  --lb2: #9a86d6;
-  --lb3: #8dbf7a;
-  --lb4: #7fa7db;
-  --lb5: #eae6dc;
-  --lb6: #e8c547;
-  --hist: rgba(234, 230, 220, 0.34);
-  --scrim: rgba(18, 17, 16, 0.86);
-  --selbg: var(--fg);
-  --selfg: var(--bg);
-  --selmut: var(--faint);
-}
-/* 楽譜: 紙とインク。難易度は強弱記号 (pp p mf f ff)、数字はセリフ体 */
-html[data-skin='score'] {
-  color-scheme: light;
-  --bg: #f3eee3;
-  --bg2: #e9e2d3;
-  --fg: #1f1b16;
-  --mut: #6b6256;
-  --dim: #7d7466;
-  --faint: #b3a999;
-  --line: rgba(31, 27, 22, 0.15);
-  --line2: rgba(31, 27, 22, 0.4);
-  --line3: rgba(31, 27, 22, 0.07);
-  --acc: #1f1b16;
-  --accfg: #f3eee3;
-  --r: 0px;
-  --rp: 0px;
-  --font: 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --disp: 'Shippori Mincho B1', serif;
-  --numf: 'Cormorant Garamond', 'Shippori Mincho B1', serif;
-  --dynf: 'Cormorant Garamond', serif;
-  --cond: 100%;
-  --num: 100%;
-  --wide: 100%;
-  --d0: #6b6256;
-  --d1: #4e7a4a;
-  --d2: #3e6a9c;
-  --d3: #94650f;
-  --d4: #b23a2a;
-  --d5: #6b3f93;
-  --l1: #a33b2b;
-  --l2: #6b3f93;
-  --l3: #4e7a4a;
-  --l4: #3e6a9c;
-  --l5: #1f1b16;
-  --l6: #94650f;
-  --l7: #94650f;
-  --lb1: #c06050;
-  --lb2: #8f6fb8;
-  --lb3: #6f9a68;
-  --lb4: #5b86b8;
-  --lb5: #1f1b16;
-  --lb6: #c79a3a;
-  --hist: rgba(31, 27, 22, 0.2);
-  --scrim: rgba(243, 238, 227, 0.9);
-  --selbg: #e4d9c4;
-  --selfg: #1f1b16;
-  --selmut: #6b6256;
-}
-html[data-skin='classic'] {
-  --bg: #1c050c;
-  --bg2: #2a0912;
-  --fg: #f6eedb;
-  --mut: #d2bcb4;
-  --dim: #b49c96;
-  --faint: #6b4a52;
-  --line: rgba(246, 238, 219, 0.14);
-  --line2: rgba(246, 238, 219, 0.34);
-  --line3: rgba(246, 238, 219, 0.07);
-  --acc: #ff5c7a;
-  --accfg: #2a0610;
-  --r: 12px;
-  --rp: 999px;
-  --font: 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --disp: 'Shippori Mincho B1', serif;
-  --cond: 100%;
-  --num: 100%;
-  --wide: 100%;
-  --hist: rgba(246, 238, 219, 0.3);
-  --scrim: rgba(14, 3, 7, 0.82);
-}
+/* ページ全体と、要素 (body・button・kbd など) の土台。 */
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -200,4 +79,20 @@ a {
   flex-direction: column;
   padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
     max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+/* 遊び方 */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  margin: 1px 2px;
+  padding: 0 5px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  font: 700 10px/1 var(--font);
+  font-stretch: var(--wide);
+  color: var(--fg);
+  vertical-align: 1px;
 }

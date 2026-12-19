@@ -61,6 +61,8 @@ def main():
         x, y = json.loads(gzip.open(f).read()), json.loads(gzip.open(g).read())
         diffs = []
         for el in sorted(set(x) | set(y)):
+            if el.startswith('html:0>head:'):  # <head> の中 (CSS を読む <link> など) は画面に出ないので比べない
+                continue
             if el not in x or el not in y:
                 diffs.append(f'  {el}: {"後に無い" if el not in y else "前に無い"}')
                 continue

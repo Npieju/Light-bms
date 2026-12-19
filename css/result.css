@@ -1,5 +1,112 @@
-/* 結果・曲の進み具合・選んだ曲の備考。index.html から読む順番どおりに効く (順番を変えない) */
-/* ---------- 結果: CLEAR / NO MISS / FAILED を斜めの文字で、下に手書きの線。数字の数え上げと判定の棒の動き ---------- */
+/* 結果: 判定の内訳と、CLEAR / NO MISS / FAILED の文字。 */
+.stk {
+  display: grid;
+  gap: 10px;
+}
+.rt {
+  margin: 0;
+  text-align: center;
+  color: var(--mut);
+  font-size: 14px;
+}
+.pbar {
+  height: 6px;
+  background: var(--line);
+  overflow: hidden;
+  border-radius: calc(var(--r) / 3);
+}
+.pbar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--fg);
+}
+.rk {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: center;
+}
+.rk > b {
+  font: 800 clamp(64px, 20vw, 96px)/0.9 var(--disp);
+  font-stretch: var(--num);
+  letter-spacing: -0.02em;
+}
+.rk .lamp {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  font-stretch: var(--wide);
+  letter-spacing: 0.14em;
+  color: var(--mut);
+}
+.rk strong {
+  display: block;
+  font-size: 40px;
+  font-weight: 800;
+  font-stretch: var(--num);
+  line-height: 1.05;
+}
+.rk small {
+  display: block;
+  color: var(--mut);
+  font-size: 13px;
+}
+.rk em {
+  display: inline-block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  font-stretch: var(--wide);
+  letter-spacing: 0.1em;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--rp);
+  padding: 3px 10px;
+}
+.bars {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.bar {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr) 3em;
+  gap: 12px;
+  align-items: center;
+  height: 32px;
+  border-bottom: 1px solid var(--line3);
+  font-size: 11px;
+  font-weight: 700;
+  font-stretch: var(--wide);
+  letter-spacing: 0.08em;
+}
+.bar i {
+  display: block;
+  height: 6px;
+  background: var(--line3);
+  overflow: hidden;
+}
+.bar i span {
+  display: block;
+  height: 100%;
+}
+.bar b {
+  text-align: right;
+  font-size: 18px;
+  font-stretch: 70%;
+  letter-spacing: 0;
+}
+.mc {
+  margin: 0;
+  text-align: center;
+  color: var(--mut);
+  font-size: 13px;
+}
+.mc b {
+  color: var(--fg);
+}
 .stamp {
   width: fit-content;
   margin: 2px auto 0;
@@ -66,20 +173,6 @@
 .stamp.in .ul .ul2 {
   animation-delay: 0.7s;
 }
-@keyframes write {
-  from {
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-6px);
-  }
-  to {
-    clip-path: inset(-20% -10% -20% 0);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
 /* NO MISS: 金の文字に光が 1 度だけ通る */
 .stamp.fc b {
   background: linear-gradient(100deg, #a8781a 40%, #f4d98c 50%, #a8781a 60%) 0 0/250% 100%;
@@ -91,14 +184,6 @@
   animation:
     write 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both,
     glint 1.1s 0.55s ease both;
-}
-@keyframes glint {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
 }
 .stamp.in small {
   animation: fade 0.5s 0.7s both;
@@ -125,53 +210,10 @@
 #res:not([hidden]) .bar:nth-child(5) i span {
   animation-delay: 0.6s;
 }
-@keyframes barIn {
-  from {
-    transform: scaleX(0);
-  }
-}
 #res:not([hidden]) #rn:not([hidden]) {
   animation: fade 0.4s ease both;
 }
-/* 曲の進み具合: 上の帯の下の細い線 */
-#hprog {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--fg);
-  transform: scaleX(0);
-  transform-origin: left;
-  pointer-events: none;
-}
-html[data-skin='score'] #hprog {
-  background: #e0bd68;
-}
-/* 選んだ曲の備考: 項目の途中では折り返さない (点は前の項目の後ろに付ける) */
-.meta .mi {
-  white-space: nowrap;
-}
-/* キーの印: ボタンの右上に小さく。キーボードのある画面 (マウスで操作する画面) だけ出す */
-.kh,
-.keyh {
-  display: none;
-}
 @media (hover: hover) and (pointer: fine) {
-  .kh {
-    display: block;
-    position: absolute;
-    top: 3px;
-    right: 4px;
-    font: 600 9px/1 var(--font);
-    font-style: normal;
-    letter-spacing: 0.02em;
-    padding: 2px 3px;
-    border: 1px solid currentColor;
-    border-radius: var(--r);
-    opacity: 0.5;
-    pointer-events: none;
-  }
   .opt,
   .hb,
   .kf .all,
@@ -179,26 +221,36 @@ html[data-skin='score'] #hprog {
   #res .btn {
     position: relative;
   }
-  /* 楽譜スキンのペダル: 印は名前と値の右に並べる (右上に置くと長い名前に重なる) */
-  html[data-skin='score'] .opt {
-    grid-template-columns: auto auto auto;
+}
+@keyframes write {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-6px);
   }
-  html[data-skin='score'] .opt .kh {
-    position: static;
-    grid-row: 1/3;
-    grid-column: 3;
-    align-self: center;
-    margin-left: 2px;
+  to {
+    clip-path: inset(-20% -10% -20% 0);
   }
-  .keyh {
-    display: block;
-    margin: 0;
-    text-align: center;
-    font-size: 12px;
-    color: var(--mut);
-    line-height: 2;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
-  .keyh kbd {
-    margin: 0 1px;
+}
+@keyframes glint {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes barIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
