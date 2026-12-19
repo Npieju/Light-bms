@@ -1,88 +1,274 @@
 // BMS パーサ (tools/make_catalog.js もここの parseBMS を使う)。
 export {decodeText, parseBMS, hash, stats};
 
-const KEYMAP={'16':0,'11':1,'12':2,'13':3,'14':4,'15':5,'18':6,'19':7};
+const KEYMAP = {16: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 18: 6, 19: 7};
 // PMS (9KEY): 1〜5 列 = 11〜15、6〜9 列 = 22〜25。ロングノーツは 51〜55, 62〜65
-const PMSMAP={'11':1,'12':2,'13':3,'14':4,'15':5,'22':6,'23':7,'24':8,'25':9};
-const DIFN=['','BEGINNER','NORMAL','HYPER','ANOTHER','INSANE'];
-function decodeText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('shift_jis').decode(buf)}}
-function parseBMS(text,pms){
- const H={wav:{},bpmx:{},stopx:{},title:'',sub:'',artist:'',bpm:130,level:'',rank:2,total:0,lnobj:'',diff:0};
- const raw=[],rnd=[],ifs=[];
- for(let line of text.split(/\r?\n/)){
-  line=line.trim();if(line[0]!='#')continue;
-  const up=line.toUpperCase();let m;
-  if(m=/^#RANDOM\s+(\d+)/.exec(up)){rnd.push(1+Math.floor(Math.random()*+m[1]));continue}
-  if(m=/^#IF\s+(\d+)/.exec(up)){ifs.push(rnd[rnd.length-1]==+m[1]);continue}
-  if(/^#ENDIF/.test(up)){ifs.pop();continue}
-  if(/^#ENDRANDOM/.test(up)){rnd.pop();continue}
-  if(ifs.includes(false))continue;
-  if(m=/^#(\d{3})([0-9A-Z]{2}):(.*)$/.exec(up)){raw.push({m:+m[1],ch:m[2],s:m[3].replace(/\s/g,'')});continue}
-  if(!(m=/^#([A-Z0-9]+)[ \t]+(.*)$/i.exec(line)))continue;
-  const k=m[1].toUpperCase(),v=m[2].trim();
-  if(/^WAV[0-9A-Z]{2}$/.test(k))H.wav[k.slice(3)]=v;
-  else if(/^BPM[0-9A-Z]{2}$/.test(k))H.bpmx[k.slice(3)]=+v;
-  else if(/^STOP[0-9A-Z]{2}$/.test(k))H.stopx[k.slice(4)]=+v;
-  else if(k=='BPM')H.bpm=+v||130;
-  else if(k=='TITLE')H.title=v;else if(k=='SUBTITLE')H.sub=v;else if(k=='ARTIST')H.artist=v;
-  else if(k=='PLAYLEVEL')H.level=v;else if(k=='RANK')H.rank=+v;else if(k=='TOTAL')H.total=+v;
-  else if(k=='LNOBJ')H.lnobj=v.toUpperCase();else if(k=='DIFFICULTY')H.diff=+v;else if(k=='PLAYER')H.player=+v;
- }
- const len=[];let maxM=0;
- for(const r of raw){maxM=Math.max(maxM,r.m);if(r.ch=='02')len[r.m]=parseFloat(r.s)||1}
- const ms=[0];for(let i=0;i<=maxM+1;i++)ms[i+1]=ms[i]+4*(len[i]||1);
- const objs=[];
- for(const r of raw){if(r.ch=='02')continue;const n=r.s.length>>1;for(let i=0;i<n;i++){const v=r.s.substr(2*i,2);if(v!='00')objs.push({b:ms[r.m]+4*(len[r.m]||1)*i/n,ch:r.ch,v})}}
- objs.sort((a,c)=>a.b-c.b);
- const pts=[];
- for(const o of objs){
-  if(o.ch=='03'){const x=parseInt(o.v,16);if(x>0)pts.push({b:o.b,k:0,v:x})}
-  else if(o.ch=='08'){const x=H.bpmx[o.v];if(x>0)pts.push({b:o.b,k:0,v:x})}
-  else if(o.ch=='09'){const x=H.stopx[o.v];if(x>0)pts.push({b:o.b,k:1,v:x})}
- }
- pts.sort((a,c)=>a.b-c.b||a.k-c.k);
- const segs=[{b:0,t:0,bpm:H.bpm}];let cur=segs[0];
- for(const p of pts){const t=cur.t+(p.b-cur.b)*60/cur.bpm;if(p.k==0)segs.push(cur={b:p.b,t,bpm:p.v});else{const bpm=cur.bpm;segs.push({b:p.b,t,bpm:0});segs.push(cur={b:p.b,t:t+p.v/48*60/bpm,bpm})}}
- const b2t=b=>{let s=segs[0];for(const g of segs){if(g.b>b)break;if(g.b<b||s.b<b)s=g}return s.bpm?s.t+(b-s.b)*60/s.bpm:s.t};
- const notes=[],bgm=[],lnOpen={},last={};
- // 14KEY (DP, #PLAYER 3): 2P 側 (21〜25・28・29、ロングノーツ 61〜69) を 8〜14 列に
- const dp=!pms&&H.player==3;
- for(const o of objs){
-  const c=o.ch;
-  if(pms){
-   if(c=='01'){bgm.push({b:o.b,v:o.v});continue}
-   const l=PMSMAP[c[0]=='5'?'1'+c[1]:c[0]=='6'?'2'+c[1]:c];if(l==null)continue;
-   if(c[0]=='1'||c[0]=='2'){if(H.lnobj&&o.v==H.lnobj){const p=last[l];if(p&&p.e==null)p.e=o.b;continue}const n={b:o.b,l,v:o.v};notes.push(n);last[l]=n}
-   else if(lnOpen[l]){lnOpen[l].e=o.b;lnOpen[l]=null}else{const n={b:o.b,l,v:o.v,e:null};notes.push(n);lnOpen[l]=n}
-   continue;
+const PMSMAP = {11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 22: 6, 23: 7, 24: 8, 25: 9};
+const DIFN = ['', 'BEGINNER', 'NORMAL', 'HYPER', 'ANOTHER', 'INSANE'];
+function decodeText(buf) {
+  try {
+    return new TextDecoder('utf-8', {fatal: true}).decode(buf);
+  } catch (e) {
+    return new TextDecoder('shift_jis').decode(buf);
   }
-  const l1=KEYMAP['1'+c[1]];
-  if(dp&&l1&&(c[0]=='2'||c[0]=='6')){const l=l1+7;
-   if(c[0]=='2'){if(H.lnobj&&o.v==H.lnobj){const p=last[l];if(p&&p.e==null)p.e=o.b;continue}const n={b:o.b,l,v:o.v};notes.push(n);last[l]=n}
-   else if(lnOpen[l]){lnOpen[l].e=o.b;lnOpen[l]=null}else{const n={b:o.b,l,v:o.v,e:null};notes.push(n);lnOpen[l]=n}
-   continue}
-  if(c=='01'||(c[0]=='2'&&l1!=null)){bgm.push({b:o.b,v:o.v});continue}
-  if(c[0]=='1'&&l1!=null){
-   if(H.lnobj&&o.v==H.lnobj){const p=last[l1];if(p&&p.e==null)p.e=o.b;continue}
-   const n={b:o.b,l:l1,v:o.v};notes.push(n);last[l1]=n;continue;
-  }
-  if(c[0]=='5'&&l1!=null){
-   if(lnOpen[l1]){lnOpen[l1].e=o.b;lnOpen[l1]=null}else{const n={b:o.b,l:l1,v:o.v,e:null};notes.push(n);lnOpen[l1]=n}
-  }
- }
- for(const n of notes){n.t=b2t(n.b);n.et=n.e!=null&&n.e>n.b?b2t(n.e):null;if(n.et==null)n.e=null}
- for(const n of bgm)n.t=b2t(n.b);
- notes.sort((a,c)=>a.t-c.t);bgm.sort((a,c)=>a.t-c.t);
- return {H,notes,bgm,segs,ms,keys:pms?9:dp?14:notes.some(n=>n.l>=6)?7:notes.some(n=>n.l==5)||!notes.some(n=>n.l>=1)?5:4,scr:notes.some(n=>n.l==0)};
 }
-const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+function parseBMS(text, pms) {
+  const H = {
+    wav: {},
+    bpmx: {},
+    stopx: {},
+    title: '',
+    sub: '',
+    artist: '',
+    bpm: 130,
+    level: '',
+    rank: 2,
+    total: 0,
+    lnobj: '',
+    diff: 0,
+  };
+  const raw = [],
+    rnd = [],
+    ifs = [];
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim();
+    if (line[0] != '#') continue;
+    const up = line.toUpperCase();
+    let m;
+    if ((m = /^#RANDOM\s+(\d+)/.exec(up))) {
+      rnd.push(1 + Math.floor(Math.random() * +m[1]));
+      continue;
+    }
+    if ((m = /^#IF\s+(\d+)/.exec(up))) {
+      ifs.push(rnd[rnd.length - 1] == +m[1]);
+      continue;
+    }
+    if (/^#ENDIF/.test(up)) {
+      ifs.pop();
+      continue;
+    }
+    if (/^#ENDRANDOM/.test(up)) {
+      rnd.pop();
+      continue;
+    }
+    if (ifs.includes(false)) continue;
+    if ((m = /^#(\d{3})([0-9A-Z]{2}):(.*)$/.exec(up))) {
+      raw.push({m: +m[1], ch: m[2], s: m[3].replace(/\s/g, '')});
+      continue;
+    }
+    if (!(m = /^#([A-Z0-9]+)[ \t]+(.*)$/i.exec(line))) continue;
+    const k = m[1].toUpperCase(),
+      v = m[2].trim();
+    if (/^WAV[0-9A-Z]{2}$/.test(k)) H.wav[k.slice(3)] = v;
+    else if (/^BPM[0-9A-Z]{2}$/.test(k)) H.bpmx[k.slice(3)] = +v;
+    else if (/^STOP[0-9A-Z]{2}$/.test(k)) H.stopx[k.slice(4)] = +v;
+    else if (k == 'BPM') H.bpm = +v || 130;
+    else if (k == 'TITLE') H.title = v;
+    else if (k == 'SUBTITLE') H.sub = v;
+    else if (k == 'ARTIST') H.artist = v;
+    else if (k == 'PLAYLEVEL') H.level = v;
+    else if (k == 'RANK') H.rank = +v;
+    else if (k == 'TOTAL') H.total = +v;
+    else if (k == 'LNOBJ') H.lnobj = v.toUpperCase();
+    else if (k == 'DIFFICULTY') H.diff = +v;
+    else if (k == 'PLAYER') H.player = +v;
+  }
+  const len = [];
+  let maxM = 0;
+  for (const r of raw) {
+    maxM = Math.max(maxM, r.m);
+    if (r.ch == '02') len[r.m] = parseFloat(r.s) || 1;
+  }
+  const ms = [0];
+  for (let i = 0; i <= maxM + 1; i++) ms[i + 1] = ms[i] + 4 * (len[i] || 1);
+  const objs = [];
+  for (const r of raw) {
+    if (r.ch == '02') continue;
+    const n = r.s.length >> 1;
+    for (let i = 0; i < n; i++) {
+      const v = r.s.substr(2 * i, 2);
+      if (v != '00') objs.push({b: ms[r.m] + (4 * (len[r.m] || 1) * i) / n, ch: r.ch, v});
+    }
+  }
+  objs.sort((a, c) => a.b - c.b);
+  const pts = [];
+  for (const o of objs) {
+    if (o.ch == '03') {
+      const x = parseInt(o.v, 16);
+      if (x > 0) pts.push({b: o.b, k: 0, v: x});
+    } else if (o.ch == '08') {
+      const x = H.bpmx[o.v];
+      if (x > 0) pts.push({b: o.b, k: 0, v: x});
+    } else if (o.ch == '09') {
+      const x = H.stopx[o.v];
+      if (x > 0) pts.push({b: o.b, k: 1, v: x});
+    }
+  }
+  pts.sort((a, c) => a.b - c.b || a.k - c.k);
+  const segs = [{b: 0, t: 0, bpm: H.bpm}];
+  let cur = segs[0];
+  for (const p of pts) {
+    const t = cur.t + ((p.b - cur.b) * 60) / cur.bpm;
+    if (p.k == 0) segs.push((cur = {b: p.b, t, bpm: p.v}));
+    else {
+      const bpm = cur.bpm;
+      segs.push({b: p.b, t, bpm: 0});
+      segs.push((cur = {b: p.b, t: t + ((p.v / 48) * 60) / bpm, bpm}));
+    }
+  }
+  const b2t = b => {
+    let s = segs[0];
+    for (const g of segs) {
+      if (g.b > b) break;
+      if (g.b < b || s.b < b) s = g;
+    }
+    return s.bpm ? s.t + ((b - s.b) * 60) / s.bpm : s.t;
+  };
+  const notes = [],
+    bgm = [],
+    lnOpen = {},
+    last = {};
+  // 14KEY (DP, #PLAYER 3): 2P 側 (21〜25・28・29、ロングノーツ 61〜69) を 8〜14 列に
+  const dp = !pms && H.player == 3;
+  for (const o of objs) {
+    const c = o.ch;
+    if (pms) {
+      if (c == '01') {
+        bgm.push({b: o.b, v: o.v});
+        continue;
+      }
+      const l = PMSMAP[c[0] == '5' ? '1' + c[1] : c[0] == '6' ? '2' + c[1] : c];
+      if (l == null) continue;
+      if (c[0] == '1' || c[0] == '2') {
+        if (H.lnobj && o.v == H.lnobj) {
+          const p = last[l];
+          if (p && p.e == null) p.e = o.b;
+          continue;
+        }
+        const n = {b: o.b, l, v: o.v};
+        notes.push(n);
+        last[l] = n;
+      } else if (lnOpen[l]) {
+        lnOpen[l].e = o.b;
+        lnOpen[l] = null;
+      } else {
+        const n = {b: o.b, l, v: o.v, e: null};
+        notes.push(n);
+        lnOpen[l] = n;
+      }
+      continue;
+    }
+    const l1 = KEYMAP['1' + c[1]];
+    if (dp && l1 && (c[0] == '2' || c[0] == '6')) {
+      const l = l1 + 7;
+      if (c[0] == '2') {
+        if (H.lnobj && o.v == H.lnobj) {
+          const p = last[l];
+          if (p && p.e == null) p.e = o.b;
+          continue;
+        }
+        const n = {b: o.b, l, v: o.v};
+        notes.push(n);
+        last[l] = n;
+      } else if (lnOpen[l]) {
+        lnOpen[l].e = o.b;
+        lnOpen[l] = null;
+      } else {
+        const n = {b: o.b, l, v: o.v, e: null};
+        notes.push(n);
+        lnOpen[l] = n;
+      }
+      continue;
+    }
+    if (c == '01' || (c[0] == '2' && l1 != null)) {
+      bgm.push({b: o.b, v: o.v});
+      continue;
+    }
+    if (c[0] == '1' && l1 != null) {
+      if (H.lnobj && o.v == H.lnobj) {
+        const p = last[l1];
+        if (p && p.e == null) p.e = o.b;
+        continue;
+      }
+      const n = {b: o.b, l: l1, v: o.v};
+      notes.push(n);
+      last[l1] = n;
+      continue;
+    }
+    if (c[0] == '5' && l1 != null) {
+      if (lnOpen[l1]) {
+        lnOpen[l1].e = o.b;
+        lnOpen[l1] = null;
+      } else {
+        const n = {b: o.b, l: l1, v: o.v, e: null};
+        notes.push(n);
+        lnOpen[l1] = n;
+      }
+    }
+  }
+  for (const n of notes) {
+    n.t = b2t(n.b);
+    n.et = n.e != null && n.e > n.b ? b2t(n.e) : null;
+    if (n.et == null) n.e = null;
+  }
+  for (const n of bgm) n.t = b2t(n.b);
+  notes.sort((a, c) => a.t - c.t);
+  bgm.sort((a, c) => a.t - c.t);
+  return {
+    H,
+    notes,
+    bgm,
+    segs,
+    ms,
+    keys: pms
+      ? 9
+      : dp
+        ? 14
+        : notes.some(n => n.l >= 6)
+          ? 7
+          : notes.some(n => n.l == 5) || !notes.some(n => n.l >= 1)
+            ? 5
+            : 4,
+    scr: notes.some(n => n.l == 0),
+  };
+}
+const hash = s => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+};
 // 譜面の統計 (ノーツ数・長さ・密度・最大の密度・BPM の幅・TOTAL)。選曲画面と目録 (tools/make_catalog.js) で同じものを使う
-function stats(c){
- if(c._st)return c._st;
- const ns=c.notes,n=ns.length,end=Math.max(1,ns.reduce((m,x)=>Math.max(m,x.et??x.t),0)),B=48,bins=new Array(B).fill(0);
- for(const x of ns)bins[Math.min(B-1,Math.floor(x.t/end*B))]++;
- let pk=0;for(let i=0,j=0;i<n;i++){while(ns[i].t-ns[j].t>=1)j++;pk=Math.max(pk,i-j+1)}
- const bp=c.segs.map(s=>s.bpm).filter(b=>b>0),lo=Math.round(Math.min(...bp)),hi=Math.round(Math.max(...bp));
- return c._st={n,end,bins,bmax:Math.max(1,...bins),peak:pk,avg:n/end,ln:ns.filter(x=>x.e!=null).length,
-  bpm:lo==hi?String(lo):lo+'–'+hi,total:c.H.total>0?c.H.total:Math.round(Math.max(160,7.605*n/(.01*n+6.5)))};
+function stats(c) {
+  if (c._st) return c._st;
+  const ns = c.notes,
+    n = ns.length,
+    end = Math.max(
+      1,
+      ns.reduce((m, x) => Math.max(m, x.et ?? x.t), 0),
+    ),
+    B = 48,
+    bins = new Array(B).fill(0);
+  for (const x of ns) bins[Math.min(B - 1, Math.floor((x.t / end) * B))]++;
+  let pk = 0;
+  for (let i = 0, j = 0; i < n; i++) {
+    while (ns[i].t - ns[j].t >= 1) j++;
+    pk = Math.max(pk, i - j + 1);
+  }
+  const bp = c.segs.map(s => s.bpm).filter(b => b > 0),
+    lo = Math.round(Math.min(...bp)),
+    hi = Math.round(Math.max(...bp));
+  return (c._st = {
+    n,
+    end,
+    bins,
+    bmax: Math.max(1, ...bins),
+    peak: pk,
+    avg: n / end,
+    ln: ns.filter(x => x.e != null).length,
+    bpm: lo == hi ? String(lo) : lo + '–' + hi,
+    total: c.H.total > 0 ? c.H.total : Math.round(Math.max(160, (7.605 * n) / (0.01 * n + 6.5))),
+  });
 }

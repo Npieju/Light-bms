@@ -5,11 +5,14 @@
   "scripts": {
     "check": "node tools/check_js.js",
     "snapshots": "node tools/ui_snapshots.js",
-    "catalog": "node tools/make_catalog.js"
+    "catalog": "node tools/make_catalog.js",
+    "format": "prettier --write \"js/**/*.js\" \"css/**/*.css\" \"tools/*.js\"",
+    "format:check": "prettier --check \"js/**/*.js\" \"css/**/*.css\" \"tools/*.js\""
   },
   "devDependencies": {
     "eslint-scope": "^8.2.0",
     "espree": "^10.3.0",
-    "globals": "^15.14.0"
+    "globals": "^15.14.0",
+    "prettier": "^3.10.3"
   }
 }

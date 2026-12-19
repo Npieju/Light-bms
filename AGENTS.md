@@ -83,7 +83,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 - 初めに: `npm install`（`tools/check_js.js` が使う）。
 - ローカルで見る: リポジトリの一番上で `python3 -m http.server 8767`、`http://localhost:8767/`（`?dev` で開発者モード）。
-- JS を変えたら: `node tools/check_js.js`。
+- JS・CSS を変えたら: `npm run format`（Prettier で書き方をそろえる。設定は `.prettierrc.json`）と `node tools/check_js.js`。
 - 見た目を変えない作り替えの確認: 作業前に `node tools/ui_snapshots.js <前>`、作業後に `node tools/ui_snapshots.js <後>`、`python3 tools/ui_compare.py <前> <後>` が全部「同じ」で、エラーなし（道具が自分でファイルを配信し、評価サーバへの通信は票のない答えに差し替える）。プレイ中・一時停止の写真（`.nocompare.png`）は目で見る。
 - 譜面を作り直す: `python3 tools/gen_charts.py [曲id …]`。全曲は時間がかかるので、曲 id を 4 つに分けて並べて走らせ、最後に `python3 tools/gen_charts.py __none__`（一覧・フォルダ・目録だけ作り直す）。**引数なしで実行すると最初に全部の譜面を消す**ので、途中で止めたら `git checkout -- bms` で戻す。
 - 評価サーバを更新: `server/` で `npx wrangler deploy`（`CLOUDFLARE_API_TOKEN` は環境の秘密として保存済み。値はこちらからは見えない）。
@@ -100,7 +100,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 5. `bms/` を曲ごとのフォルダと共通のキー音に分ける
 - [x] 6. JS を ES モジュールにする（import／export、`main.js` の起動の手順、`tools/check_js.js`）。目録に曲 id と譜面の場所を持たせる
 - [ ] 7. `tools/` の整理（曲の定義と処理を分ける、点検レポートのスクリプトを入れる など）
-- [ ] 8. css/・js/ の中身の整理（今は元の節で切っただけ。1 行が長く詰まったコード、節をまたいで散らばった同じ画面のスタイル、CSS の後ろのファイルが前のファイルを上書きしている所など）
+- [ ] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。残りは、節をまたいで散らばった同じ画面のスタイル、CSS の後ろのファイルが前のファイルを上書きしている所、短すぎて意味の分からない名前（`G`・`S`・`V` など）
 - [ ] 9. キー音の読み込みに失敗したとき（GitHub Pages がたまに 503 を返す）に読み直す。今はその音が鳴らないまま進む
 
 ## 決めたこと・分かったこと（新しいものを上に）

@@ -3,128 +3,271 @@ import {$, keyURL, S} from './core.js';
 import {G} from './game.js';
 export {ac, ensureAC, getBuf, snd, hush, buses, bgmUpdate, sfx, unlockAudio, initAudio};
 
-let ac=null,mst=null;
-function ensureAC(){
- if(ac)return ac;
- const C=window.AudioContext||window.webkitAudioContext;
- try{ac=new C({latencyHint:'interactive'})}catch(e){ac=new C()}
- const comp=ac.createDynamicsCompressor();comp.threshold.value=-8;comp.ratio.value=4;comp.connect(ac.destination);
- mst=ac.createGain();mst.gain.value=.9;mst.connect(comp);
- return ac;
+let ac = null,
+  mst = null;
+function ensureAC() {
+  if (ac) return ac;
+  const C = window.AudioContext || window.webkitAudioContext;
+  try {
+    ac = new C({latencyHint: 'interactive'});
+  } catch (e) {
+    ac = new C();
+  }
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -8;
+  comp.ratio.value = 4;
+  comp.connect(ac.destination);
+  mst = ac.createGain();
+  mst.gain.value = 0.9;
+  mst.connect(comp);
+  return ac;
 }
-const decode=ab=>new Promise((res,rej)=>{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
-const abuf=new Map();
-function getBuf(key,fetcher){if(!abuf.has(key))abuf.set(key,fetcher().then(ab=>ab?decode(ab):null).catch(()=>null));return abuf.get(key)}
-const liveSrc={};
-function snd(v,when){
- const b=G.buf[v];if(!b||!ac)return;
- const p=liveSrc[v];
- if(p){try{p.g.gain.setTargetAtTime(0,Math.max(when,p.at),.012);p.s.stop(Math.max(when,p.at)+.08)}catch(e){}}
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.connect(g);g.connect(mst);s.start(when);
- liveSrc[v]={s,g,at:when};
+const decode = ab =>
+  new Promise((res, rej) => {
+    const p = ac.decodeAudioData(ab, res, rej);
+    if (p && p.then) p.then(res, rej);
+  });
+const abuf = new Map();
+function getBuf(key, fetcher) {
+  if (!abuf.has(key))
+    abuf.set(
+      key,
+      fetcher()
+        .then(ab => (ab ? decode(ab) : null))
+        .catch(() => null),
+    );
+  return abuf.get(key);
 }
-function hush(){if(!ac)return;for(const k in liveSrc){try{liveSrc[k].s.stop()}catch(e){}delete liveSrc[k]}}
+const liveSrc = {};
+function snd(v, when) {
+  const b = G.buf[v];
+  if (!b || !ac) return;
+  const p = liveSrc[v];
+  if (p) {
+    try {
+      p.g.gain.setTargetAtTime(0, Math.max(when, p.at), 0.012);
+      p.s.stop(Math.max(when, p.at) + 0.08);
+    } catch (e) {}
+  }
+  const s = ac.createBufferSource(),
+    g = ac.createGain();
+  s.buffer = b;
+  s.connect(g);
+  g.connect(mst);
+  s.start(when);
+  liveSrc[v] = {s, g, at: when};
+}
+function hush() {
+  if (!ac) return;
+  for (const k in liveSrc) {
+    try {
+      liveSrc[k].s.stop();
+    } catch (e) {}
+    delete liveSrc[k];
+  }
+}
 
 /* ================= 選曲画面の BGM と操作の効果音 =================
    BGM: サティ「ジムノペディ 第1番」を、収録曲と同じピアノのキー音で鳴らす (音符は data/bgm.json、作り方は tools/make_bgm.py)。
    選曲画面にいるあいだだけ流し、演奏を始めるとフェードアウトする。ブラウザの決まりで、最初に画面に触れてから鳴る。
    効果音: 「チッ」という軽いクリック、パネルはページをめくる音、演奏開始はピアノの和音。 */
-let bgmBus=null,sfxBus=null,BG=null,bgmOn=false,bgmT0=0,bgmI=0,bgmTimer=null;const bgmSrc=new Set();
-function buses(){
- if(!ac||bgmBus)return;
- bgmBus=ac.createGain();bgmBus.gain.value=0;bgmBus.connect(mst);
- sfxBus=ac.createGain();sfxBus.gain.value=.55;sfxBus.connect(mst);
+let bgmBus = null,
+  sfxBus = null,
+  BG = null,
+  bgmOn = false,
+  bgmT0 = 0,
+  bgmI = 0,
+  bgmTimer = null;
+const bgmSrc = new Set();
+function buses() {
+  if (!ac || bgmBus) return;
+  bgmBus = ac.createGain();
+  bgmBus.gain.value = 0;
+  bgmBus.connect(mst);
+  sfxBus = ac.createGain();
+  sfxBus.gain.value = 0.55;
+  sfxBus.connect(mst);
 }
-async function bgmLoad(){
- if(BG)return BG;
- const d=await (await fetch('data/bgm.json')).json();
- d.bufs=await Promise.all(d.samples.map(n=>getBuf('b:'+n,()=>fetch(keyURL(n)).then(r=>r.ok?r.arrayBuffer():null))));
- return BG=d;
+async function bgmLoad() {
+  if (BG) return BG;
+  const d = await (await fetch('data/bgm.json')).json();
+  d.bufs = await Promise.all(
+    d.samples.map(n => getBuf('b:' + n, () => fetch(keyURL(n)).then(r => (r.ok ? r.arrayBuffer() : null)))),
+  );
+  return (BG = d);
 }
-const wantBgm=()=>S.bgm&&G.mode=='menu'&&!document.hidden&&$('load').hidden;
-let bgmBusy=false;
-async function bgmUpdate(){
- if(!ac||bgmBusy)return;buses();
- const now=ac.currentTime,gn=bgmBus.gain;
- if(wantBgm()&&!bgmOn){
-  bgmBusy=true;const d=await bgmLoad().catch(()=>null);bgmBusy=false;
-  if(!d||!wantBgm()||bgmOn)return;
-  bgmOn=true;const t=ac.currentTime;
-  gn.cancelScheduledValues(t);gn.setValueAtTime(0,t);gn.linearRampToValueAtTime(.5,t+2);
-  bgmT0=t+.2;bgmI=0;clearInterval(bgmTimer);bgmTimer=setInterval(bgmTick,150);bgmTick();
- }else if(!wantBgm()&&bgmOn){
-  bgmOn=false;clearInterval(bgmTimer);
-  gn.cancelScheduledValues(now);gn.setValueAtTime(gn.value,now);gn.linearRampToValueAtTime(0,now+.7);
-  const old=[...bgmSrc];bgmSrc.clear();setTimeout(()=>{for(const x of old)try{x.stop()}catch(e){}},800);
- }
+const wantBgm = () => S.bgm && G.mode == 'menu' && !document.hidden && $('load').hidden;
+let bgmBusy = false;
+async function bgmUpdate() {
+  if (!ac || bgmBusy) return;
+  buses();
+  const now = ac.currentTime,
+    gn = bgmBus.gain;
+  if (wantBgm() && !bgmOn) {
+    bgmBusy = true;
+    const d = await bgmLoad().catch(() => null);
+    bgmBusy = false;
+    if (!d || !wantBgm() || bgmOn) return;
+    bgmOn = true;
+    const t = ac.currentTime;
+    gn.cancelScheduledValues(t);
+    gn.setValueAtTime(0, t);
+    gn.linearRampToValueAtTime(0.5, t + 2);
+    bgmT0 = t + 0.2;
+    bgmI = 0;
+    clearInterval(bgmTimer);
+    bgmTimer = setInterval(bgmTick, 150);
+    bgmTick();
+  } else if (!wantBgm() && bgmOn) {
+    bgmOn = false;
+    clearInterval(bgmTimer);
+    gn.cancelScheduledValues(now);
+    gn.setValueAtTime(gn.value, now);
+    gn.linearRampToValueAtTime(0, now + 0.7);
+    const old = [...bgmSrc];
+    bgmSrc.clear();
+    setTimeout(() => {
+      for (const x of old)
+        try {
+          x.stop();
+        } catch (e) {}
+    }, 800);
+  }
 }
-function bgmTick(){
- const d=BG,spb=60/d.bpm,ahead=ac.currentTime+.6;
- for(;;){
-  if(bgmI>=d.notes.length){bgmT0+=d.length*spb;bgmI=0}
-  const [beat,dur,vel,si,semi]=d.notes[bgmI],t=bgmT0+beat*spb;
-  if(t>ahead)break;
-  bgmI++;
-  const b=d.bufs[si];if(!b||t<ac.currentTime-.05)continue;
-  const src=ac.createBufferSource(),g=ac.createGain(),len=dur*spb+.5;
-  src.buffer=b;src.playbackRate.value=Math.pow(2,semi/12);
-  g.gain.setValueAtTime(vel,t);g.gain.setTargetAtTime(0,t+len,.3);
-  src.connect(g);g.connect(bgmBus);src.start(t);src.stop(t+len+1.5);
-  bgmSrc.add(src);src.onended=()=>bgmSrc.delete(src);
- }
+function bgmTick() {
+  const d = BG,
+    spb = 60 / d.bpm,
+    ahead = ac.currentTime + 0.6;
+  for (;;) {
+    if (bgmI >= d.notes.length) {
+      bgmT0 += d.length * spb;
+      bgmI = 0;
+    }
+    const [beat, dur, vel, si, semi] = d.notes[bgmI],
+      t = bgmT0 + beat * spb;
+    if (t > ahead) break;
+    bgmI++;
+    const b = d.bufs[si];
+    if (!b || t < ac.currentTime - 0.05) continue;
+    const src = ac.createBufferSource(),
+      g = ac.createGain(),
+      len = dur * spb + 0.5;
+    src.buffer = b;
+    src.playbackRate.value = Math.pow(2, semi / 12);
+    g.gain.setValueAtTime(vel, t);
+    g.gain.setTargetAtTime(0, t + len, 0.3);
+    src.connect(g);
+    g.connect(bgmBus);
+    src.start(t);
+    src.stop(t + len + 1.5);
+    bgmSrc.add(src);
+    src.onended = () => bgmSrc.delete(src);
+  }
 }
 // 効果音: 電子音ではなく、紙と木のような軽い音。ノイズを帯域で削って作る
 //  click … 「チッ」という短いクリック (選曲・難易度・ボタン)
 //  page … ページをめくる「サッ」(パネルを開く・閉じる)
 //  弾く … ピアノの和音 (BGM 用に読み込んだキー音を使う。まだなければクリック)
-let NOISE=null;
-function noise(){
- if(NOISE)return NOISE;
- const n=ac.sampleRate*.5|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
- for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
- return NOISE=b;
+let NOISE = null;
+function noise() {
+  if (NOISE) return NOISE;
+  const n = (ac.sampleRate * 0.5) | 0,
+    b = ac.createBuffer(1, n, ac.sampleRate),
+    d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return (NOISE = b);
 }
-function click(t,vol=.5,freq=3400,len=.016){
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
- s.buffer=noise();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.6;
- g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
- s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*.4);s.stop(t+len+.01);
+function click(t, vol = 0.5, freq = 3400, len = 0.016) {
+  const s = ac.createBufferSource(),
+    f = ac.createBiquadFilter(),
+    g = ac.createGain();
+  s.buffer = noise();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  f.Q.value = 1.6;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  s.connect(f);
+  f.connect(g);
+  g.connect(sfxBus);
+  s.start(t, Math.random() * 0.4);
+  s.stop(t + len + 0.01);
 }
-function page(t,up){
- const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),len=.2;
- s.buffer=noise();f.type='bandpass';f.Q.value=.8;
- f.frequency.setValueAtTime(up?900:2600,t);f.frequency.exponentialRampToValueAtTime(up?2800:1000,t+len);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+len);
- s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t,Math.random()*.25);s.stop(t+len+.02);
+function page(t, up) {
+  const s = ac.createBufferSource(),
+    f = ac.createBiquadFilter(),
+    g = ac.createGain(),
+    len = 0.2;
+  s.buffer = noise();
+  f.type = 'bandpass';
+  f.Q.value = 0.8;
+  f.frequency.setValueAtTime(up ? 900 : 2600, t);
+  f.frequency.exponentialRampToValueAtTime(up ? 2800 : 1000, t + len);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.22, t + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  s.connect(f);
+  f.connect(g);
+  g.connect(sfxBus);
+  s.start(t, Math.random() * 0.25);
+  s.stop(t + len + 0.02);
 }
-function pianoChord(t){
- if(!BG||!BG.bufs.some(Boolean))return click(t,.4,2600);
- const smp=BG.samples.map((n,i)=>({m:+n.match(/(\d+)\.\w+$/)[1],b:BG.bufs[i]})).filter(x=>x.b);
- [62,66,69,74].forEach((m,i)=>{
-  const x=smp.reduce((a,c)=>Math.abs(c.m-m)<Math.abs(a.m-m)?c:a),src=ac.createBufferSource(),g=ac.createGain();
-  src.buffer=x.b;src.playbackRate.value=Math.pow(2,(m-x.m)/12);g.gain.value=.32;
-  src.connect(g);g.connect(sfxBus);src.start(t+i*.03);src.stop(t+2.5);
- });
+function pianoChord(t) {
+  if (!BG || !BG.bufs.some(Boolean)) return click(t, 0.4, 2600);
+  const smp = BG.samples.map((n, i) => ({m: +n.match(/(\d+)\.\w+$/)[1], b: BG.bufs[i]})).filter(x => x.b);
+  [62, 66, 69, 74].forEach((m, i) => {
+    const x = smp.reduce((a, c) => (Math.abs(c.m - m) < Math.abs(a.m - m) ? c : a)),
+      src = ac.createBufferSource(),
+      g = ac.createGain();
+    src.buffer = x.b;
+    src.playbackRate.value = Math.pow(2, (m - x.m) / 12);
+    g.gain.value = 0.32;
+    src.connect(g);
+    g.connect(sfxBus);
+    src.start(t + i * 0.03);
+    src.stop(t + 2.5);
+  });
 }
-const SFX={
- move:()=>click(ac.currentTime,.5,3600),
- diff:()=>{const t=ac.currentTime;click(t,.42,3100);click(t+.075,.38,3800)},
- tap:()=>click(ac.currentTime,.38,2700),
- open:()=>page(ac.currentTime,true),
- close:()=>page(ac.currentTime,false),
- play:()=>pianoChord(ac.currentTime),
- back:()=>click(ac.currentTime,.36,2300,.022),
- stamp:k=>{const t=ac.currentTime;if(k=='ok'||k=='fc')pianoChord(t);else click(t,.45,480,.07)},
+const SFX = {
+  move: () => click(ac.currentTime, 0.5, 3600),
+  diff: () => {
+    const t = ac.currentTime;
+    click(t, 0.42, 3100);
+    click(t + 0.075, 0.38, 3800);
+  },
+  tap: () => click(ac.currentTime, 0.38, 2700),
+  open: () => page(ac.currentTime, true),
+  close: () => page(ac.currentTime, false),
+  play: () => pianoChord(ac.currentTime),
+  back: () => click(ac.currentTime, 0.36, 2300, 0.022),
+  stamp: k => {
+    const t = ac.currentTime;
+    if (k == 'ok' || k == 'fc') pianoChord(t);
+    else click(t, 0.45, 480, 0.07);
+  },
 };
-function sfx(name,arg){if(!S.sfx||!ac)return;buses();try{SFX[name](arg)}catch(e){}}
+function sfx(name, arg) {
+  if (!S.sfx || !ac) return;
+  buses();
+  try {
+    SFX[name](arg);
+  } catch (e) {}
+}
 
-function unlockAudio(){ensureAC();if(ac.state!='running'&&!(G&&G.paused))ac.resume();buses();bgmUpdate()}
+function unlockAudio() {
+  ensureAC();
+  if (ac.state != 'running' && !(G && G.paused)) ac.resume();
+  buses();
+  bgmUpdate();
+}
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
-function initAudio(){
- // 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
- // iPhone の Safari は消音スイッチが入っていると Web Audio を鳴らさない。音楽の再生として扱ってもらい、消音でも鳴らす (Safari 16.4 以降)
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- addEventListener('pointerdown',unlockAudio,{capture:true});
- addEventListener('keydown',unlockAudio,{capture:true});
+function initAudio() {
+  // 最初の操作で音を使えるようにする (ブラウザは触れる前の自動再生を許さない)
+  // iPhone の Safari は消音スイッチが入っていると Web Audio を鳴らさない。音楽の再生として扱ってもらい、消音でも鳴らす (Safari 16.4 以降)
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch (e) {}
+  addEventListener('pointerdown', unlockAudio, {capture: true});
+  addEventListener('keydown', unlockAudio, {capture: true});
 }

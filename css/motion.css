@@ -1,39 +1,184 @@
 /* 動き (OS で「視差効果を減らす」にしていれば止める)。index.html から読む順番どおりに効く (順番を変えない) */
 /* ---------- 動き (軽め。OS で「視差効果を減らす」にしていれば止める) ---------- */
-.hb,.opt,.auto,.play,.hc,.kf button,.cl,.dsel button,.btn,.seg button,.tabs button,.ib,.rm,.fold,.colh .lb{transition:background-color .18s ease,color .18s ease,transform .12s ease,filter .18s ease}
-.hb:active,.opt:active,.auto:active:not(:disabled),.hc:active,.kf button:active,.cl:active:not(:disabled),.dsel button:active,.btn:active:not(:disabled),.seg button:active,.tabs button:active,.ib:active,.fold:active:not(:disabled){transform:scale(.94)}
-.play:active:not(:disabled){transform:scale(.98)}
-@media (hover:hover){
- .opt:hover,.hb:hover,.auto:hover:not(:disabled),.kf button:hover:not([aria-pressed=true]),.hc:hover:not(.on),.rm:hover,.fold:hover:not(:disabled){background-color:var(--line3)}
- .play:hover:not(:disabled){filter:brightness(1.08)}
- html[data-skin=score] .play:hover:not(:disabled){filter:brightness(1.12)}
+.hb,
+.opt,
+.auto,
+.play,
+.hc,
+.kf button,
+.cl,
+.dsel button,
+.btn,
+.seg button,
+.tabs button,
+.ib,
+.rm,
+.fold,
+.colh .lb {
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s ease,
+    filter 0.18s ease;
 }
-@keyframes wipe{from{background-size:0 100%}}
-@keyframes nudge{from{transform:translateX(-10px);opacity:.3}}
-@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}}
-@keyframes bigIn{from{opacity:0;transform:translateY(18px) scale(.94)}}
-@keyframes grow{from{transform:scaleY(0)}}
-@keyframes fade{from{opacity:0}}
-@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
-@keyframes sheetUp{from{opacity:0;transform:translateY(30px)}}
-@keyframes sheetIn{from{opacity:0;transform:translateX(30px)}}
-@keyframes tick{from{opacity:0;transform:translateY(-8px)}}
-.sr.on.in{animation:wipe .3s cubic-bezier(.2,.7,.2,1)}
-.sr.on.in .tt{animation:nudge .34s cubic-bezier(.2,.7,.2,1)}
-.sr.on.in .cl.a{animation:pop .34s cubic-bezier(.2,.7,.2,1)}
-.dt.chg .dtt{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
-.dt.chg .big b{animation:bigIn .5s .03s cubic-bezier(.2,.7,.2,1) both}
-.dt.chg .tbl{animation:rise .4s .06s cubic-bezier(.2,.7,.2,1) both}
-.dt.chg .dsel{animation:rise .4s .1s cubic-bezier(.2,.7,.2,1) both}
-.dt.chg .pbt{animation:rise .4s .14s cubic-bezier(.2,.7,.2,1) both}
-.dt.chg .hist i{animation:grow .5s cubic-bezier(.2,.7,.2,1) both}
-.ctr:not([hidden]){animation:fade .2s ease}
-.ctr:not([hidden]) .card{animation:cardIn .3s cubic-bezier(.2,.7,.2,1)}
-#res:not([hidden]) .rk>b{animation:bigIn .6s .12s cubic-bezier(.2,.7,.2,1) both}
-#set:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.7,.2,1)}
-@media (min-aspect-ratio:1/1) and (min-width:700px){#set:not([hidden]){animation-name:sheetIn}}
-#adj:not([hidden]){animation:fade .2s ease}
-#menu.back .ls,#menu.back .dt{animation:fade .35s ease}
-.opt.tick b{animation:tick .3s cubic-bezier(.2,.7,.2,1)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hb:active,
+.opt:active,
+.auto:active:not(:disabled),
+.hc:active,
+.kf button:active,
+.cl:active:not(:disabled),
+.dsel button:active,
+.btn:active:not(:disabled),
+.seg button:active,
+.tabs button:active,
+.ib:active,
+.fold:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.play:active:not(:disabled) {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  .opt:hover,
+  .hb:hover,
+  .auto:hover:not(:disabled),
+  .kf button:hover:not([aria-pressed='true']),
+  .hc:hover:not(.on),
+  .rm:hover,
+  .fold:hover:not(:disabled) {
+    background-color: var(--line3);
+  }
+  .play:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  html[data-skin='score'] .play:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+@keyframes wipe {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes nudge {
+  from {
+    transform: translateX(-10px);
+    opacity: 0.3;
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes bigIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.sr.on.in {
+  animation: wipe 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sr.on.in .tt {
+  animation: nudge 0.34s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sr.on.in .cl.a {
+  animation: pop 0.34s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dt.chg .dtt {
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dt.chg .big b {
+  animation: bigIn 0.5s 0.03s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dt.chg .tbl {
+  animation: rise 0.4s 0.06s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dt.chg .dsel {
+  animation: rise 0.4s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dt.chg .pbt {
+  animation: rise 0.4s 0.14s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dt.chg .hist i {
+  animation: grow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.ctr:not([hidden]) {
+  animation: fade 0.2s ease;
+}
+.ctr:not([hidden]) .card {
+  animation: cardIn 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#res:not([hidden]) .rk > b {
+  animation: bigIn 0.6s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+#set:not([hidden]) {
+  animation: sheetUp 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  #set:not([hidden]) {
+    animation-name: sheetIn;
+  }
+}
+#adj:not([hidden]) {
+  animation: fade 0.2s ease;
+}
+#menu.back .ls,
+#menu.back .dt {
+  animation: fade 0.35s ease;
+}
+.opt.tick b {
+  animation: tick 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -10,11 +10,11 @@ import {initScreens} from './screens.js';
 import {initInput} from './input.js';
 import {initBoot} from './boot.js';
 
-initCore();      // ページ全体の守り (拡張機能がかぶせる canvas)、調べもの用の表示 (?debug=1)
-initWords();     // スキンと言葉づかいを当てる (遊び方の中身もここで描く)
-initAudio();     // 最初の操作で音を出せるようにする
-initMenu();      // 選曲画面のボタン、評価のボタン (?dev)
-initSettings();  // 設定・画面を見ながら調整・遊び方のボタン、ファイルの読み込み
-initScreens();   // プレイ・一時停止・結果のボタン
-initInput();     // キーボードとタッチ、画面の大きさの変化
-initBoot();      // 収録曲の目録を読み、選曲画面を出す
+initCore(); // ページ全体の守り (拡張機能がかぶせる canvas)、調べもの用の表示 (?debug=1)
+initWords(); // スキンと言葉づかいを当てる (遊び方の中身もここで描く)
+initAudio(); // 最初の操作で音を出せるようにする
+initMenu(); // 選曲画面のボタン、評価のボタン (?dev)
+initSettings(); // 設定・画面を見ながら調整・遊び方のボタン、ファイルの読み込み
+initScreens(); // プレイ・一時停止・結果のボタン
+initInput(); // キーボードとタッチ、画面の大きさの変化
+initBoot(); // 収録曲の目録を読み、選曲画面を出す
