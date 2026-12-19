@@ -8,6 +8,8 @@
 //   4. 宣言の初期値で import した名前を使うのは、循環していないファイル (core.js、skins.js、rules.js などデータだけのもの) からだけ
 //      (循環しているファイルどうしでは、どちらが先に読まれるかで結果が変わるため)
 //   5. ほかのファイルから import した変数に代入しない (変えるのは宣言したファイルの関数で)
+//   6. fetch を直接呼ぶのは core.js (読み直しつきの fetchBuffer / fetchJSON) と、評価サーバ (RATE_API) への通信だけ。
+//      ゲームのファイル (目録・譜面・キー音・BGM) は fetchBuffer / fetchJSON で読む
 const espree = require('espree'),
   escope = require('eslint-scope'),
   globals = require('globals');
@@ -123,6 +125,27 @@ for (const [f, m] of Object.entries(mods)) {
           if (comp[g] == comp[f])
             bad(f, `${x.loc.start.line} 行目: 宣言の初期値で、循環しているファイル ${g} の ${x.name} を使っている`);
         });
+  // 6. fetch を直接呼んでいる
+  const walkAll = (node, cb) => {
+    if (!node || typeof node.type != 'string') return;
+    cb(node);
+    for (const k in node) {
+      const v = node[k];
+      if (Array.isArray(v)) v.forEach(x => walkAll(x, cb));
+      else if (v && typeof v.type == 'string') walkAll(v, cb);
+    }
+  };
+  if (f != 'core.js')
+    walkAll(m.ast, x => {
+      if (x.type != 'CallExpression' || x.callee.type != 'Identifier' || x.callee.name != 'fetch') return;
+      let a = x.arguments[0];
+      while (a && a.type == 'BinaryExpression') a = a.left;
+      if (!(a && a.type == 'Identifier' && a.name == 'RATE_API'))
+        bad(
+          f,
+          `${x.loc.start.line} 行目: fetch を直接呼んでいる。ゲームのファイルは core.js の fetchBuffer / fetchJSON で読む`,
+        );
+    });
 }
 
 if (problems.length) {

@@ -1,6 +1,6 @@
 // 選曲画面。
 import {RATE_API_DEFAULT} from './config.js';
-import {$, canvas, esc, store, settings, bests, saveS} from './core.js';
+import {$, fetchBuffer, canvas, esc, store, settings, bests, saveS} from './core.js';
 import {GT} from './rules.js';
 import {vocab, diffs} from './words.js';
 import {decodeText, parseBMS, stats} from './bms.js';
@@ -53,12 +53,16 @@ function full(c) {
   if (!fullP.has(c.key))
     fullP.set(
       c.key,
-      fetch(c.path)
-        .then(r => r.arrayBuffer())
+      fetchBuffer(c.path)
         .then(b => {
+          if (!b) throw new Error('譜面を読めない: ' + c.path);
           const p = parseBMS(decodeText(b), /\.pms$/i.test(c.key));
           Object.assign(c, {H: p.H, notes: p.notes, bgm: p.bgm, segs: p.segs, keys: p.keys, scr: p.scr, lazy: false});
           return c;
+        })
+        .catch(e => {
+          fullP.delete(c.key); // 読めなかったときは覚えず、次に選んだときにもう一度読む
+          throw e;
         }),
     );
   return fullP.get(c.key);

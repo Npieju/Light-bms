@@ -1,5 +1,5 @@
 // 音: キー音の読み込みと再生、選曲画面の BGM と操作の効果音。
-import {$, keyURL, settings} from './core.js';
+import {$, keyURL, fetchBuffer, fetchJSON, settings} from './core.js';
 import {game} from './game.js';
 export {ac, ensureAC, getBuf, snd, hush, buses, bgmUpdate, sfx, unlockAudio, initAudio};
 
@@ -28,13 +28,18 @@ const decode = ab =>
     if (p && p.then) p.then(res, rej);
   });
 const abuf = new Map();
+// キー音を読んで、鳴らせる形にする (一度読んだものは覚えておく)。読めなかったときは覚えず、次に要るときにもう一度読む
 function getBuf(key, fetcher) {
   if (!abuf.has(key))
     abuf.set(
       key,
       fetcher()
         .then(ab => (ab ? decode(ab) : null))
-        .catch(() => null),
+        .catch(() => null)
+        .then(buf => {
+          if (!buf) abuf.delete(key);
+          return buf;
+        }),
     );
   return abuf.get(key);
 }
@@ -90,10 +95,8 @@ function buses() {
 }
 async function bgmLoad() {
   if (BG) return BG;
-  const d = await (await fetch('data/bgm.json')).json();
-  d.bufs = await Promise.all(
-    d.samples.map(n => getBuf('b:' + n, () => fetch(keyURL(n)).then(r => (r.ok ? r.arrayBuffer() : null)))),
-  );
+  const d = await fetchJSON('data/bgm.json');
+  d.bufs = await Promise.all(d.samples.map(n => getBuf('b:' + n, () => fetchBuffer(keyURL(n)))));
   return (BG = d);
 }
 const wantBgm = () => settings.bgm && game.mode == 'menu' && !document.hidden && $('load').hidden;

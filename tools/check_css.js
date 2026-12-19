@@ -55,7 +55,8 @@ for (const f of files) {
       if (skins.some(s => s != skinFile)) bad(`css/${f}.css:${line}`, `${skinFile} スキン以外の指定 ${rule.selector}`);
     } else if (skins.some(s => s)) {
       // 2. スキン別の指定はスキンのファイルに (変数だけは tokens.css に)
-      if (!(f == 'tokens' && onlyVars)) bad(`css/${f}.css:${line}`, `スキン別の指定は skin-名前.css に書く: ${rule.selector}`);
+      if (!(f == 'tokens' && onlyVars))
+        bad(`css/${f}.css:${line}`, `スキン別の指定は skin-名前.css に書く: ${rule.selector}`);
     }
   });
   // 4. url() の画像

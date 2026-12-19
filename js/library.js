@@ -1,5 +1,5 @@
 // 譜面一覧: 目録 (data/catalog.json) と譜面の読み込み。
-import {keyURL, settings, saveS} from './core.js';
+import {keyURL, fetchBuffer, fetchJSON, settings, saveS} from './core.js';
 import {vocab} from './words.js';
 import {decodeText, parseBMS, hash} from './bms.js';
 import {getBuf} from './audio.js';
@@ -31,11 +31,9 @@ function addChart(text, key, group, getter) {
 }
 async function loadBuiltin() {
   try {
-    const getter = name => getBuf('b:' + name, () => fetch(keyURL(name)).then(r => (r.ok ? r.arrayBuffer() : null)));
-    // 起動時は目録 (data/catalog.json、tools/make_catalog.js が作る) だけを読む。譜面の本体は選んだときに読む (menu.js の loadFull)
-    const r = await fetch('data/catalog.json');
-    if (!r.ok) throw new Error('catalog ' + r.status);
-    for (const e of await r.json()) {
+    const getter = name => getBuf('b:' + name, () => fetchBuffer(keyURL(name)));
+    // 起動時は目録 (data/catalog.json、tools/make_catalog.js が作る) だけを読む。譜面の本体は選んだときに読む (menu.js の full)
+    for (const e of await fetchJSON('data/catalog.json')) {
       // key: 譜面のファイル名 (記録・選んだ曲に使う)、song: 曲 id (評価に使う)、path: 譜面の場所
       const c = {
         H: {...e.H, wav: {}, bpmx: {}, stopx: {}},

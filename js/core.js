@@ -1,9 +1,30 @@
 // 共通: $ ・設定 S と保存 (store)・調べもの用の表示 (?debug=1)・キャンバス。
-export {$, keyURL, canvas, ctx, bgCanvas, esc, store, VIEW, settings, bests, saveS, initCore};
+export {$, keyURL, fetchBuffer, fetchJSON, canvas, ctx, bgCanvas, esc, store, VIEW, settings, bests, saveS, initCore};
 
 const $ = id => document.getElementById(id);
 // 収録曲のキー音の場所: 譜面の #WAV は譜面のフォルダ (bms/<曲id>/) からの相対パス (../keys/<楽器>/<名前>.flac)
 const keyURL = name => new URL(name.replace(/\\/g, '/'), new URL('bms/_/', location.href)).href;
+// ファイルを読む。サーバがたまに一時的に失敗する (GitHub Pages の 503 など) ので、少し待って 2 回まで読み直す。
+// 無いファイル (404 など) は読み直しても同じなので、すぐあきらめる。読めなければ null
+async function fetchOk(url) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return r;
+      if (r.status != 429 && r.status < 500) return null;
+    } catch (e) {} // 通信の失敗
+    if (i >= 2) return null;
+    await new Promise(ok => setTimeout(ok, 500 * 3 ** i)); // 0.5 秒、1.5 秒待つ
+  }
+}
+// ファイルの中身 (読めなければ null)
+const fetchBuffer = url => fetchOk(url).then(r => (r ? r.arrayBuffer() : null));
+// JSON (読めなければ失敗にする)
+async function fetchJSON(url) {
+  const r = await fetchOk(url);
+  if (!r) throw new Error('読めない: ' + url);
+  return r.json();
+}
 
 const canvas = $('cv'),
   ctx = canvas.getContext('2d'),
