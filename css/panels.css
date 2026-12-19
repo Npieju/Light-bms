@@ -47,7 +47,10 @@
   border: 1px solid var(--line);
   border-left: 0;
   border-radius: var(--r);
+  /* 角を丸めた枠からはみ出さないように切り取る。hidden ではなく clip にする: hidden はスクロールする要素として扱われ、
+     グリッドの中 (遊び方のカード) では高さが 0 まで縮められて、楽譜スキン以外でタブの帯が消えていた (hidden は古いブラウザ向け) */
   overflow: hidden;
+  overflow: clip;
   margin-bottom: 10px;
 }
 .tabs button {
