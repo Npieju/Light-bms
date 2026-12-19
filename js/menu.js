@@ -665,72 +665,13 @@ function moveDiff(k) {
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initMenu() {
-  // 開発者モードではサーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す
-  if (DEV && RATE_API)
-    setInterval(() => {
-      if (!document.hidden && game.mode != 'play') loadSum().then(() => refreshRates());
-    }, 30000);
-  document.addEventListener(
-    'click',
-    e => {
-      if (!DEV) return;
-      const b = e.target.closest('.rate [data-r]');
-      if (!b) return;
-      e.stopPropagation();
-      if (Date.now() - flicked < 400) return;
-      vote(b, 1);
-    },
-    true,
-  );
-  document.addEventListener(
-    'contextmenu',
-    e => {
-      if (!DEV) return;
-      const b = e.target.closest && e.target.closest('.rate [data-r]');
-      if (!b) return;
-      e.preventDefault();
-      vote(b, -1);
-    },
-    true,
-  );
-  document.addEventListener(
-    'pointerdown',
-    e => {
-      if (!DEV) return;
-      const b = e.target.closest && e.target.closest('.rate [data-r]');
-      if (!b) return;
-      b.classList.add('dn');
-      fl = e.button == 0 ? {b, x: e.clientX, y: e.clientY, t: Date.now()} : null;
-    },
-    true,
-  );
-  document.addEventListener(
-    'pointerup',
-    e => {
-      if (!DEV) return;
-      for (const x of document.querySelectorAll('.rate .dn')) x.classList.remove('dn');
-      if (fl) {
-        const dx = e.clientX - fl.x,
-          dy = e.clientY - fl.y;
-        if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - fl.t < 600) {
-          flicked = Date.now();
-          vote(fl.b, -1);
-        }
-      }
-      fl = null;
-    },
-    true,
-  );
-  document.addEventListener(
-    'pointercancel',
-    () => {
-      if (!DEV) return;
-      fl = null;
-      for (const x of document.querySelectorAll('.rate .dn')) x.classList.remove('dn');
-    },
-    true,
-  );
+  if (DEV) initRatingButtons();
   wideMQ.addEventListener('change', placeCanvas);
+  initSongList();
+  initMenuOptions();
+}
+// 曲の一覧のまわり: キー数の絞り込み、行と難易度の列、列の見出し、曲数 (並びの切り替え)、左の譜面の選択、フォルダ
+function initSongList() {
   $('kf').addEventListener('click', e => {
     const b = e.target.closest('[data-kf]');
     if (!b) return;
@@ -790,6 +731,9 @@ function initMenu() {
     attract();
     e.target.blur();
   };
+}
+// 下段: オプション (ランダム・ゲージは押すたびに次へ、ほかは調整のパネルか設定を開く) と、キーの案内
+function initMenuOptions() {
   document.querySelector('.opts').addEventListener('click', e => {
     const b = e.target.closest('[data-o]');
     if (!b) return;
@@ -821,4 +765,67 @@ function initMenu() {
     else if (k == 'left' || k == 'right') moveDiff(k == 'right' ? 1 : -1);
     else $(k == 'play' ? 'play' : 'autob').click();
   });
+}
+/* テスターの評価のボタン (開発者モードだけ): 押すと +1、右クリック・横にはじくと -1。
+   サーバの集計 (ほかのテスターの票も) を 30 秒ごとに読み直してボタンの数字に出す */
+function initRatingButtons() {
+  if (RATE_API)
+    setInterval(() => {
+      if (!document.hidden && game.mode != 'play') loadSum().then(() => refreshRates());
+    }, 30000);
+  document.addEventListener(
+    'click',
+    e => {
+      const b = e.target.closest('.rate [data-r]');
+      if (!b) return;
+      e.stopPropagation();
+      if (Date.now() - flicked < 400) return;
+      vote(b, 1);
+    },
+    true,
+  );
+  document.addEventListener(
+    'contextmenu',
+    e => {
+      const b = e.target.closest && e.target.closest('.rate [data-r]');
+      if (!b) return;
+      e.preventDefault();
+      vote(b, -1);
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      const b = e.target.closest && e.target.closest('.rate [data-r]');
+      if (!b) return;
+      b.classList.add('dn');
+      fl = e.button == 0 ? {b, x: e.clientX, y: e.clientY, t: Date.now()} : null;
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointerup',
+    e => {
+      for (const x of document.querySelectorAll('.rate .dn')) x.classList.remove('dn');
+      if (fl) {
+        const dx = e.clientX - fl.x,
+          dy = e.clientY - fl.y;
+        if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - fl.t < 600) {
+          flicked = Date.now();
+          vote(fl.b, -1);
+        }
+      }
+      fl = null;
+    },
+    true,
+  );
+  document.addEventListener(
+    'pointercancel',
+    () => {
+      fl = null;
+      for (const x of document.querySelectorAll('.rate .dn')) x.classList.remove('dn');
+    },
+    true,
+  );
 }

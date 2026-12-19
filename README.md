@@ -42,14 +42,20 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 
 ## 開発
 
-開発用の道具の依存は `npm install` で入る（ゲーム本体は依存なしで動く）。作業の決まりと構成の詳しい説明は [AGENTS.md](AGENTS.md)。
+開発用の道具は `npm install` と `pip install -r tools/requirements.txt` で入る（ゲーム本体は依存なしで動く）。作業の決まりと構成の詳しい説明は [AGENTS.md](AGENTS.md)。
+
+| 調べること | コマンド |
+| --- | --- |
+| JS・CSS・Python の決まりと書き方 | `npm run check`（直せる書き方は `npm run format`） |
+| 読み込みに失敗したときの読み直し | `npm run test:retry` |
+| 見た目が変わっていないか | `npm run snapshots -- <前>` と `npm run snapshots -- <後>`、`python3 tools/ui_compare.py <前> <後>` |
 
 ## 作り直し方
 
 | 作るもの | コマンド | 要るもの |
 | --- | --- | --- |
 | 楽譜 → MIDI | `python3 tools/render_ly.py` | LilyPond 2.24 |
-| 譜面・フォルダ・目録 | `python3 tools/gen_charts.py --songs 曲id …`（全曲は `--all --jobs 4`） | `pip install mido pykakasi`、Node.js |
+| 譜面・フォルダ・目録 | `python3 tools/gen_charts.py --songs 曲id …`（全曲は `--all --jobs 4`） | `tools/requirements.txt`、Node.js |
 | ピアノのキー音 | `python3 tools/make_samples.py <Salamander の mp3 のフォルダ>` | ffmpeg |
 | ピアノ以外のキー音 | `python3 tools/make_gm_samples.py [--sf2 サウンドフォント]` | fluidsynth、FluidR3_GM.sf2 |
 | 選曲画面の BGM | `python3 tools/make_bgm.py` | |

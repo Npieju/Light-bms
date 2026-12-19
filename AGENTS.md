@@ -13,7 +13,8 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 - 依存はコードに書く（JS は `import`／`export`、Python は `import`）。「読む順番」「ファイル名の形」などの決まりに頼らない。
 - 値の意味はデータに書く（例: 目録には譜面のファイル名から曲 id を推し量らせず、`song` と `path` を持たせる）。
-- 決まりは検査できる形にする（`tools/check_js.js`）。決まりを足したら検査も足す。
+- 決まりは検査できる形にする（`npm run check`）。決まりを足したら検査も足す。
+- 長い処理は、名前の付いた関数に分ける（例: `render.js` の `draw` は拍の線・ノーツ・鍵盤・判定の文字…を順に呼ぶだけ）。関数の頭には、何をするか・引数と返すものを 1〜2 行で書く。
 
 ## 守ること
 
@@ -43,12 +44,16 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `tools/midi_songs.py` | MIDI から曲を組み立て、演奏の表情（強弱・テンポ・長さ）を付ける |
 | `tools/keysounds.py` | キー音の決まり（名前の付け方、強さと長さの段、単音楽器）。譜面とキー音を作る道具がここから読む |
 | `tools/render_ly.py` | 楽譜（`tools/ly/`、曲ごとの場所は `tools/ly/sources.json`）から演奏用の MIDI（`tools/midi/`）を作る |
-| `tools/gen_charts.py` | 譜面・譜面の一覧・フォルダを作り、最後に目録（`make_catalog.js`）を作る。使い方は `--help`。全曲で数時間（`--jobs 4` で 2 時間ほど） |
+| `tools/gen_charts.py` | 譜面・譜面の一覧・フォルダと、使うキー音の一覧 `tools/samples.txt` を作り、最後に目録（`make_catalog.js`）を作る。使い方は `--help`。全曲で数時間（`--jobs 4` で 2 時間ほど） |
 | `tools/make_catalog.js` | 目録 `data/catalog.json` を作る（ゲームの `js/bms.js` を import して、ゲームと同じ読み方で数える） |
 | `tools/fame.json` | 曲ごとの有名さ・分類・隔離の理由 `q`・点検の判定 `grade`（A/B/C） |
-| `tools/make_samples.py` / `make_gm_samples.py` | キー音を作る（Salamander / FluidR3_GM） |
+| `tools/make_samples.py` / `make_gm_samples.py` | `tools/samples.txt` のキー音を作る（ピアノは Salamander、ほかは FluidR3_GM） |
 | `tools/make_bgm.py` | 選曲画面の BGM `data/bgm.json` を作る |
-| `tools/check_js.js` / `check_css.js` | `js/`・`css/` が決まりを守っているかを調べる |
+| `tools/ratings.py` | テスターの評価を評価サーバから集計する。`--apply` で、聴けないと判断された曲を `fame.json` の `q` に入れて隔離する（ユーザーが決めてから） |
+| `tools/make_paper.py` | 楽譜スキンの紙のテクスチャ（`img/*.webp`） |
+| `tools/make_icons.js` / `icons.html` | アイコンと共有用の画像（`icons.html` をブラウザで開いて PNG にする） |
+| `tools/check_js.js` / `check_css.js` / `check_py.py` | `js/`・`css/`・`tools/` の Python が決まりを守っているかを調べる（まとめて `npm run check`） |
+| `tools/requirements.txt` | Python の道具が使うもの（`pip install -r tools/requirements.txt`） |
 | `tools/test_retry.js` | どのファイルも最初の 1 回は 503 を返すサーバで、選曲画面が出てプレイでキー音が欠けないことを確かめる（`npm run test:retry`） |
 | `tools/ui_snapshots.js` / `ui_compare.py` | 場面ごとに画面の写真と全要素の計算済みスタイルを書き出して、前後を比べる |
 | `package.json` | 開発用の道具の依存（`npm install`）。ゲーム本体は依存なしで動く |
@@ -60,7 +65,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - 選曲・設定・プレイなどの画面のファイルは互いに呼び合う（循環している）。そのため、宣言の初期値で import した名前を使うのは、循環していないファイル（`core.js`、データだけの `config.js`・`skins.js`・`rules.js`、`bms.js`）からだけにする。
 - ほかのファイルの変数に代入しない。変えるのは宣言したファイルの関数で（例: `render.js` の `resetHud()`、`library.js` の `clearImported()`）。
 - ゲームのファイル（目録・譜面・キー音・BGM）は `core.js` の `fetchBuffer`／`fetchJSON` で読む（`fetch` を直接使わない）。GitHub Pages がたまに返す 503 や通信の失敗のときに、間を空けて 2 回まで読み直す。
-- `js/bms.js`（譜面の読み方）はブラウザの API 以外に依存しない。目録の道具が node から import する。
+- `js/bms.js`（譜面の読み方）はブラウザの API 以外に依存しない。目録の道具が node から import する（`js/package.json` の `"type": "module"` は、node が js/ のファイルを ES モジュールとして読むためのもの）。
 
 | ファイル | 中身 |
 | --- | --- |
@@ -99,6 +104,12 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `skin-score.css` / `skin-classic.css` | 楽譜スキン / CLASSIC スキンの上書き |
 | `motion.css` | 動き（OS で「視差効果を減らす」にしていれば止める） |
 
+## Python の決まり（`python3 tools/check_py.py` で調べる）
+
+- 読み込んだだけでは何もしない: トップレベルには import・定数・関数・クラス・説明文だけを書き、処理は `main()` に入れて `if __name__ == '__main__': main()` から呼ぶ（別の道具から import したときに、ファイルを書き換えないように）。
+- ファイルの置き場所は `tools/paths.py` から得る（`Path(__file__)` からリポジトリの場所を計算しない）。
+- キー音の名前と段は `keysounds.py`、曲の定義は `songs.py` の 1 か所にだけ書く。
+
 ## データの形
 
 - `data/index.json`: 譜面の一覧 `[{song: 曲id, chart: 譜面のファイル名}]`（`gen_charts.py` が作る）。
@@ -108,7 +119,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 
 ## 作業の手順
 
-- 初めに: `npm install`（`tools/check_js.js` が使う）。
+- 初めに: `npm install` と `pip install -r tools/requirements.txt`（検査・写真・生成の道具が使う）。
 - ローカルで見る: リポジトリの一番上で `python3 -m http.server 8767`、`http://localhost:8767/`（`?dev` で開発者モード）。
 - JS・CSS を変えたら: `npm run format`（Prettier で書き方をそろえる。設定は `.prettierrc.json`）と `npm run check`（JS・CSS・Python の決まり、ESLint、Prettier、ruff を全部調べる）。読み込みを変えたら `npm run test:retry` も。
 - 見た目を変えない作り替えの確認: 作業前に `node tools/ui_snapshots.js <前>`、作業後に `node tools/ui_snapshots.js <後>`、`python3 tools/ui_compare.py <前> <後>` が全部「同じ」で、エラーなし（道具が自分でファイルを配信し、評価サーバへの通信は票のない答えに差し替える）。プレイ中・一時停止の写真（`.nocompare.png`）は目で見る。
@@ -127,10 +138,12 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 5. `bms/` を曲ごとのフォルダと共通のキー音に分ける
 - [x] 6. JS を ES モジュールにする（import／export、`main.js` の起動の手順、`tools/check_js.js`）。目録に曲 id と譜面の場所を持たせる
 - [x] 7. `tools/` の整理（曲の定義を songs.py に、キー音の決まりを keysounds.py に、道具は main() で動かす、生成の道具の使い方を明示的に）
-- [ ] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。中心の変数の名前は付け替えた（済: `S`→`settings`、`G`→`game`、`V`→`vocab`、`SK`→`skin`、`DC`→`diffs`、`CH`→`charts`、`cv`/`cx`/`bg`→`canvas`/`ctx`/`bgCanvas`、画面の寸法 `W`/`H`/`HY`/`KH`/`AX`/`AW`→`viewW`/`viewH`/`judgeY`/`keyboardH`/`lanesX`/`lanesW`）。CSS は部品ごと・スキンごとのファイルに組み直した（済）。残りは、JS の長い関数
+- [x] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。中心の変数の名前は付け替えた（済: `S`→`settings`、`G`→`game`、`V`→`vocab`、`SK`→`skin`、`DC`→`diffs`、`CH`→`charts`、`cv`/`cx`/`bg`→`canvas`/`ctx`/`bgCanvas`、画面の寸法 `W`/`H`/`HY`/`KH`/`AX`/`AW`→`viewW`/`viewH`/`judgeY`/`keyboardH`/`lanesX`/`lanesW`）。CSS は部品ごと・スキンごとのファイルに組み直した（済）。JS の長い関数を名前の付いた関数に分けた（済）
 - [x] 9. ファイルの読み込みに失敗したとき（GitHub Pages がたまに 503 を返す）に読み直す
 
 ## 決めたこと・分かったこと（新しいものを上に）
+
+- 2026-12-19: 長い関数（描画の `draw`・`paintScore`、譜面の `parseBMS`、キー入力、選曲画面の `renderMenu`、結果の `finish`、起動時の `initMenu`・`initSettings`）を名前の付いた関数に分けた。確かめ方: 譜面の読み方は前後の `parseBMS` で全 2,920 譜面と手作りの変わった譜面（#RANDOM・#LNOBJ・STOP・14KEY・PMS・小節の長さ）を読み比べて一致。キー操作は 55 手の操作の後の状態（見えている画面・設定・フォーカス）が一致。評価のボタンは通信を差し替えて票と通信が一致。画面は 128 場面の写真と計算済みスタイルが一致。評価のボタンの処理は、開発者モードのときだけ登録する（前は登録してから毎回 `DEV` を見ていた）。
 
 - 2026-12-19: ファイルの読み込みを `core.js` の `fetchOk` にまとめ、503・429・通信の失敗のときは 0.5 秒・1.5 秒あけて読み直す（404 などは読み直さない）。前は失敗した譜面・キー音をキャッシュに残していたので、その音は鳴らないまま、その譜面は開けないままだった。今は失敗をキャッシュに残さず、次に要るときにまた読む。`tools/test_retry.js` で、直す前は選曲画面が空（目録の 503）、直した後はキー音も欠けないことを確かめた。
 

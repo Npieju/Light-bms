@@ -376,6 +376,13 @@ function closeHelp() {
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initSettings() {
+  initSettingsScreen();
+  initAdjustPanel();
+  initHelpScreens();
+  initFileDrop();
+}
+// 設定の画面: 値の変更、ボタン (onSettingsClick)、タブ、手持ちの譜面のファイルの選択、開く・閉じる
+function initSettingsScreen() {
   $('sbody').addEventListener('change', e => {
     if (e.target.id == 'tname') {
       settings.tname = e.target.value.trim().slice(0, 40);
@@ -390,57 +397,7 @@ function initSettings() {
     $('v-' + id).textContent = o.f(settings[id]);
     applyOpt(id);
   });
-  $('sbody').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const id = b.dataset.id,
-      act = b.dataset.act;
-    if (b.dataset.adj) {
-      openAdj(+b.dataset.adj);
-      return;
-    }
-    if (act == 'adj') {
-      openAdj(0);
-      return;
-    }
-    if (act == 'rsend') {
-      sendRates().then(() => renderSet());
-      return;
-    }
-    if (id) {
-      const o = id == 'skin' ? SKIN_OPT : OPTS.find(x => x.id == id);
-      settings[id] = o.tog ? !settings[id] : b.dataset.v;
-      if (id == 'skin') {
-        settings.skinPicked = true;
-        applySkin();
-      }
-      sfx('tap');
-      renderSet();
-      applyOpt(id);
-      return;
-    }
-    if (act == 'fi') $('fi').click();
-    if (act == 'fd') $('fd').click();
-    if (act == 'clr') {
-      clearImported();
-      if (!charts.some(c => c.key == settings.sel)) settings.sel = charts[0]?.key || '';
-      renderMenu();
-      renderSet();
-      attract();
-    }
-    if (act == 'reset') {
-      Object.assign(settings, VIEW);
-      renderSet();
-      applyOpt('view');
-    }
-    if (act == 'fit') {
-      const tot = game.lanes.reduce((s, l) => s + wOf(l), 0),
-        k = (viewW - settings.gap * (game.lanes.length - 1) - 4) / tot;
-      for (const p of ['ww', 'bw', 'sw']) settings[p] = Math.max(20, Math.round(settings[p] * k));
-      renderSet();
-      applyOpt('view');
-    }
-  });
+  $('sbody').addEventListener('click', onSettingsClick);
   $('tabs').addEventListener('click', e => {
     const b = e.target.closest('[data-t]');
     if (b) {
@@ -454,6 +411,62 @@ function initSettings() {
       importFiles([...e.target.files]);
       e.target.value = '';
     };
+  $('setb').onclick = () => openSet();
+  $('setx').onclick = closeSet;
+}
+/* 設定の画面のボタン: data-adj (調整のパネルをその項目で開く)、data-id と data-v (選択肢・スイッチ)、
+   data-act (調整・評価の送信・ファイルの読み込み・手持ちの譜面を消す・見た目を初期値に・幅を画面に合わせる) */
+function onSettingsClick(e) {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const id = b.dataset.id,
+    act = b.dataset.act;
+  if (b.dataset.adj) {
+    openAdj(+b.dataset.adj);
+    return;
+  }
+  if (act == 'adj') {
+    openAdj(0);
+    return;
+  }
+  if (act == 'rsend') {
+    sendRates().then(() => renderSet());
+    return;
+  }
+  if (id) {
+    const o = id == 'skin' ? SKIN_OPT : OPTS.find(x => x.id == id);
+    settings[id] = o.tog ? !settings[id] : b.dataset.v;
+    if (id == 'skin') {
+      settings.skinPicked = true;
+      applySkin();
+    }
+    sfx('tap');
+    renderSet();
+    applyOpt(id);
+    return;
+  }
+  if (act == 'fi') $('fi').click();
+  else if (act == 'fd') $('fd').click();
+  else if (act == 'clr') {
+    clearImported();
+    if (!charts.some(c => c.key == settings.sel)) settings.sel = charts[0]?.key || '';
+    renderMenu();
+    renderSet();
+    attract();
+  } else if (act == 'reset') {
+    Object.assign(settings, VIEW);
+    renderSet();
+    applyOpt('view');
+  } else if (act == 'fit') {
+    const tot = game.lanes.reduce((s, l) => s + wOf(l), 0),
+      k = (viewW - settings.gap * (game.lanes.length - 1) - 4) / tot;
+    for (const p of ['ww', 'bw', 'sw']) settings[p] = Math.max(20, Math.round(settings[p] * k));
+    renderSet();
+    applyOpt('view');
+  }
+}
+// 画面を見ながら調整する浮きパネル: 値のボタン・スライダー (触っている間は薄く)・−/＋ (押し続けると連続)、項目の移動、置き場所、初期値、完了
+function initAdjustPanel() {
   $('actl').addEventListener('click', e => {
     const b = e.target.closest('[data-v]');
     if (!b) return;
@@ -510,8 +523,9 @@ function initSettings() {
     setAdj(id == 'hs' ? 2 : VIEW[id]);
   };
   $('aok').onclick = closeAdj;
-  $('setb').onclick = () => openSet();
-  $('setx').onclick = closeSet;
+}
+// 起動したときの遊び方と、遊び方の画面
+function initHelpScreens() {
   $('intro').addEventListener('click', e => {
     e.stopPropagation();
     closeIntro();
@@ -527,9 +541,6 @@ function initSettings() {
     for (const t of $('htabs').children) t.setAttribute('aria-selected', t == b);
     for (const d of $('help').querySelectorAll('[data-hp]')) d.hidden = d.dataset.hp != b.dataset.ht;
   });
-  addEventListener('dragover', e => e.preventDefault());
-  addEventListener('drop', e => {
-    e.preventDefault();
-    if (game.mode == 'menu' && e.dataTransfer.files.length) importFiles([...e.dataTransfer.files]);
-  });
 }
+// 譜面のファイルを画面に落とすと読み込む (選曲画面のときだけ)
+function initFileDrop() {}
