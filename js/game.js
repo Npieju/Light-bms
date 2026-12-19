@@ -337,33 +337,48 @@ function tick() {
     else finish();
   }
 }
+// 曲の終わり (または途中で終了): 結果を数え、自己ベストを残し、結果画面を出す
 function finish() {
   const c = game.ch,
-    n = game.notes.length,
-    demo = game.mode == 'auto';
+    demo = game.mode == 'auto',
+    r = resultOf();
   hush();
-  const rate = n ? game.ex / (n * 2) : 0,
-    lv = ['F', 'E', 'D', 'C', 'B', 'A', 'AA', 'AAA'][Math.max(0, Math.min(7, Math.floor(rate * 9) - 1))];
-  const fc = !game.failed && game.cnt[3] + game.cnt[4] == 0 && game.cnt.reduce((a, b) => a + b, 0) == n;
-  const clear = !game.failed && (game.gt.hard ? game.gauge > 0 : game.gauge >= game.gt.clear);
-  const lamp = fc ? 7 : clear ? game.gt.lamp : 1;
-  let nb = false;
-  if (!demo) {
-    const b = bests[c.key] || {ex: 0, lamp: 0};
-    if (game.ex > b.ex || lamp > b.lamp) {
-      bests[c.key] = {ex: Math.max(game.ex, b.ex), lamp: Math.max(lamp, b.lamp)};
-      nb = game.ex > b.ex;
-      store.set('best3', bests);
-    }
-  }
+  const nb = !demo && saveBest(c.key, game.ex, r.lamp);
   game.mode = 'result';
+  showResult(c, r, demo);
+  showRate('rate', c);
+  $('hud').hidden = true;
+  $('res').hidden = false;
+  bgmUpdate();
+  revealResult(r, demo, nb);
+}
+/* 結果の数字: n (ノーツ数)、rate (EX スコアの割合)、grade (F〜AAA)、
+   fc (BAD・POOR なしで全部を叩いた)、clear (ゲージの条件を満たした)、lamp (記録のランプ: 7 = フルコンボ、1 = 失敗) */
+function resultOf() {
+  const n = game.notes.length,
+    rate = n ? game.ex / (n * 2) : 0,
+    grade = ['F', 'E', 'D', 'C', 'B', 'A', 'AA', 'AAA'][Math.max(0, Math.min(7, Math.floor(rate * 9) - 1))],
+    fc = !game.failed && game.cnt[3] + game.cnt[4] == 0 && game.cnt.reduce((a, b) => a + b, 0) == n,
+    clear = !game.failed && (game.gt.hard ? game.gauge > 0 : game.gauge >= game.gt.clear),
+    lamp = fc ? 7 : clear ? game.gt.lamp : 1;
+  return {n, rate, grade, fc, clear, lamp};
+}
+// 自己ベスト (スコアとランプはそれぞれの最高) を保存する。スコアを更新したら true
+function saveBest(key, ex, lamp) {
+  const b = bests[key] || {ex: 0, lamp: 0};
+  if (ex <= b.ex && lamp <= b.lamp) return false;
+  bests[key] = {ex: Math.max(ex, b.ex), lamp: Math.max(lamp, b.lamp)};
+  store.set('best3', bests);
+  return ex > b.ex;
+}
+// 結果画面の文字: 曲名、ランク (楽譜スキンは割合)、ランプ、スコア、判定の内訳、最大コンボなど
+function showResult(c, {n, rate, grade, lamp}, demo) {
   $('rt').textContent = `${c.H.title} ${subOf(c)}${demo ? `（${vocab.t.autoJ}）` : ''}`;
-  $('rk').textContent = vocab.grade ? lv : (rate * 100).toFixed(1) + '%';
+  $('rk').textContent = vocab.grade ? grade : (rate * 100).toFixed(1) + '%';
   $('rl').textContent = vocab.r.en ? '' : vocab.lamp[lamp] + (game.failed ? '（途中で終了）' : '');
   $('rs').textContent = game.ex;
   $('rr').textContent =
     `${vocab.r.en ? 'SCORE' : vocab.t.ex} / ${n * 2}` + (vocab.grade ? `（${(rate * 100).toFixed(1)}%）` : '');
-  $('rn').hidden = !nb;
   $('bars').innerHTML = vocab.judge
     .map(
       (x, i) =>
@@ -372,11 +387,11 @@ function finish() {
     .join('');
   $('mc').innerHTML =
     `最大コンボ <b>${game.max}</b> / ${n}　${vocab.fast} <b>${game.fast}</b>　${vocab.slow} <b>${game.slow}</b>　${settings.gauge == 'normal' ? '' : `${vocab.gauge[settings.gauge]} <b>${Math.floor(game.gauge)}%</b>`}${settings.rand != 'off' ? '　' + vocab.rand[settings.rand] : ''}`;
-  showRate('rate', c);
-  $('hud').hidden = true;
-  $('res').hidden = false;
-  bgmUpdate();
-  // クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)
+}
+let stampTimer = 0;
+/* クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)。
+   自己ベストの印 (#rn) も、はんこと一緒に出す */
+function revealResult({rate, fc, clear}, demo, nb) {
   const kind = demo ? 'demo' : fc ? 'fc' : clear ? 'ok' : 'ng',
     rs = $('res'),
     stp = $('rstamp'),
@@ -389,35 +404,38 @@ function finish() {
   stp.className = 'stamp ' + kind;
   stp.hidden = true;
   $('rn').hidden = true;
-  const rkT = $('rk').textContent,
-    rsT = game.ex;
-  if (!still) {
-    const t0 = performance.now(),
-      D = 900,
-      ease = x => 1 - Math.pow(1 - x, 3);
-    const step = () => {
-      if (rs.hidden) return;
-      const e = ease(Math.min(1, (performance.now() - t0) / D));
-      if (!vocab.grade) $('rk').textContent = (rate * 100 * e).toFixed(1) + '%';
-      $('rs').textContent = Math.round(rsT * e);
-      if (e < 1) requestAnimationFrame(step);
-      else {
-        $('rk').textContent = rkT;
-        $('rs').textContent = rsT;
-      }
-    };
-    step();
-  }
-  clearTimeout(finish.tm);
-  finish.tm = setTimeout(
+  if (!still) countUp(rate);
+  clearTimeout(stampTimer);
+  stampTimer = setTimeout(
     () => {
       if (rs.hidden || game.mode != 'result') return;
       stp.hidden = demo;
-      void stp.offsetWidth;
+      void stp.offsetWidth; // はんこのアニメーションを最初から
       if (!still) stp.classList.add('in');
       if (!demo) sfx('stamp', kind);
       $('rn').hidden = !nb;
     },
     still ? 0 : 950,
   );
+}
+// スコア (楽譜スキンでは割合も) を 0 から 0.9 秒で数え上げる
+function countUp(rate) {
+  const rs = $('res'),
+    rkT = $('rk').textContent,
+    rsT = game.ex,
+    t0 = performance.now(),
+    D = 900,
+    ease = x => 1 - Math.pow(1 - x, 3);
+  const step = () => {
+    if (rs.hidden) return;
+    const e = ease(Math.min(1, (performance.now() - t0) / D));
+    if (!vocab.grade) $('rk').textContent = (rate * 100 * e).toFixed(1) + '%';
+    $('rs').textContent = Math.round(rsT * e);
+    if (e < 1) requestAnimationFrame(step);
+    else {
+      $('rk').textContent = rkT;
+      $('rs').textContent = rsT;
+    }
+  };
+  step();
 }

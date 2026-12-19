@@ -402,7 +402,7 @@ function groupsOf() {
     }
   return groups;
 }
-// 譜面の数字 (ノーツ数・長さ・密度など) は初回だけ数えて覚えておく
+// 一覧の下の出典と、手持ちの譜面を読み込むボタン
 const credH = () =>
   `<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${vocab.t.myFiles}を読み込む</button></p>`;
 let curSongs = [];
@@ -428,7 +428,51 @@ function select(c, keepDp) {
   attract();
 }
 let lastSelKey = '';
+/* 選曲画面を描き直す。scroll: 選んだ行が見えるようにスクロールする。
+   上から: キー数の絞り込み → フォルダ → (絞り込みで消えた譜面の付け替え) → 下段のオプション → 曲の一覧 → 広い画面の左の情報 */
 function renderMenu(scroll) {
+  renderKeyFilter();
+  renderFolders();
+  const groups = groupsOf(),
+    sel = keepSelVisible(groups);
+  $('play').disabled = $('autob').disabled = !sel;
+  $('o-rand').textContent = vocab.rand[settings.rand];
+  $('o-gauge').textContent = vocab.gauge[settings.gauge];
+  $('o-hs').innerHTML = `${settings.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
+  if (!sel) {
+    renderNoSongs();
+    placeCanvas();
+    return;
+  }
+  $('dt').hidden = false;
+  const g = groups.find(x => x.songs.some(s => s.charts.includes(sel))) || groups[0];
+  curSongs = g.songs;
+  $('foldn').textContent = foldName(settings.folder);
+  const cols = [...new Set(g.songs.flatMap(s => s.charts.map(dOf)))].sort((a, b) => a - b), // 難易度の列
+    sd = dOf(sel);
+  // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
+  if (settings.sd >= 0 && !cols.includes(settings.sd)) {
+    settings.sd = -1;
+    saveS();
+  }
+  renderListHead(g, cols, sd);
+  const row = renderSongRows(g, cols, sel, scroll);
+  // 選んだ譜面が変わったときだけ、行と左の情報を動かす (オプションを変えただけでは動かさない)
+  if (sel.key != lastSelKey) {
+    if (row) row.classList.add('in');
+    const dt = $('dt');
+    dt.classList.remove('chg');
+    void dt.offsetWidth; // アニメーションを最初からやり直す
+    dt.classList.add('chg');
+  }
+  lastSelKey = sel.key;
+  renderDetail(g, sel, sd);
+  $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
+  $('plv').textContent = lvN(sel);
+  placeCanvas();
+}
+// キー数の絞り込みのボタン (収録されているキー数が 2 種類以上のときだけ)
+function renderKeyFilter() {
   const kl = [...new Set(charts.map(c => c.keys))].sort((a, b) => b - a);
   if (settings.kf != 'all' && !kl.includes(settings.kf)) settings.kf = 'all';
   $('kf').hidden = kl.length < 2;
@@ -439,6 +483,9 @@ function renderMenu(scroll) {
       .map(k => `<button data-kf="${k}" aria-pressed="${settings.kf == k}" aria-label="${k}KEY">${k}</button>`)
       .join('') +
     '</div>';
+}
+// フォルダの選択肢。選んでいたフォルダが無くなっていたら A-I (なければ最初のフォルダ) に
+function renderFolders() {
   const fl = foldList();
   if (fl.length && !fl.some(f => f[0] == settings.folder)) {
     settings.folder = (fl.find(f => f[0] == 'A-I') || fl[0])[0];
@@ -446,15 +493,15 @@ function renderMenu(scroll) {
   }
   $('folds').innerHTML = fl
     .map(
-      ([id, k]) =>
-        `<option value="${esc(id)}"${id == settings.folder ? ' selected' : ''}>${esc(foldName(id))}</option>`,
+      ([id]) => `<option value="${esc(id)}"${id == settings.folder ? ' selected' : ''}>${esc(foldName(id))}</option>`,
     )
     .join('');
   $('folds').disabled = fl.length < 2;
   $('fold').classList.toggle('dis', fl.length < 2);
-  const groups = groupsOf();
+}
+// 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す。選んでいる譜面を返す
+function keepSelVisible(groups) {
   let sel = cur();
-  // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す
   if (sel && (!inKf(sel) || !inFold(sel))) {
     const s = groups.flatMap(g => g.songs).find(s => s.t == sel.H.title && s.a == sel.H.artist) || groups[0]?.songs[0];
     sel = s ? nearest(s, settings.dp) : null;
@@ -464,31 +511,19 @@ function renderMenu(scroll) {
       attract();
     }
   }
-  $('play').disabled = $('autob').disabled = !sel;
-  $('o-rand').textContent = vocab.rand[settings.rand];
-  $('o-gauge').textContent = vocab.gauge[settings.gauge];
-  $('o-hs').innerHTML = `${settings.hs.toFixed(2)}<small>${vis().toFixed(2)}s</small>`;
-  if (!sel) {
-    $('songs').innerHTML = `<p class="msg">${esc(loadMsg || '譜面を読み込み中…')}</p>` + credH();
-    $('cnt').textContent = '';
-    $('colh').innerHTML = '';
-    $('dt').hidden = true;
-    $('foldn').textContent = '—';
-    $('pdn').textContent = $('plv').textContent = '';
-    placeCanvas();
-    return;
-  }
-  $('dt').hidden = false;
-  const g = groups.find(x => x.songs.some(s => s.charts.includes(sel))) || groups[0];
-  curSongs = g.songs;
-  $('foldn').textContent = foldName(settings.folder);
-  const cols = [...new Set(g.songs.flatMap(s => s.charts.map(dOf)))].sort((a, b) => a - b),
-    sd = dOf(sel);
-  // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
-  if (settings.sd >= 0 && !cols.includes(settings.sd)) {
-    settings.sd = -1;
-    saveS();
-  }
+  return sel;
+}
+// 選べる譜面がないとき (読み込み中・絞り込みで 0 曲)
+function renderNoSongs() {
+  $('songs').innerHTML = `<p class="msg">${esc(loadMsg || '譜面を読み込み中…')}</p>` + credH();
+  $('cnt').textContent = '';
+  $('colh').innerHTML = '';
+  $('dt').hidden = true;
+  $('foldn').textContent = '—';
+  $('pdn').textContent = $('plv').textContent = '';
+}
+// 一覧の見出し: 曲数と並び順 (押すと並びを切り替える)、難易度の列 (押すとその難易度のレベル順)
+function renderListHead(g, cols, sd) {
   const arw = settings.sdir > 0 ? '↑' : '↓';
   $('cnt').disabled = false;
   $('cnt').innerHTML =
@@ -508,57 +543,53 @@ function renderMenu(scroll) {
         `<button class="hc${d == sd ? ' on' : ''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${diffs[d].r}（レベル順に並べる）" aria-pressed="${d == sd}">${diffs[d].s}${settings.sd == d ? `<small aria-hidden="true">${arw}</small>` : ''}</button>`,
     )
     .join('');
+}
+// 曲の一覧。選んでいる行を返す
+function renderSongRows(g, cols, sel, scroll) {
   const focused = $('songs').contains(document.activeElement);
-  $('songs').innerHTML =
-    g.songs
-      .map(s => {
-        const on = s.charts.includes(sel),
-          rc = on ? sel : nearest(s, settings.dp),
-          b = bestOf(rc),
-          lamp = b ? b.lamp : 0,
-          by = {};
-        for (const c of s.charts) {
-          const d = dOf(c);
-          if (!by[d] || c == rc || (by[d] != rc && kPref(c) > kPref(by[d]))) by[d] = c;
-        }
-        let h = `<div class="sr${on ? ' on' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
-        if (on) {
-          const st = stats(rc);
-          h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
-        }
-        h += `</span><span class="lm" style="color:${LCOL[lamp]}">${vocab.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${vocab.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
-        return (
-          h +
-          cols
-            .map(d => {
-              const c = by[d];
-              return c
-                ? `<button class="cl${c == rc ? ' a' : ''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${diffs[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`
-                : '<span class="cl x" aria-hidden="true">–</span>';
-            })
-            .join('') +
-          '</div>' +
-          (on && DEV ? '<div class="rate sm" id="srate" hidden></div>' : '')
-        );
-      })
-      .join('') + credH();
+  $('songs').innerHTML = g.songs.map(s => songRowHTML(s, cols, sel)).join('') + credH();
   showRate('srate', sel);
   const row = $('songs').querySelector('.sr.on');
   if (row) {
     if (scroll) row.scrollIntoView({block: 'nearest'});
     if (focused) row.querySelector('.rm').focus({preventScroll: true});
   }
-  // 選んだ譜面が変わったときだけ、行と左の情報を動かす (オプションを変えただけでは動かさない)
-  const chg = sel.key != lastSelKey;
-  lastSelKey = sel.key;
-  if (chg) {
-    if (row) row.classList.add('in');
-    const dt = $('dt');
-    dt.classList.remove('chg');
-    void dt.offsetWidth;
-    dt.classList.add('chg');
+  return row;
+}
+/* 1 曲の行: ランプ、曲名 (選んでいる行は記録と譜面の数字も)、難易度の列ごとの譜面。
+   行が表す譜面 rc は、選んでいる行なら選んでいる譜面、ほかの行は今の難易度にいちばん近い譜面 */
+function songRowHTML(s, cols, sel) {
+  const on = s.charts.includes(sel),
+    rc = on ? sel : nearest(s, settings.dp),
+    b = bestOf(rc),
+    lamp = b ? b.lamp : 0,
+    by = {}; // 難易度の列 → その列に出す譜面 (同じ難易度が何鍵もあれば、rc か、好みの鍵数のもの)
+  for (const c of s.charts) {
+    const d = dOf(c);
+    if (!by[d] || c == rc || (by[d] != rc && kPref(c) > kPref(by[d]))) by[d] = c;
   }
-  // 広い画面の左側: 選んだ譜面の情報
+  let h = `<div class="sr${on ? ' on' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
+  if (on) {
+    const st = stats(rc);
+    h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
+  }
+  h += `</span><span class="lm" style="color:${LCOL[lamp]}">${vocab.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${vocab.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
+  return (
+    h +
+    cols
+      .map(d => {
+        const c = by[d];
+        return c
+          ? `<button class="cl${c == rc ? ' a' : ''}" data-k="${esc(c.key)}" style="--dc:var(--d${d})" aria-label="${diffs[d].r} ${esc(lvl(c))} ${kName(c)}"><small>${kOf(c)}</small>${lvH(c)}</button>`
+          : '<span class="cl x" aria-hidden="true">–</span>';
+      })
+      .join('') +
+    '</div>' +
+    (on && DEV ? '<div class="rate sm" id="srate" hidden></div>' : '')
+  );
+}
+// 広い画面の左側: 選んだ譜面の情報 (曲名、難易度、数字の表、同じ曲の譜面、ノーツの分布、自己ベスト)
+function renderDetail(g, sel, sd) {
   const st = stats(sel),
     b = bestOf(sel),
     lamp = b ? b.lamp : 0,
@@ -611,9 +642,6 @@ function renderMenu(scroll) {
     ]
       .map(([k, v]) => `<div><dt>${k}</dt>${v}</div>`)
       .join('');
-  $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
-  $('plv').textContent = lvN(sel);
-  placeCanvas();
 }
 // 広い画面の選曲中だけ、キャンバスを左のプレビュー枠に入れる (レーンは枠の幅に収まるよう layout が縮める)
 const wideMQ = matchMedia('(min-width:900px) and (min-aspect-ratio:1/1)');

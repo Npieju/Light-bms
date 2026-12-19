@@ -87,6 +87,143 @@ function fitTitles() {
   fitText($('dtt'), 20, 2);
 }
 
+/* キーを押したとき。いちばん手前に出ている画面がキーを受け取る:
+   起動時の遊び方 → (文字の入力中は何もしない) → 遊び方 → 結果 → 一時停止 → プレイ中の Esc → 調整のパネル → 設定 → 選曲画面 → プレイ */
+function onKeyDown(e) {
+  const playing = game.mode == 'play' || game.mode == 'auto',
+    menu = game.mode == 'menu';
+  if (!$('intro').hidden) return introKey(e);
+  if (e.target.tagName == 'INPUT' && e.target.type == 'text') return; // 名前の入力中はゲームのキーにしない
+  if (!$('help').hidden) return helpKey(e);
+  if (!$('res').hidden) return resultKey(e);
+  if (game.paused && !$('pause').hidden) return pauseKey(e);
+  if ((e.code == 'Escape' || e.code == 'KeyP') && playing) return game.paused ? resume() : pause();
+  if (menu && !$('adj').hidden) return adjustKey(e);
+  if (menu && !$('set').hidden) return settingsKey(e);
+  if (menu && !$('menu').hidden && !e.altKey && !e.ctrlKey && !e.metaKey && charts.length) return menuKey(e);
+  if (playing && !game.paused && speedKey(e)) return;
+  if (game.mode == 'play' && !game.paused) laneKey(e);
+}
+// 起動時の遊び方: どのキーでも閉じる
+function introKey(e) {
+  e.preventDefault();
+  closeIntro();
+}
+// 遊び方: Esc (H) で閉じる
+function helpKey(e) {
+  if (e.code == 'Escape' || e.code == 'KeyH') {
+    e.preventDefault();
+    closeHelp();
+  }
+}
+// 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択。鍵盤のキーで裏のボタンが押されないようにほかは止める
+function resultKey(e) {
+  const k = e.code;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (k == 'Enter' || k == 'NumpadEnter' || k == 'KeyR') $('again').click();
+  else if (k == 'Escape' || k == 'KeyQ' || k == 'Backspace') $('back').click();
+}
+// 一時停止: Esc (P) でつづける、R ではじめから、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
+function pauseKey(e) {
+  const k = e.code;
+  if (k == 'Enter' || k == 'NumpadEnter' || k == 'Tab') return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (k == 'Escape' || k == 'KeyP') resume();
+  else if (k == 'KeyR') $('retry').click();
+  else if (k == 'KeyQ') $('quit').click();
+  else if (k == 'ArrowUp' || k == 'ArrowDown') {
+    const bs = [$('resume'), $('retry'), $('quit')],
+      i = bs.indexOf(document.activeElement);
+    bs[i < 0 ? 0 : (i + (k == 'ArrowDown' ? 1 : 2)) % 3].focus();
+  }
+}
+// 画面を見ながら調整: ←→ で値、↑↓ で項目、Esc で閉じる
+function adjustKey(e) {
+  const k = e.code;
+  if (k == 'Escape') return closeAdj();
+  if (k == 'ArrowLeft' || k == 'ArrowRight') {
+    e.preventDefault();
+    const o = OPTS.find(x => x.id == ADJ[ai]),
+      d = k == 'ArrowRight' ? 1 : -1;
+    if (o.tog) setAdj(d > 0);
+    else if (o.seg) {
+      const ks = o.seg.map(x => String(x[0])),
+        i = ks.indexOf(String(settings[o.id]));
+      setAdj(ks[Math.min(ks.length - 1, Math.max(0, i + d))]);
+    } else setAdj(settings[o.id] + d * o.step);
+  } else if (k == 'ArrowUp' || k == 'ArrowDown') {
+    e.preventDefault();
+    $(k == 'ArrowDown' ? 'anext' : 'aprev').click();
+  }
+}
+// 設定: Esc (S) で閉じる。ほかのキーは設定の画面の中の移動 (setKey)
+function settingsKey(e) {
+  if (e.code == 'Escape' || (e.code == 'KeyS' && !e.repeat)) return closeSet();
+  if (setKey(e)) {
+    e.preventDefault();
+    $('set').classList.add('kbd');
+  }
+}
+/* 選曲画面: ↑↓ で曲、←→ で難易度、Enter で演奏、A でオート、
+   0 / 4 / 5 / 7 / 9 でキー数 (0 はすべて)、Q W E R で下段のオプション、S で設定、H で遊び方 */
+function menuKey(e) {
+  const k = e.code,
+    ae = document.activeElement,
+    onSel = ae && ae.matches && ae.matches('.sr.on .rm');
+  if (k == 'ArrowDown' || k == 'ArrowUp') {
+    moveSong(k == 'ArrowDown' ? 1 : -1);
+    e.preventDefault();
+  } else if (k == 'ArrowRight' || k == 'ArrowLeft') {
+    moveDiff(k == 'ArrowRight' ? 1 : -1);
+    e.preventDefault();
+  } else if ((k == 'Enter' || k == 'NumpadEnter') && (onSel || !(ae && ae.closest && ae.closest('button,a,input')))) {
+    // ボタンなどにフォーカスがあるときの Enter は、そのボタンのもの (選んでいる曲の行は除く)
+    e.preventDefault();
+    start('play');
+  } else if (k == 'KeyA' && !e.repeat) start('auto');
+  else if (/^(?:Digit|Numpad)[04579]$/.test(k)) {
+    const n = k.slice(-1),
+      b = $('kf').querySelector(`[data-kf="${n == '0' ? 'all' : n}"]`);
+    if (b) {
+      e.preventDefault();
+      b.click();
+    }
+  } else if (MENU_OPTS[k]) {
+    e.preventDefault();
+    if (!e.repeat) document.querySelector(`.opt[data-o="${MENU_OPTS[k]}"]`).click();
+  } else if (k == 'KeyS' && !e.repeat) {
+    e.preventDefault();
+    openSet();
+  } else if (k == 'KeyH' && !e.repeat) {
+    e.preventDefault();
+    openHelp();
+  }
+}
+const MENU_OPTS = {KeyQ: 'rand', KeyW: 'gauge', KeyE: 'hs', KeyR: 'set'}; // 選曲画面の下段のオプション
+// プレイ中: ↑↓ で流れる速さ (HS)、←→ で SUDDEN+。押したら true
+function speedKey(e) {
+  const n = SPEED_KEYS[e.code];
+  if (!n) return false;
+  nudge(...n);
+  e.preventDefault();
+  return true;
+}
+const SPEED_KEYS = {
+  ArrowUp: ['hs', 0.25, 0.5, 10],
+  ArrowDown: ['hs', -0.25, 0.5, 10],
+  ArrowRight: ['sud', 5, 0, 80],
+  ArrowLeft: ['sud', -5, 0, 80],
+};
+// プレイ中: 鍵盤のキー
+function laneKey(e) {
+  const l = keyLane(e);
+  if (l == null) return;
+  e.preventDefault();
+  if (!e.repeat) press(l, tapTime(e));
+}
+
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initInput() {
   canvas.addEventListener('pointerdown', e => {
@@ -98,165 +235,7 @@ function initInput() {
     press(l, tapTime(e));
   });
   for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, up);
-  addEventListener('keydown', e => {
-    if (!$('intro').hidden) {
-      e.preventDefault();
-      closeIntro();
-      return;
-    }
-    if (e.target.tagName == 'INPUT' && e.target.type == 'text') return; // 名前の入力中はゲームのキーにしない
-    if (!$('help').hidden) {
-      if (e.code == 'Escape' || e.code == 'KeyH') {
-        e.preventDefault();
-        closeHelp();
-      }
-      return;
-    }
-    // 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択。鍵盤のキーで裏のボタンが押されないようにほかは止める
-    if (!$('res').hidden) {
-      const k = e.code;
-      e.preventDefault();
-      if (e.repeat) return;
-      if (k == 'Enter' || k == 'NumpadEnter' || k == 'KeyR') $('again').click();
-      else if (k == 'Escape' || k == 'KeyQ' || k == 'Backspace') $('back').click();
-      return;
-    }
-    // 一時停止: Esc (P) でつづける、R ではじめから、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
-    if (game.paused && !$('pause').hidden) {
-      const k = e.code;
-      if (k == 'Enter' || k == 'NumpadEnter' || k == 'Tab') return;
-      e.preventDefault();
-      if (e.repeat) return;
-      if (k == 'Escape' || k == 'KeyP') resume();
-      else if (k == 'KeyR') $('retry').click();
-      else if (k == 'KeyQ') $('quit').click();
-      else if (k == 'ArrowUp' || k == 'ArrowDown') {
-        const bs = [$('resume'), $('retry'), $('quit')],
-          i = bs.indexOf(document.activeElement);
-        bs[i < 0 ? 0 : (i + (k == 'ArrowDown' ? 1 : 2)) % 3].focus();
-      }
-      return;
-    }
-    if ((e.code == 'Escape' || e.code == 'KeyP') && (game.mode == 'play' || game.mode == 'auto')) {
-      game.paused ? resume() : pause();
-      return;
-    }
-    if (game.mode == 'menu' && e.code == 'Escape' && !$('adj').hidden) {
-      closeAdj();
-      return;
-    }
-    // 画面を見ながら調整: ←→ で値、↑↓ で項目
-    if (game.mode == 'menu' && !$('adj').hidden) {
-      const k = e.code,
-        o = OPTS.find(x => x.id == ADJ[ai]);
-      if (k == 'ArrowLeft' || k == 'ArrowRight') {
-        e.preventDefault();
-        const d = k == 'ArrowRight' ? 1 : -1;
-        if (o.tog) setAdj(d > 0);
-        else if (o.seg) {
-          const ks = o.seg.map(x => String(x[0])),
-            i = ks.indexOf(String(settings[o.id]));
-          setAdj(ks[Math.min(ks.length - 1, Math.max(0, i + d))]);
-        } else setAdj(settings[o.id] + d * o.step);
-        return;
-      }
-      if (k == 'ArrowUp' || k == 'ArrowDown') {
-        e.preventDefault();
-        $(k == 'ArrowDown' ? 'anext' : 'aprev').click();
-        return;
-      }
-      return;
-    }
-    if (game.mode == 'menu' && (e.code == 'Escape' || (e.code == 'KeyS' && !e.repeat)) && !$('set').hidden) {
-      closeSet();
-      return;
-    }
-    if (game.mode == 'menu' && !$('set').hidden) {
-      if (setKey(e)) {
-        e.preventDefault();
-        $('set').classList.add('kbd');
-      }
-      return;
-    }
-    // 選曲画面: ↑↓ で曲、←→ で難易度、Enter で演奏、A でオート
-    if (game.mode == 'menu' && !$('menu').hidden && !e.altKey && !e.ctrlKey && !e.metaKey && charts.length) {
-      const k = e.code,
-        ae = document.activeElement,
-        onSel = ae && ae.matches && ae.matches('.sr.on .rm');
-      if (k == 'ArrowDown' || k == 'ArrowUp') {
-        moveSong(k == 'ArrowDown' ? 1 : -1);
-        e.preventDefault();
-        return;
-      }
-      if (k == 'ArrowRight' || k == 'ArrowLeft') {
-        moveDiff(k == 'ArrowRight' ? 1 : -1);
-        e.preventDefault();
-        return;
-      }
-      if ((k == 'Enter' || k == 'NumpadEnter') && (onSel || !(ae && ae.closest && ae.closest('button,a,input')))) {
-        e.preventDefault();
-        start('play');
-        return;
-      }
-      if (k == 'KeyA' && !e.repeat) {
-        start('auto');
-        return;
-      }
-      // 0 / 4 / 5 / 7 / 9 でキー数 (0 はすべて)、Q W E R で下段のオプション、S で設定、H で遊び方
-      const dg = /^(?:Digit|Numpad)([04579])$/.exec(k);
-      if (dg) {
-        const b = $('kf').querySelector(`[data-kf="${dg[1] == '0' ? 'all' : dg[1]}"]`);
-        if (b) {
-          e.preventDefault();
-          b.click();
-        }
-        return;
-      }
-      const po = {KeyQ: 'rand', KeyW: 'gauge', KeyE: 'hs', KeyR: 'set'}[k];
-      if (po) {
-        e.preventDefault();
-        if (!e.repeat) document.querySelector(`.opt[data-o="${po}"]`).click();
-        return;
-      }
-      if (k == 'KeyS' && !e.repeat) {
-        e.preventDefault();
-        openSet();
-        return;
-      }
-      if (k == 'KeyH' && !e.repeat) {
-        e.preventDefault();
-        openHelp();
-        return;
-      }
-    }
-    if ((game.mode == 'play' || game.mode == 'auto') && !game.paused) {
-      if (e.code == 'ArrowUp') {
-        nudge('hs', 0.25, 0.5, 10);
-        e.preventDefault();
-        return;
-      }
-      if (e.code == 'ArrowDown') {
-        nudge('hs', -0.25, 0.5, 10);
-        e.preventDefault();
-        return;
-      }
-      if (e.code == 'ArrowRight') {
-        nudge('sud', 5, 0, 80);
-        e.preventDefault();
-        return;
-      }
-      if (e.code == 'ArrowLeft') {
-        nudge('sud', -5, 0, 80);
-        e.preventDefault();
-        return;
-      }
-    }
-    if (game.mode != 'play' || game.paused) return;
-    const l = keyLane(e);
-    if (l == null) return;
-    e.preventDefault();
-    if (!e.repeat) press(l, tapTime(e));
-  });
+  addEventListener('keydown', onKeyDown);
   addEventListener('keyup', e => {
     const l = keyLane(e);
     if (l != null && game.mode == 'play') release(l, tapTime(e));
