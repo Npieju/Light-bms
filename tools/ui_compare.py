@@ -12,7 +12,6 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-a, b = Path(sys.argv[1]), Path(sys.argv[2])
 NUM = re.compile(r'-?\d+(?:\.\d+)?(?:e-?\d+)?')
 
 
@@ -25,52 +24,59 @@ def same_value(u, v):
         return False
     return all(abs(float(x) - float(y)) <= 0.05 for x, y in zip(NUM.findall(u), NUM.findall(v)))
 
-bad = 0
 
-for f in sorted(a.glob('*.png')):
-    if f.name.endswith('.nocompare.png') or f.name.startswith('差分_'):
-        continue
-    g = b / f.name
-    if not g.exists():
-        print(f'{f.name}: 後の写真がない')
-        bad += 1
-        continue
-    x, y = Image.open(f).convert('RGB'), Image.open(g).convert('RGB')
-    if x.size != y.size:
-        print(f'{f.name}: 大きさが違う {x.size} → {y.size}')
-        bad += 1
-        continue
-    d = ImageChops.difference(x, y)
-    box = d.getbbox()
-    mask = d.convert('L').point(lambda v: 255 if v > 24 else 0)  # 少しの違い (24/255 以下) は数えない
-    n = mask.histogram()[255] if box else 0
-    if n > 10:  # 10 画素以下は文字の縁や進み具合の線の揺れ (細かい違いは計算済みスタイルの比較で拾う)
-        bad += 1
-        print(f'{f.name}: {n} 画素が違う (範囲 {box})')
-        mask.save(b / f'差分_{f.name}')
+def main():
+    a, b = Path(sys.argv[1]), Path(sys.argv[2])
+    bad = 0
 
-for f in sorted(a.glob('*.styles.json.gz')):
-    g = b / f.name
-    scene = f.name.replace('.styles.json.gz', '')
-    if not g.exists():
-        print(f'{scene}: 後のスタイルがない')
-        bad += 1
-        continue
-    x, y = json.loads(gzip.open(f).read()), json.loads(gzip.open(g).read())
-    diffs = []
-    for el in sorted(set(x) | set(y)):
-        if el not in x or el not in y:
-            diffs.append(f'  {el}: {"後に無い" if el not in y else "前に無い"}')
+    for f in sorted(a.glob('*.png')):
+        if f.name.endswith('.nocompare.png') or f.name.startswith('差分_'):
             continue
-        for prop in sorted(set(x[el]) | set(y[el])):
-            if not same_value(x[el].get(prop), y[el].get(prop)):
-                diffs.append(f'  {el} {prop}: {x[el].get(prop)!r} → {y[el].get(prop)!r}')
-    if diffs:
-        bad += 1
-        print(f'{scene}: スタイルの違い {len(diffs)} 件')
-        print('\n'.join(diffs[:12]) + ('\n  …' if len(diffs) > 12 else ''))
+        g = b / f.name
+        if not g.exists():
+            print(f'{f.name}: 後の写真がない')
+            bad += 1
+            continue
+        x, y = Image.open(f).convert('RGB'), Image.open(g).convert('RGB')
+        if x.size != y.size:
+            print(f'{f.name}: 大きさが違う {x.size} → {y.size}')
+            bad += 1
+            continue
+        d = ImageChops.difference(x, y)
+        box = d.getbbox()
+        mask = d.convert('L').point(lambda v: 255 if v > 24 else 0)  # 少しの違い (24/255 以下) は数えない
+        n = mask.histogram()[255] if box else 0
+        if n > 10:  # 10 画素以下は文字の縁や進み具合の線の揺れ (細かい違いは計算済みスタイルの比較で拾う)
+            bad += 1
+            print(f'{f.name}: {n} 画素が違う (範囲 {box})')
+            mask.save(b / f'差分_{f.name}')
 
-n_png = len([f for f in a.glob('*.png') if not f.name.endswith('.nocompare.png') and not f.name.startswith('差分_')])
-n_sty = len(list(a.glob('*.styles.json.gz')))
-print(f'写真 {n_png} 枚・スタイル {n_sty} 場面を比べた:', '全部同じ' if not bad else f'{bad} 件違う')
-sys.exit(1 if bad else 0)
+    for f in sorted(a.glob('*.styles.json.gz')):
+        g = b / f.name
+        scene = f.name.replace('.styles.json.gz', '')
+        if not g.exists():
+            print(f'{scene}: 後のスタイルがない')
+            bad += 1
+            continue
+        x, y = json.loads(gzip.open(f).read()), json.loads(gzip.open(g).read())
+        diffs = []
+        for el in sorted(set(x) | set(y)):
+            if el not in x or el not in y:
+                diffs.append(f'  {el}: {"後に無い" if el not in y else "前に無い"}')
+                continue
+            for prop in sorted(set(x[el]) | set(y[el])):
+                if not same_value(x[el].get(prop), y[el].get(prop)):
+                    diffs.append(f'  {el} {prop}: {x[el].get(prop)!r} → {y[el].get(prop)!r}')
+        if diffs:
+            bad += 1
+            print(f'{scene}: スタイルの違い {len(diffs)} 件')
+            print('\n'.join(diffs[:12]) + ('\n  …' if len(diffs) > 12 else ''))
+
+    n_png = len([f for f in a.glob('*.png') if not f.name.endswith('.nocompare.png') and not f.name.startswith('差分_')])
+    n_sty = len(list(a.glob('*.styles.json.gz')))
+    print(f'写真 {n_png} 枚・スタイル {n_sty} 場面を比べた:', '全部同じ' if not bad else f'{bad} 件違う')
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

@@ -51,7 +51,7 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 | 楽譜 → MIDI | `python3 tools/render_ly.py` | LilyPond 2.24 |
 | 譜面・フォルダ・目録 | `python3 tools/gen_charts.py --songs 曲id …`（全曲は `--all --jobs 4`） | `pip install mido pykakasi`、Node.js |
 | ピアノのキー音 | `python3 tools/make_samples.py <Salamander の mp3 のフォルダ>` | ffmpeg |
-| ピアノ以外のキー音 | `python3 tools/make_gm_samples.py [sf2]` | fluidsynth、FluidR3_GM.sf2 |
+| ピアノ以外のキー音 | `python3 tools/make_gm_samples.py [--sf2 サウンドフォント]` | fluidsynth、FluidR3_GM.sf2 |
 | 選曲画面の BGM | `python3 tools/make_bgm.py` | |
 | 評価の集計と隔離 | `python3 tools/ratings.py [--apply]` | |
 
@@ -65,7 +65,9 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 | `bms/<曲id>/` | 譜面（標準的な BMS。Shift_JIS） |
 | `bms/keys/<楽器>/` | キー音（FLAC。全曲で共通。譜面の `#WAV` は `../keys/…` の相対パス） |
 | `data/` | ゲームが読むデータ：目録 `catalog.json`、フォルダ分け `folders.json`、譜面の一覧 `index.json`、選曲画面の BGM `bgm.json` |
-| `tools/midi_songs.py` | 曲の定義（使う区間・テンポ・パートの役割と楽器）と演奏の表情付け |
+| `tools/songs.py` | 収録曲の定義（使う区間・テンポ・パートの役割と楽器） |
+| `tools/midi_songs.py` | MIDI から曲を組み立て、演奏の表情を付ける |
+| `tools/keysounds.py` | キー音の名前の付け方、強さと長さの段 |
 | `tools/fame.json` | 曲の有名さ・楽器の分類・隔離の理由 |
 | `tools/ly/` | 元の楽譜（Mutopia の LilyPond ソース） |
 | `img/`、`tools/make_paper.py`、`tools/make_icons.js` | スキンの紙のテクスチャ、アイコンと共有用の画像 |

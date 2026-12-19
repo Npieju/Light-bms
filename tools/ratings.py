@@ -8,10 +8,14 @@
 決め方 (票が MIN_VOTES 以上の曲だけ): garbage が票の半分以上なら隔離する (一度隔離した曲は戻さない)
 --api を省くと js/config.js の RATE_API_DEFAULT (ゲームと同じ URL) を使う。
 """
-import argparse, json, subprocess, sys, urllib.request
-from pathlib import Path
+import argparse
+import json
+import subprocess
+import sys
+import urllib.request
 
-ROOT = Path(__file__).resolve().parent.parent
+from paths import DATA, ROOT
+
 MIN_VOTES = 3
 
 
@@ -30,7 +34,7 @@ def main():
     fame_p = ROOT / 'tools' / 'fame.json'
     fame = json.loads(fame_p.read_text())
     titles = {}
-    for e in json.loads((ROOT / 'data' / 'catalog.json').read_text()):
+    for e in json.loads((DATA / 'catalog.json').read_text()):
         titles.setdefault(e['song'], e['H']['title'])
     rows, quar = [], []
     for sid, c in summary.items():

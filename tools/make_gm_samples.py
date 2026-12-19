@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""tools/samples.txt のうちピアノ以外のキー音 (vn/st/vc/og/gt など + MIDI番号 + 長さ a〜d) を
+"""tools/samples.txt のうちピアノ以外のキー音 (名前の決まりは keysounds.py) を
 GM サウンドフォントで鳴らして作る。要 fluidsynth と FluidR3_GM.sf2 (MIT ライセンス)。
-使い方: python3 tools/make_gm_samples.py [sf2 のパス]
+使い方: python3 tools/make_gm_samples.py [--sf2 サウンドフォント] [--out-dir 書き出す先 (既定 bms/keys)]
 
 全部の音を 1 本の MIDI に並べてまとめて鳴らし、音ごとに切り出す。
 """
-import re, subprocess, sys, tempfile, wave
+import argparse
+import subprocess
+import tempfile
+import wave
 from pathlib import Path
 
 import mido
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent.parent
-from paths import key_path  # キー音の置き場所 (bms/keys/<楽器>/)
-SF2 = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/sounds/sf2/FluidR3_GM.sf2'
+from keysounds import GM_LENGTHS, parse  # キー音の決まり
+from paths import KEYS, ROOT  # キー音の置き場所 (bms/keys/<楽器>/)
+SF2 = '/usr/share/sounds/sf2/FluidR3_GM.sf2'  # 既定のサウンドフォント (--sf2 で替えられる)
 RATE = 24000
-DUR = [0.25, 0.8, 2.4, 4.8, 0.09]  # gen_charts.py と同じ (a〜e)
 # 楽器: (GM プログラム, 音量, 余韻の秒数)。音量が None の楽器は、ほかと同じくらいの大きさ (鳴り始め 0.3 秒の
 # 実効値がこの値) になるよう自動で合わせる
 INST = {'vn': (40, 2.3, 0.35), 'st': (48, 1.0, 0.4), 'vc': (42, 2.2, 0.35), 'og': (19, 0.95, 0.2),
@@ -28,70 +30,110 @@ TARGET = 0.055
 CHANNEL = {code: (i % 15) + (1 if i % 15 >= 9 else 0) for i, code in enumerate(INST)}
 GAP = 1.5
 
-names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if re.match(r'^[a-z]{2}\d+[a-e]\d$', n)]
 VEL = [58, 84, 112]  # 強さ 0=p 1=mf 2=f (GM 音源は強さで音色も変わる)
-mid = mido.MidiFile(ticks_per_beat=480)
-tr = mido.MidiTrack()
-mid.tracks.append(tr)
-tr.append(mido.MetaMessage('set_tempo', tempo=500000))  # 1 拍 = 0.5 秒 → 960 tick/秒
-for code, ch in CHANNEL.items():
-    tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=0))
-    tr.append(mido.Message('control_change', channel=ch, control=7, value=110, time=0))
-    tr.append(mido.Message('control_change', channel=ch, control=91, value=0, time=0))
-    tr.append(mido.Message('control_change', channel=ch, control=93, value=0, time=0))
-tps = 960
-plan, t, now = [], 0.5, 0
-for n in names:
-    code, m, k, v = re.match(r'^([a-z]{2})(\d+)([a-e])(\d)$', n).groups()
-    ch, hold = CHANNEL[code], DUR['abcde'.index(k)]
-    on, off = round(t * tps), round((t + hold) * tps)
-    tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=on - now))
-    now = on
-    tr.append(mido.Message('note_on', channel=ch, note=int(m), velocity=VEL[int(v)], time=on - now))
-    tr.append(mido.Message('note_off', channel=ch, note=int(m), velocity=0, time=off - on))
-    now = off
-    # 余韻は短い音ほど短く (速いパッセージで前の音が次の音に長くかぶらないように)
-    plan.append((n, on / tps, hold + min(INST[code][2], max(0.04, hold * 0.5)), code))
-    t += hold + GAP
-with tempfile.TemporaryDirectory() as d:
-    mp, wp = Path(d) / 'all.mid', Path(d) / 'all.wav'
-    mid.save(mp)
-    subprocess.run(['fluidsynth', '-ni', '-q', '-R', '0', '-C', '0', '-g', '0.6', '-r', str(RATE),
-                    '-F', str(wp), SF2, str(mp)], check=True)
-    with wave.open(str(wp)) as w:
-        assert w.getframerate() == RATE and w.getsampwidth() == 2
-        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
-        a = a.reshape(-1, w.getnchannels()).mean(axis=1) / 32768
-rms = {}
-for n, st, ln, code in plan:
-    if n[-2] == 'e':  # 音量の基準はふつうの長さの音で測る (ごく短い音は 0.3 秒のうちに消えるので入れない)
-        continue
-    x = a[int(st * RATE): int((st + 0.3) * RATE)]
-    rms.setdefault(code, []).append(float(np.sqrt((x ** 2).mean())) + 1e-6)
-GAIN = {c: g if g is not None else TARGET / float(np.median(rms[c])) for c, (_, g, _) in INST.items() if c in rms}
-# ごく短い音 (e) は弓や息の立ち上がりの途中で切れて弱くなるので、同じ楽器のふつうの音の鳴り始めた後
-# (0.1〜0.3 秒) の大きさにそろえる (速いパッセージの音が小さく遠くならないように)
-EGAIN = {}
-for c in GAIN:
-    on = [float(np.sqrt((a[int((st + .1) * RATE):int((st + .3) * RATE)] ** 2).mean())) for n, st, ln, cd in plan if cd == c and n[-2] != 'e']
-    sh = [float(np.sqrt((a[int(st * RATE):int((st + .09) * RATE)] ** 2).mean())) + 1e-6 for n, st, ln, cd in plan if cd == c and n[-2] == 'e']
-    EGAIN[c] = min(3.0, max(1.0, float(np.median(on)) / float(np.median(sh)))) if on and sh else 1.0
-print('e gain', {c: round(g, 2) for c, g in EGAIN.items() if g > 1})
-print({c: round(g, 2) for c, g in GAIN.items()})
-peak = 0
-for n, st, ln, code in plan:
-    s = a[int(st * RATE): int((st + ln) * RATE)] * GAIN[code] * (EGAIN[code] if n[-2] == 'e' else 1)
-    # 弦やオルガンは立ち上がりが遅いので、音量が出始める手前から使う (叩いた瞬間に鳴るように)
-    head = np.convolve(np.abs(s[:int(0.4 * RATE)]), np.ones(48) / 48, 'same')
-    cut = max(0, int(np.argmax(head > 0.15 * head.max())) - int(0.006 * RATE))
-    s = s[cut:].copy()
-    fade = min(len(s), int(min(0.08, ln * 0.4) * RATE))
-    s[len(s) - fade:] *= np.linspace(1, 0, fade)
-    fi = int(0.005 * RATE)  # 切り口でプチッと鳴らないよう 5ms かけて立ち上げる
-    s[:fi] *= np.linspace(0, 1, fi) ** 2
-    peak = max(peak, float(np.abs(s).max()))
-    pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes()
-    key_path(n).parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-',
-                    '-c:a', 'flac', '-compression_level', '8', str(key_path(n))], input=pcm, check=True)
-print(len(plan), 'samples, peak', round(peak, 3))
+TPS = 960  # MIDI の 1 秒あたりの tick (1 拍 = 0.5 秒、480 tick/拍)
+
+
+def make_midi(names):
+    """全部の音を 1 本の MIDI に間をあけて並べる。返す値: (MIDI, [(名前, 鳴り始めの秒, 切り出す長さ, 楽器), …])"""
+    mid = mido.MidiFile(ticks_per_beat=480)
+    tr = mido.MidiTrack()
+    mid.tracks.append(tr)
+    tr.append(mido.MetaMessage('set_tempo', tempo=500000))  # 1 拍 = 0.5 秒 → 960 tick/秒
+    for code, ch in CHANNEL.items():
+        tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=0))
+        tr.append(mido.Message('control_change', channel=ch, control=7, value=110, time=0))
+        tr.append(mido.Message('control_change', channel=ch, control=91, value=0, time=0))
+        tr.append(mido.Message('control_change', channel=ch, control=93, value=0, time=0))
+    plan, t, now = [], 0.5, 0
+    for n in names:
+        k = parse(n)
+        code, m, v = k['inst'], k['midi'], k['layer']
+        ch, hold = CHANNEL[code], GM_LENGTHS[k['length']]
+        on, off = round(t * TPS), round((t + hold) * TPS)
+        tr.append(mido.Message('program_change', channel=ch, program=INST[code][0], time=on - now))
+        now = on
+        tr.append(mido.Message('note_on', channel=ch, note=m, velocity=VEL[v], time=on - now))
+        tr.append(mido.Message('note_off', channel=ch, note=m, velocity=0, time=off - on))
+        now = off
+        # 余韻は短い音ほど短く (速いパッセージで前の音が次の音に長くかぶらないように)
+        plan.append((n, on / TPS, hold + min(INST[code][2], max(0.04, hold * 0.5)), code))
+        t += hold + GAP
+    return mid, plan
+
+
+def render(mid, sf2):
+    """MIDI をサウンドフォントで鳴らす。返す値: モノラルの音 (-1〜1)"""
+    with tempfile.TemporaryDirectory() as d:
+        mp, wp = Path(d) / 'all.mid', Path(d) / 'all.wav'
+        mid.save(mp)
+        subprocess.run(['fluidsynth', '-ni', '-q', '-R', '0', '-C', '0', '-g', '0.6', '-r', str(RATE),
+                        '-F', str(wp), sf2, str(mp)], check=True)
+        with wave.open(str(wp)) as w:
+            assert w.getframerate() == RATE and w.getsampwidth() == 2
+            a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+            return a.reshape(-1, w.getnchannels()).mean(axis=1) / 32768
+
+
+def is_short(name):
+    return parse(name)['length'] == 'e'
+
+
+def gains(a, plan):
+    """楽器ごとの音量 (GAIN) と、ごく短い音 (e) の音量の上げ方 (EGAIN)"""
+    rms = {}
+    for n, st, ln, code in plan:
+        if is_short(n):  # 音量の基準はふつうの長さの音で測る (ごく短い音は 0.3 秒のうちに消えるので入れない)
+            continue
+        x = a[int(st * RATE): int((st + 0.3) * RATE)]
+        rms.setdefault(code, []).append(float(np.sqrt((x ** 2).mean())) + 1e-6)
+    gain = {c: g if g is not None else TARGET / float(np.median(rms[c])) for c, (_, g, _) in INST.items() if c in rms}
+    # ごく短い音 (e) は弓や息の立ち上がりの途中で切れて弱くなるので、同じ楽器のふつうの音の鳴り始めた後
+    # (0.1〜0.3 秒) の大きさにそろえる (速いパッセージの音が小さく遠くならないように)
+    egain = {}
+    for c in gain:
+        on = [float(np.sqrt((a[int((st + .1) * RATE):int((st + .3) * RATE)] ** 2).mean())) for n, st, ln, cd in plan if cd == c and not is_short(n)]
+        sh = [float(np.sqrt((a[int(st * RATE):int((st + .09) * RATE)] ** 2).mean())) + 1e-6 for n, st, ln, cd in plan if cd == c and is_short(n)]
+        egain[c] = min(3.0, max(1.0, float(np.median(on)) / float(np.median(sh)))) if on and sh else 1.0
+    return gain, egain
+
+
+def write_samples(a, plan, gain, egain, out_dir):
+    """音を切り出して FLAC に書く (out_dir/<楽器>/<名前>.flac)。返す値: 一番大きい振幅"""
+    peak = 0
+    for n, st, ln, code in plan:
+        s = a[int(st * RATE): int((st + ln) * RATE)] * gain[code] * (egain[code] if is_short(n) else 1)
+        # 弦やオルガンは立ち上がりが遅いので、音量が出始める手前から使う (叩いた瞬間に鳴るように)
+        head = np.convolve(np.abs(s[:int(0.4 * RATE)]), np.ones(48) / 48, 'same')
+        cut = max(0, int(np.argmax(head > 0.15 * head.max())) - int(0.006 * RATE))
+        s = s[cut:].copy()
+        fade = min(len(s), int(min(0.08, ln * 0.4) * RATE))
+        s[len(s) - fade:] *= np.linspace(1, 0, fade)
+        fi = int(0.005 * RATE)  # 切り口でプチッと鳴らないよう 5ms かけて立ち上げる
+        s[:fi] *= np.linspace(0, 1, fi) ** 2
+        peak = max(peak, float(np.abs(s).max()))
+        pcm = (np.clip(s, -1, 1) * 32767).astype(np.int16).tobytes()
+        dest = out_dir / code / f'{n}.flac'
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-',
+                        '-c:a', 'flac', '-compression_level', '8', str(dest)], input=pcm, check=True)
+    return peak
+
+
+def main():
+    ap = argparse.ArgumentParser(description='ピアノ以外のキー音を GM サウンドフォントで作る (tools/samples.txt のもの)')
+    ap.add_argument('--sf2', default=SF2, help=f'サウンドフォント (既定 {SF2})')
+    ap.add_argument('--out-dir', type=Path, default=KEYS, help='書き出す先 (既定 bms/keys)')
+    a = ap.parse_args()
+    names = [n for n in (ROOT / 'tools' / 'samples.txt').read_text().split() if parse(n)['inst'] != 'pf']
+    mid, plan = make_midi(names)
+    sound = render(mid, a.sf2)
+    gain, egain = gains(sound, plan)
+    print('e gain', {c: round(g, 2) for c, g in egain.items() if g > 1})
+    print({c: round(g, 2) for c, g in gain.items()})
+    peak = write_samples(sound, plan, gain, egain, a.out_dir)
+    print(len(plan), 'samples, peak', round(peak, 3))
+
+
+if __name__ == '__main__':
+    main()

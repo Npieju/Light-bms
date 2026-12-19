@@ -38,15 +38,18 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `data/` | ゲームが読むデータ（下の「データの形」） |
 | `img/` | スキンのテクスチャ、アイコン |
 | `server/` | テスターの評価を集めるサーバ（Cloudflare Workers + D1）。公開済み。説明は `server/README.md` |
-| `tools/paths.py` | ファイルの置き場所の決まり（譜面・キー音・データ）。Python の道具はここから場所を得る |
-| `tools/midi_songs.py` | 曲の定義（区間・テンポ・パートの役割と楽器）と演奏の表情付け |
+| `tools/paths.py` | ファイルの置き場所の決まり（譜面・キー音・データ・楽譜・MIDI）。Python の道具はここから場所を得る |
+| `tools/songs.py` | 収録曲の定義（区間・テンポ・パートの役割と楽器）と、曲の並び（よみの順） |
+| `tools/midi_songs.py` | MIDI から曲を組み立て、演奏の表情（強弱・テンポ・長さ）を付ける |
+| `tools/keysounds.py` | キー音の決まり（名前の付け方、強さと長さの段、単音楽器）。譜面とキー音を作る道具がここから読む |
+| `tools/render_ly.py` | 楽譜（`tools/ly/`、曲ごとの場所は `tools/ly/sources.json`）から演奏用の MIDI（`tools/midi/`）を作る |
 | `tools/gen_charts.py` | 譜面・譜面の一覧・フォルダを作り、最後に目録（`make_catalog.js`）を作る。使い方は `--help`。全曲で数時間（`--jobs 4` で 2 時間ほど） |
 | `tools/make_catalog.js` | 目録 `data/catalog.json` を作る（ゲームの `js/bms.js` を import して、ゲームと同じ読み方で数える） |
 | `tools/fame.json` | 曲ごとの有名さ・分類・隔離の理由 `q`・点検の判定 `grade`（A/B/C） |
 | `tools/make_samples.py` / `make_gm_samples.py` | キー音を作る（Salamander / FluidR3_GM） |
 | `tools/make_bgm.py` | 選曲画面の BGM `data/bgm.json` を作る |
-| `tools/check_js.js` | `js/` が「JS の決まり」を守っているかを調べる |
-| `tools/ui_snapshots.js` / `ui_compare.py` | 画面の写真を撮って前後を比べる |
+| `tools/check_js.js` / `check_css.js` | `js/`・`css/` が決まりを守っているかを調べる |
+| `tools/ui_snapshots.js` / `ui_compare.py` | 場面ごとに画面の写真と全要素の計算済みスタイルを書き出して、前後を比べる |
 | `package.json` | 開発用の道具の依存（`npm install`）。ゲーム本体は依存なしで動く |
 
 ## JS の決まり（`node tools/check_js.js` で調べる）
@@ -99,7 +102,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 4. JS を `js/` のファイルに分ける
 - [x] 5. `bms/` を曲ごとのフォルダと共通のキー音に分ける
 - [x] 6. JS を ES モジュールにする（import／export、`main.js` の起動の手順、`tools/check_js.js`）。目録に曲 id と譜面の場所を持たせる
-- [ ] 7. `tools/` の整理（曲の定義と処理を分ける、点検レポートのスクリプトを入れる など）
+- [x] 7. `tools/` の整理（曲の定義を songs.py に、キー音の決まりを keysounds.py に、道具は main() で動かす、生成の道具の使い方を明示的に）
 - [ ] 8. css/・js/ の中身の整理: 書き方は Prettier でそろえた（済）。中心の変数の名前は付け替えた（済: `S`→`settings`、`G`→`game`、`V`→`vocab`、`SK`→`skin`、`DC`→`diffs`、`CH`→`charts`、`cv`/`cx`/`bg`→`canvas`/`ctx`/`bgCanvas`、画面の寸法 `W`/`H`/`HY`/`KH`/`AX`/`AW`→`viewW`/`viewH`/`judgeY`/`keyboardH`/`lanesX`/`lanesW`）。残りは、節をまたいで散らばった同じ画面のスタイル、CSS の後ろのファイルが前のファイルを上書きしている所、関数の中の短い名前
 - [ ] 9. キー音の読み込みに失敗したとき（GitHub Pages がたまに 503 を返す）に読み直す。今はその音が鳴らないまま進む
 

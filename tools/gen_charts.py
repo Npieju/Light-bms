@@ -14,14 +14,12 @@ import argparse, json, re, subprocess
 from fractions import Fraction as F
 from math import gcd
 
-from paths import ROOT, BMS as OUT, DATA, chart_path, key_ref, key_name, all_charts, song_id
-# 曲は楽譜 (Mutopia Project の LilyPond ソース) から作る。曲の定義と演奏の表情付けは midi_songs.py
-import midi_songs
-MIDI_TAKE = {'N': {'mel': 0.2}, 'H': {'mel': 0.12, 'bass': (0.25, 1)},
-             'A': {'mel': 0.06, 'mel2': 0.15, 'bass': 0.12}}
-SONGS = midi_songs.SONGS
-for _s in SONGS:
-    _s.take = {**MIDI_TAKE, **_s.take}
+from paths import ROOT, BMS as OUT, DATA, chart_path, key_ref, key_name, all_charts
+# 曲は楽譜 (Mutopia Project の LilyPond ソース) から作る。曲の定義は songs.py、組み立てと演奏の表情付けは midi_songs.py
+from songs import SONGS
+from midi_songs import PRIO
+import keysounds
+from keysounds import PIANO_LENGTHS, GM_LENGTHS, GM_SHORT, GM_LAYER_OF_PIANO_LAYER, MONO, INSTRUMENTS, piano_name, gm_name
 
 
 # ---------------------------------------------------------------- 時間
@@ -39,21 +37,22 @@ def tmap(tempo):
 
 
 # ---------------------------------------------------------------- 譜面化
-PRIO = {'mel': 0, 'bass': 1, 'mel2': 2, 'acc': 3}
+# 難易度 (譜面の種類) ごとの決まり: キー数、名前、叩く声部 (take: 声部 → 叩く音どうしの最小の間隔 (秒)。
+# (間隔, 拍の格子) なら格子の上の音だけ)、声部を置くレーンの範囲 (rng)。曲ごとに take を変えるときは songs.py の take
 DIFFS = {
-    'N': dict(keys=5, name='NORMAL', diff=2, rank=3, take={'mel': 0.21}, rng={'mel': (1, 5), 'bass': (1, 5)}),
-    'H': dict(keys=7, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'bass': 0.21},
+    'N': dict(keys=5, name='NORMAL', diff=2, rank=3, take={'mel': 0.2}, rng={'mel': (1, 5), 'bass': (1, 5)}),
+    'H': dict(keys=7, name='HYPER', diff=3, rank=3, take={'mel': 0.12, 'bass': (0.25, 1)},
               rng={'mel': (3, 7), 'bass': (1, 2)}),
-    'A': dict(keys=7, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
+    'A': dict(keys=7, name='ANOTHER', diff=4, rank=2, take={'mel': 0.06, 'mel2': 0.15, 'bass': 0.12},
               rng={'mel': (1, 7), 'mel2': (1, 7), 'bass': (1, 7), 'acc': (1, 7)}),
     # 4KEY (スマホ向け): メロディを 4 列に。HYPER は拍の頭のバスも叩く
     'n': dict(keys=4, name='NORMAL', diff=2, rank=3, take={'mel': 0.25}, rng={'mel': (1, 4), 'bass': (1, 4)}),
     'h': dict(keys=4, name='HYPER', diff=3, rank=3, take={'mel': 0.12, 'bass': (0.4, 1)},
               rng={'mel': (1, 4), 'bass': (1, 4)}),
     # 9KEY (PMS, ポップン型): 全部の音を音の高さ順に 9 列へ (鍵盤のように左が低く右が高い)
-    'p': dict(keys=9, name='HYPER', diff=3, rank=3, take={'mel': 0.1, 'bass': 0.21},
+    'p': dict(keys=9, name='HYPER', diff=3, rank=3,
               rng={'mel': (1, 9), 'bass': (1, 9)}),
-    'q': dict(keys=9, name='ANOTHER', diff=4, rank=2, take={'mel': 0.1, 'mel2': 0.1, 'bass': 0.1, 'acc': 0.1},
+    'q': dict(keys=9, name='ANOTHER', diff=4, rank=2,
               rng={'mel': (1, 9), 'mel2': (1, 9), 'bass': (1, 9), 'acc': (1, 9)}),
     # 14KEY (DP: 7 鍵を左右に 2 つ。スクラッチなし): ピアノのように左手 (バス・伴奏) を左の 7 列、右手 (旋律と内声) を右の 7 列に、
     # それぞれ音の高さ順 (左が低い) に置く。HYPER は左手を拍の頭のバスと間引いた伴奏に、ANOTHER はほぼ全部の音
@@ -212,35 +211,26 @@ PMSCH = {1: '11', 2: '12', 3: '13', 4: '14', 5: '15', 6: '22', 7: '23', 8: '24',
 PMSLN = {k: ('5' if v[0] == '1' else '6') + v[1] for k, v in PMSCH.items()}
 
 
-# ピアノ以外の楽器 (GM 音源で作る) は音の長さで 6 段階のキー音を作る
-DUR = [0.25, 0.8, 2.4, 4.8, 0.09]  # a〜d、e はごく短い音 (単音楽器の速いパッセージ)
-# 一度に 1 音しか出せない楽器: 次の音が始まる前にキー音が鳴り終わるよう、次の音までの間隔で長さを選ぶ
-# (速いパッセージで前の音の余韻が次々に重なって濁らないように)
-MONO = {'vn', 'va', 'vc', 'cb', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'vo'}
-INST_ORDER = ['p', 'vn', 'va', 'vc', 'cb', 'st', 'og', 'fl', 'ob', 'cl', 'bn', 'hr', 'tp', 'tb', 'ti', 'gt', 'hp', 'vo']
-
-
-PDUR = [0.35, 1.0, 2.2]  # ピアノの長さの段階 (これより長いものは自然に減衰するまで)
-
-
 def samp_name(e, b2t):
+    """音 → キー音の名前。長さは鳴らす長さ (単音楽器は次の音までの間隔も) から、強さは表情付けの段から選ぶ (決まりは keysounds.py)"""
     i = e.get('i', 'pf')
     sec = b2t(e['q'] + e.get('sd', e['d'])) - b2t(e['q'])
     if i == 'pf':
-        k = next((k for k, L in enumerate(PDUR) if sec <= L * 1.1), len(PDUR))
-        return f"p{e['lay']}{'abcd'[k]}{e['m']}"
+        length = next((k for k, L in PIANO_LENGTHS.items() if sec <= L * 1.1), 'd')
+        return piano_name(e['lay'], length, e['m'])
     if i in MONO and e.get('ioi'):
         sec = min(sec, e['ioi'])
-    k = 4 if i in MONO and sec <= 0.16 else next((k for k, L in enumerate(DUR[:4]) if sec <= L * 1.15), 3)
-    return f"{i}{e['m']}{'abcde'[k]}{(0, 0, 1, 1, 1, 2, 2)[e['lay']]}"
+    if i in MONO and sec <= GM_SHORT:
+        length = 'e'
+    else:
+        length = next((k for k in 'abcd' if sec <= GM_LENGTHS[k] * 1.15), 'd')
+    return gm_name(i, e['m'], length, GM_LAYER_OF_PIANO_LAYER[e['lay']])
 
 
 def samp_key(s):
-    m = re.match(r'p(\d)([a-d])(\d+)$', s)
-    if m:
-        return 0, int(m.group(3)), m.group(2) + m.group(1)
-    m = re.match(r'([a-z]{2})(\d+)([a-e])(\d)$', s)
-    return INST_ORDER.index(m.group(1)), int(m.group(2)), m.group(3) + m.group(4)
+    """キー音の並べ方 (楽器 → 高さ → 長さ → 強さ)"""
+    k = keysounds.parse(s)
+    return INSTRUMENTS.index(k['inst']), k['midi'], k['length'] + str(k['layer'])
 
 
 def build(song, dk):
@@ -249,7 +239,9 @@ def build(song, dk):
     ev = [dict(e, q=e['q'] + lead) for e in song.ev]
     tempo = [(b + lead if b > 0 else b, v) for b, v in song.tempo]
     b2t = tmap(tempo)
-    take = song.take.get(dk) or song.take.get(TAKE_ALIAS.get(dk)) or D['take']
+    # 叩く声部: 曲の指定 (songs.py) があればそれ、無ければ難易度の決まり。9KEY は 7KEY の HYPER / ANOTHER と同じ
+    same = TAKE_ALIAS.get(dk, dk)
+    take = song.take.get(dk) or song.take.get(same) or DIFFS[same]['take']
     pick_playable(ev, b2t, take, MAXCHORD[D['keys']])
     play = sorted((e for e in ev if e['play']), key=lambda e: e['t'])
     for e in play:
@@ -337,8 +329,8 @@ def build(song, dk):
     ] + [f'#BPM{k} {v}' for v, k in bpmdef.items()] + [f'#WAV{wid[s]} {key_ref(s)}' for s in samples] + [
         '', '*---------------------- MAIN DATA FIELD', '']
     name = song.id + FILE[dk]
-    chart_path(name).parent.mkdir(parents=True, exist_ok=True)
-    chart_path(name).write_bytes(('\r\n'.join(head + lines) + '\r\n').encode('cp932'))
+    chart_path(song.id, name).parent.mkdir(parents=True, exist_ok=True)
+    chart_path(song.id, name).write_bytes(('\r\n'.join(head + lines) + '\r\n').encode('cp932'))
     # 検査: 同じレーンに違う音が速く続く箇所 (縦連トリル)
     last, jacks, rep = {}, 0, 0
     for e in sorted((e for e in ev if e['lane'] is not None), key=lambda e: e['t']):
@@ -422,7 +414,7 @@ def main():
     if a.songs:
         missing = [i for i in a.songs if i not in known]
         if missing:
-            ap.error(f'曲の定義 (midi_songs.py) にない曲: {missing}')
+            ap.error(f'曲の定義 (songs.py) にない曲: {missing}')
     targets = [] if a.index_only else [s for s in SONGS if a.all or s.id in a.songs]
     build_all(targets, a.kinds, a.jobs)
     remove_stale(known)
@@ -456,7 +448,7 @@ def build_all(songs, kinds, jobs):
 def remove_stale(known):
     """曲の定義から外した曲の譜面とフォルダを消す"""
     for f in all_charts():
-        if song_id(f.name) not in known:
+        if f.parent.name not in known:
             f.unlink()
     for d in OUT.iterdir():
         if d.is_dir() and d.name != 'keys' and not any(d.iterdir()):
@@ -470,11 +462,11 @@ def write_index():
     for s in SONGS:
         for dk in dks(s):
             name = s.id + FILE[dk]
-            if not chart_path(name).exists():
+            if not chart_path(s.id, name).exists():
                 missing.append(name)
                 continue
             index.append({'song': s.id, 'chart': name})
-            need |= {key_name(w) for w in re.findall(r'#WAV\w\w (\S+)', chart_path(name).read_bytes().decode('cp932'))}
+            need |= {key_name(w) for w in re.findall(r'#WAV\w\w (\S+)', chart_path(s.id, name).read_bytes().decode('cp932'))}
     (DATA / 'index.json').write_text(json.dumps(index, ensure_ascii=False))
     (ROOT / 'tools' / 'samples.txt').write_text('\n'.join(sorted(need)) + '\n')
     print(len(index), 'charts,', len(need), 'samples total', f'(まだ無い譜面: {len(missing)})' if missing else '')

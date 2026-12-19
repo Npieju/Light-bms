@@ -1,0 +1,6 @@
+# tools/ の Python の道具が使うもの: pip install -r tools/requirements.txt
+mido        # MIDI の読み書き (譜面・キー音・BGM を作る道具)
+numpy       # キー音の音量をそろえる (make_gm_samples.py)
+pykakasi    # 曲名のよみ (曲の並び。songs.py)
+Pillow      # 写真を比べる (ui_compare.py)
+ruff        # 書き方の検査 (npm run check)
