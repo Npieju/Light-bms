@@ -221,22 +221,24 @@ html[data-skin='score'] .opt b {
   html[data-skin='score'] .opt b small {
     display: none;
   }
-  /* 縦の画面: 曲のリストの紙をこげ茶の下地 (.mb) の上に置く。左右と上 (ルーラーの上) に下地を少し見せる。
-     下は紙を画面の下端まで続け、下地が見えるのはリストの終わり (ちぎれた縁の先) だけにする。
-     ちぎれた縁の先を描く .ls::after を、ページの羊皮紙ではなくこげ茶の下地にする (横の見開きでは紙の下はページ)。
-     上の縁は見出しの黒いルーラーが紙の頭を押さえているので、ちぎれた縁を出さない */
+  /* 縦の画面: 曲のリストの紙をこげ茶の下地の上に置く。左右に下地を細く見せ、上下は紙を端まで続ける。
+     下地が見えるのは、リストの終わり (ちぎれた縁の先) と、端より先へ引っぱったとき (バウンド) だけ。
+     そのためスクロールする箱 (.ls) の背景を下地にし、上のちぎれた縁は出さない (見出しの黒いルーラーが紙の頭を押さえている)。
+     ちぎれた縁の先を描く .ls::after も下地にし、縁から下地に落ちる淡い影だけを付ける (横の見開きでは紙の下はページ) */
   html[data-skin='score'] .mb {
-    padding: 8px clamp(6px, 2vw, 18px) 0;
+    padding: 0 clamp(3px, 1vw, 9px);
+  }
+  html[data-skin='score'] .ls {
+    background: var(--cover);
   }
   html[data-skin='score'] .ls::before {
     display: none;
   }
   html[data-skin='score'] .ls::after {
     background:
-      url(../img/deckle-rim-b.svg) 0 0/100% 16px no-repeat,
-      linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 12px) 0 0/100% 16px no-repeat,
+      linear-gradient(rgba(25, 10, 3, 0.4) 9px, rgba(25, 10, 3, 0) 20px) 0 0/100% 20px no-repeat,
       var(--cover);
-    /* ちぎれた縁の上の紙は、無地の下敷きではなく曲のリストの紙 (しみ・焼けのある) をそのまま見せる */
+    /* ちぎれた縁の上の紙は、曲のリストの紙 (しみ・焼けのある) をそのまま見せる */
     margin-top: -14px;
   }
 }
