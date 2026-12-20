@@ -221,6 +221,18 @@ html[data-skin='score'] .opt b {
   html[data-skin='score'] .opt b small {
     display: none;
   }
+  /* 縦の画面: 曲のリストの紙をこげ茶の下地 (.mb) の上にじかに置く。横の見開きと同じく周りに下地を少し見せ、
+     ちぎれた下の縁・リストの終わり・端より先へ引っぱったときに見えるのも下地 (紙の下に同じ紙を敷かない)。
+     上の縁は見出しの黒いルーラーが紙の頭を押さえているので、ちぎれた縁を出さない */
+  html[data-skin='score'] .mb {
+    padding: 8px clamp(6px, 2vw, 18px);
+  }
+  html[data-skin='score'] .ls {
+    background: none;
+  }
+  html[data-skin='score'] .ls::before {
+    display: none;
+  }
 }
 @media (max-width: 379px) {
   html[data-skin='score'] .opts {
