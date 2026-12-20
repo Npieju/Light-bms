@@ -29,8 +29,8 @@ function applySkin() {
   if (skin.deco) loadImgs();
   vocab = VOCAB[skin.v];
   diffs = vocab.diff.map((n, i) => ({n, s: vocab.ds[i], r: vocab.read[i]}));
-  // 画面に書いてある言葉 (data-v="キー") を差し替える
-  for (const e of document.querySelectorAll('[data-v]')) e.textContent = vocab.t[e.dataset.v];
+  // 画面に書いてある言葉 (data-word="キー") を、今の言葉づかいのものに差し替える
+  for (const e of document.querySelectorAll('[data-word]')) e.textContent = vocab.t[e.dataset.word];
   if (typeof renderHelp == 'function') renderHelp();
 }
 

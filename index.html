@@ -46,28 +46,28 @@
 <div id="hud" hidden>
   <button id="pz" class="ic" aria-label="一時停止"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg></button>
   <div class="hm"><b id="ht"></b><div class="gauge"><i><span id="gv"></span><em id="gm"></em></i><small id="gp">20%</small></div></div>
-  <div class="sc"><small class="lb" data-v="ex">EX SCORE</small><b id="ex">0</b></div>
+  <div class="sc"><small class="lb" data-word="ex">EX SCORE</small><b id="ex">0</b></div>
   <i id="hprog" aria-hidden="true"></i>
 </div>
 
 <section id="menu" aria-label="選曲">
   <header class="mh">
     <h1 class="brand">Klavierstück</h1>
-    <label class="fold" id="fold"><span class="lb" data-v="folder">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b><select id="folds" aria-label="曲フォルダ"></select></label>
+    <label class="fold" id="fold"><span class="lb" data-word="folder">FOLDER</span><b><span id="foldn">収録曲</span><svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></b><select id="folds" aria-label="曲フォルダ"></select></label>
     <div class="kf" id="kf" role="group" aria-label="キー数で絞り込む" hidden></div>
     <button class="hb" id="helpb" aria-label="遊び方" aria-haspopup="dialog"><i class="kh" aria-hidden="true">H</i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7.6"/><path d="M6.7 7a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1 .9-1 1.7"/><circle cx="9" cy="13.3" r=".5" fill="currentColor"/></svg><span>遊び方</span></button>
     <button class="hb" id="setb" aria-label="設定"><i class="kh" aria-hidden="true">S</i><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h10M14.5 3H17M1 13h3M7.5 13H17"/><circle cx="12.7" cy="3" r="1.8"/><circle cx="5.7" cy="13" r="1.8"/></svg><span>設定</span></button>
   </header>
   <div class="mb">
     <section class="dt" id="dt" aria-label="選択中の譜面">
-      <div class="pvw"><span class="lb" data-v="preview">PREVIEW</span><div class="pv" id="pv"></div></div>
+      <div class="pvw"><span class="lb" data-word="preview">PREVIEW</span><div class="pv" id="pv"></div></div>
       <div class="info">
         <div class="r2 lb"><span id="dgen"></span><span id="dpos"></span></div>
         <div class="dtt"><h2 id="dtt"></h2><p><span id="dar"></span><small id="dsub"></small></p></div>
         <div class="rate sm" id="drate" hidden></div>
         <div class="hero"><div class="big"><span class="lb" id="dnm"></span><b id="dlv"></b><span class="lb" id="dkey"></span></div><dl class="tbl" id="dtbl"></dl></div>
         <div class="dsel" id="dsel" role="group" aria-label="難易度"></div>
-        <div class="low"><div><div class="r2 lb"><span data-v="dens">NOTES DENSITY</span><span id="dlen"></span></div><div class="hist" id="dhist" aria-hidden="true"></div></div><dl class="pbt" id="dpb"></dl></div>
+        <div class="low"><div><div class="r2 lb"><span data-word="dens">NOTES DENSITY</span><span id="dlen"></span></div><div class="hist" id="dhist" aria-hidden="true"></div></div><dl class="pbt" id="dpb"></dl></div>
       </div>
     </section>
     <section class="ls" aria-label="楽曲リスト">
@@ -76,16 +76,16 @@
     </section>
   </div>
   <footer class="mf">
-    <div class="keys" id="keys"><span><button class="kk" data-key="up" aria-label="前の曲"><kbd>↑</kbd></button><button class="kk" data-key="down" aria-label="次の曲"><kbd>↓</kbd></button><em class="kl">選曲</em></span><span><button class="kk" data-key="left" aria-label="ひとつ易しい譜面"><kbd>←</kbd></button><button class="kk" data-key="right" aria-label="ひとつ難しい譜面"><kbd>→</kbd></button><em class="kl">難易度</em></span><span><button class="kk" data-key="play"><kbd>ENTER</kbd><em class="kl">演奏</em></button></span><span><button class="kk" data-key="auto"><kbd>A</kbd><i class="kl" data-v="autoJ" style="font-style:normal">オート</i></button></span></div>
+    <div class="keys" id="keys"><span><button class="kk" data-key="up" aria-label="前の曲"><kbd>↑</kbd></button><button class="kk" data-key="down" aria-label="次の曲"><kbd>↓</kbd></button><em class="kl">選曲</em></span><span><button class="kk" data-key="left" aria-label="ひとつ易しい譜面"><kbd>←</kbd></button><button class="kk" data-key="right" aria-label="ひとつ難しい譜面"><kbd>→</kbd></button><em class="kl">難易度</em></span><span><button class="kk" data-key="play"><kbd>ENTER</kbd><em class="kl">演奏</em></button></span><span><button class="kk" data-key="auto"><kbd>A</kbd><i class="kl" data-word="autoJ" style="font-style:normal">オート</i></button></span></div>
     <div class="opts">
-      <button class="opt" data-o="rand"><i class="kh" aria-hidden="true">Q</i><span class="lb" data-v="random">RANDOM</span><b id="o-rand"></b></button>
-      <button class="opt" data-o="gauge"><i class="kh" aria-hidden="true">W</i><span class="lb" data-v="gauge">GAUGE</span><b id="o-gauge"></b></button>
-      <button class="opt" data-o="hs"><i class="kh" aria-hidden="true">E</i><span class="lb" data-v="hs">HI-SPEED</span><b id="o-hs"></b></button>
+      <button class="opt" data-o="rand"><i class="kh" aria-hidden="true">Q</i><span class="lb" data-word="random">RANDOM</span><b id="o-rand"></b></button>
+      <button class="opt" data-o="gauge"><i class="kh" aria-hidden="true">W</i><span class="lb" data-word="gauge">GAUGE</span><b id="o-gauge"></b></button>
+      <button class="opt" data-o="hs"><i class="kh" aria-hidden="true">E</i><span class="lb" data-word="hs">HI-SPEED</span><b id="o-hs"></b></button>
       <button class="opt" data-o="set"><i class="kh" aria-hidden="true">R</i><span class="lb"></span><b>演奏設定</b></button>
     </div>
     <div class="acts">
-      <button class="auto" id="autob" disabled data-v="auto">AUTO</button>
-      <button class="play" id="play" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg><b data-v="play">PLAY</b><span class="sp"></span><span class="lb" id="pdn"></span><b class="lv" id="plv"></b></button>
+      <button class="auto" id="autob" disabled data-word="auto">AUTO</button>
+      <button class="play" id="play" disabled><svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg><b data-word="play">PLAY</b><span class="sp"></span><span class="lb" id="pdn"></span><b class="lv" id="plv"></b></button>
     </div>
   </footer>
 </section>
@@ -93,7 +93,7 @@
 <section id="set" hidden aria-label="設定">
   <div class="sh"><h2>設定</h2><button class="btn sm" id="setx">閉じる</button></div>
   <p class="keyh" id="setkeys"><kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd>〜<kbd>4</kbd> タブ　<kbd>ESC</kbd> 閉じる</p>
-  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">演奏</button><button role="tab" data-t="detail" aria-selected="false">演奏詳細</button><button role="tab" data-t="bms" aria-selected="false" data-v="bmsTab">BMS</button><button role="tab" data-t="other" aria-selected="false">その他</button></div>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">演奏</button><button role="tab" data-t="detail" aria-selected="false">演奏詳細</button><button role="tab" data-t="bms" aria-selected="false" data-word="bmsTab">BMS</button><button role="tab" data-t="other" aria-selected="false">その他</button></div>
   <div class="sbody" id="sbody"></div>
   <input type="file" id="fi" multiple class="vh" tabindex="-1">
   <input type="file" id="fd" webkitdirectory multiple class="vh" tabindex="-1">
@@ -115,7 +115,7 @@
   <div class="card help">
     <div class="sh"><h2 id="helpt">遊び方</h2><button class="btn sm" id="helpx">閉じる</button></div>
     <ol class="steps" id="hsteps"></ol>
-    <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false" data-v="gaugeTab">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
+    <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false" data-word="gaugeTab">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
     <dl data-hp="0">
       <div><dt>タッチ</dt><dd>列をタップ</dd></div>
       <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
@@ -135,9 +135,9 @@
     <dl data-hp="2" id="hp2" hidden></dl>
     <dl data-hp="3" hidden>
       <div><dt>音と判定がずれる</dt><dd>設定 → プレイ → 判定タイミング（SLOW が多いなら ＋）</dd></div>
-      <div><dt>ノーツが速い・遅い</dt><dd data-v="hs">HI-SPEED</dd></div>
+      <div><dt>ノーツが速い・遅い</dt><dd data-word="hs">HI-SPEED</dd></div>
       <div><dt>レーンの幅・位置</dt><dd>設定 → 表示 → 画面を見ながら調整する</dd></div>
-      <div><dt data-v="myFiles">手持ちの BMS</dt><dd>設定 → <span data-v="bmsTab">BMS</span></dd></div>
+      <div><dt data-word="myFiles">手持ちの BMS</dt><dd>設定 → <span data-word="bmsTab">BMS</span></dd></div>
     </dl>
   </div>
 </section>

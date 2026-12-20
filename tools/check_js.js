@@ -10,6 +10,8 @@
 //   5. ほかのファイルから import した変数に代入しない (変えるのは宣言したファイルの関数で)
 //   6. fetch を直接呼ぶのは core.js (読み直しつきの fetchBuffer / fetchJSON) と、評価サーバ (RATE_API) への通信だけ。
 //      ゲームのファイル (目録・譜面・キー音・BGM) は fetchBuffer / fetchJSON で読む
+//   7. index.html の data-word="キー" (スキンの言葉づかいで差し替える言葉) のキーは、skins.js の VOCAB のどの言葉づかいの t にもある
+//      (data-word は言葉の差し替えだけに使う。選択肢の値などには data-v など別の名前を使う)
 const espree = require('espree'),
   escope = require('eslint-scope'),
   globals = require('globals');
@@ -148,8 +150,20 @@ for (const [f, m] of Object.entries(mods)) {
     });
 }
 
-if (problems.length) {
-  console.log(problems.join('\n'));
-  process.exit(1);
+// 7. 差し替える言葉のキー
+async function checkWords() {
+  const {pathToFileURL} = require('url');
+  const {VOCAB} = await import(pathToFileURL(path.join(DIR, 'skins.js')).href);
+  const html = fs.readFileSync(path.join(DIR, '..', 'index.html'), 'utf8');
+  for (const [, key] of html.matchAll(/data-word="([^"]*)"/g))
+    for (const [name, v] of Object.entries(VOCAB))
+      if (v.t[key] === undefined) bad('index.html', `data-word="${key}" の言葉が VOCAB.${name}.t にない`);
 }
-console.log(`js/ の ${files.length} ファイル: 決まりどおり`);
+
+checkWords().then(() => {
+  if (problems.length) {
+    console.log(problems.join('\n'));
+    process.exit(1);
+  }
+  console.log(`js/ の ${files.length} ファイル: 決まりどおり`);
+});
