@@ -47,8 +47,10 @@ URL の末尾に `?dev` を付けて開く（`?dev=0` で戻す）。
 | 調べること | コマンド |
 | --- | --- |
 | JS・CSS・Python の決まりと書き方 | `npm run check`（直せる書き方は `npm run format`） |
-| 読み込みに失敗したときの読み直し | `npm run test:retry` |
+| 読み込みに失敗したときの動き | `npm run test:retry` |
 | 見た目が変わっていないか | `npm run snapshots -- <前>` と `npm run snapshots -- <後>`、`python3 tools/ui_compare.py <前> <後>` |
+| 操作の動きが変わっていないか | `npm run actions -- <前>` と `npm run actions -- <後>`、`diff <前> <後>` |
+| 譜面の読み方が変わっていないか | `npm run compare:parse`（git の版と比べる） |
 
 ## 作り直し方
 

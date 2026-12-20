@@ -48,6 +48,7 @@ const maxEx = c =>
     : c._nk + (c.scr && !settings.asc ? c._ns : 0));
 // 目録から作った譜面 (lazy) は、遊ぶときやプレビューのときに本体を読んで中身を入れる
 const fullP = new Map();
+const unreadable = new Set(); // 読み直しても読めなかった譜面の key (選んだ行の下に知らせを出す。読めたら消す)
 function full(c) {
   if (!c.lazy) return Promise.resolve(c);
   if (!fullP.has(c.key))
@@ -58,10 +59,12 @@ function full(c) {
           if (!b) throw new Error('譜面を読めない: ' + c.path);
           const p = parseBMS(decodeText(b), /\.pms$/i.test(c.key));
           Object.assign(c, {H: p.H, notes: p.notes, bgm: p.bgm, segs: p.segs, keys: p.keys, scr: p.scr, lazy: false});
+          unreadable.delete(c.key);
           return c;
         })
         .catch(e => {
           fullP.delete(c.key); // 読めなかったときは覚えず、次に選んだときにもう一度読む
+          unreadable.add(c.key);
           throw e;
         }),
     );
@@ -585,6 +588,9 @@ function songRowHTML(s, cols, sel) {
       })
       .join('') +
     '</div>' +
+    (on && unreadable.has(rc.key)
+      ? '<p class="msg">譜面を読み込めませんでした。もう一度押すと読み直します。</p>'
+      : '') +
     (on && DEV ? '<div class="rate sm" id="srate" hidden></div>' : '')
   );
 }

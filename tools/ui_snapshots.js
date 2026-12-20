@@ -10,11 +10,9 @@
 // プレイ中の写真 (.nocompare.png) は時間で変わるので比べない (目で見る用)。
 const {chromium, devices} = require('playwright');
 const fs = require('fs'),
-  path = require('path'),
-  http = require('http'),
   zlib = require('zlib');
+const {serve} = require('./serve.js');
 const out = process.argv[2] || 'snapshots';
-const ROOT = path.resolve(__dirname, '..');
 fs.mkdirSync(out, {recursive: true});
 
 // ---- 画面の大きさ (CSS の @media の切り替わりをまたぐように選ぶ)
@@ -166,41 +164,10 @@ function dumpStyles() {
   return out;
 }
 
-// ---- リポジトリのファイルをそのまま配信する小さなサーバ (URL を指定しないとき)
-const TYPES = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.flac': 'audio/flac',
-  '.webmanifest': 'application/manifest+json',
-};
-function serve() {
-  const srv = http.createServer((req, res) => {
-    let p = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    if (!p.startsWith(ROOT)) {
-      res.writeHead(403);
-      return res.end();
-    }
-    if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
-    fs.readFile(p, (err, data) => {
-      if (err) {
-        res.writeHead(404);
-        return res.end();
-      }
-      res.writeHead(200, {'content-type': TYPES[path.extname(p)] || 'application/octet-stream'});
-      res.end(data);
-    });
-  });
-  return new Promise(ok => srv.listen(0, '127.0.0.1', () => ok(srv)));
-}
-
 (async () => {
+  // URL を指定しないときは、リポジトリのファイルを自分で配信する
   const srv = process.env.URL ? null : await serve();
-  const URL = process.env.URL || `http://127.0.0.1:${srv.address().port}/`;
+  const URL = process.env.URL || srv.url;
   const browser = await chromium.launch({args: ['--autoplay-policy=no-user-gesture-required']});
   const errs = [];
   const only = process.env.SCENES ? new RegExp(process.env.SCENES) : null;

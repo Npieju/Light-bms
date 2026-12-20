@@ -54,8 +54,11 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `tools/make_icons.js` / `icons.html` | アイコンと共有用の画像（`icons.html` をブラウザで開いて PNG にする） |
 | `tools/check_js.js` / `check_css.js` / `check_py.py` | `js/`・`css/`・`tools/` の Python が決まりを守っているかを調べる（まとめて `npm run check`） |
 | `tools/requirements.txt` | Python の道具が使うもの（`pip install -r tools/requirements.txt`） |
-| `tools/test_retry.js` | どのファイルも最初の 1 回は 503 を返すサーバで、選曲画面が出てプレイでキー音が欠けないことを確かめる（`npm run test:retry`） |
-| `tools/ui_snapshots.js` / `ui_compare.py` | 場面ごとに画面の写真と全要素の計算済みスタイルを書き出して、前後を比べる |
+| `tools/test_retry.js` | 読み込みに失敗したときの動きを確かめる: どのファイルも最初の 1 回は 503 でも、選曲画面が出てキー音が欠けない。選んだ譜面が読めないときは知らせが出て、もう一度押すと読み直す（`npm run test:retry`） |
+| `tools/ui_snapshots.js` / `ui_compare.py` | 場面ごとに画面の写真と全要素の計算済みスタイルを書き出して、前後を比べる（見た目） |
+| `tools/ui_actions.js` | 決まった操作の流れ（キー操作・結果画面・評価のボタン）を送り、1 手ごとの状態を書き出す。前後の出力を `diff` で比べる（動き。`npm run actions -- <出力>`） |
+| `tools/compare_parse.js` | git の版の `js/bms.js` と今のもので、全部の譜面と手作りの変わった譜面を読み比べる（譜面の読み方。`npm run compare:parse [版]`） |
+| `tools/serve.js` | 上の道具がゲームを開くときの、リポジトリのファイルをそのまま配信する小さなサーバ |
 | `package.json` | 開発用の道具の依存（`npm install`）。ゲーム本体は依存なしで動く |
 
 ## JS の決まり（`node tools/check_js.js` で調べる）
@@ -122,7 +125,10 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - 初めに: `npm install` と `pip install -r tools/requirements.txt`（検査・写真・生成の道具が使う）。
 - ローカルで見る: リポジトリの一番上で `python3 -m http.server 8767`、`http://localhost:8767/`（`?dev` で開発者モード）。
 - JS・CSS を変えたら: `npm run format`（Prettier で書き方をそろえる。設定は `.prettierrc.json`）と `npm run check`（JS・CSS・Python の決まり、ESLint、Prettier、ruff を全部調べる）。読み込みを変えたら `npm run test:retry` も。
-- 見た目を変えない作り替えの確認: 作業前に `node tools/ui_snapshots.js <前>`、作業後に `node tools/ui_snapshots.js <後>`、`python3 tools/ui_compare.py <前> <後>` が全部「同じ」で、エラーなし（道具が自分でファイルを配信し、評価サーバへの通信は票のない答えに差し替える）。プレイ中・一時停止の写真（`.nocompare.png`）は目で見る。
+- 見た目・動きを変えない作り替えの確認（道具はどれもファイルを自分で配信し、評価サーバへの通信は差し替えて本物には送らない）:
+  - 見た目: 作業前に `node tools/ui_snapshots.js <前>`、作業後に `node tools/ui_snapshots.js <後>`、`python3 tools/ui_compare.py <前> <後>` が全部「同じ」で、エラーなし。全部で 35 分ほどかかる（`SCENES=正規表現` で場面を絞れる）。プレイ中・一時停止の写真（`.nocompare.png`）は目で見る。
+  - 動き: 作業前と後に `node tools/ui_actions.js <ファイル>`、`diff <前> <後>` で違いがない。
+  - 譜面の読み方（`js/bms.js`）: `node tools/compare_parse.js`（コミットする前なら HEAD と比べる）が「全部同じ」。
 - 譜面を作り直す: `python3 tools/gen_charts.py --songs 曲id …`（`--kinds dD` で種類を絞る）。全曲は `--all --jobs 4`（数時間）。一覧・フォルダ・目録だけなら `--index-only`。作り直した曲の譜面は上書きし、もう作らない種類だけを消す（途中で止めても譜面は消えない）。
 - 評価サーバを更新: `server/` で `npx wrangler deploy`（`CLOUDFLARE_API_TOKEN` は環境の秘密として保存済み。値はこちらからは見えない）。
 
@@ -142,6 +148,9 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 - [x] 9. ファイルの読み込みに失敗したとき（GitHub Pages がたまに 503 を返す）に読み直す
 
 ## 決めたこと・分かったこと（新しいものを上に）
+
+- 2026-12-20: 読み直しても譜面を読めないときは、選んだ行の下に「譜面を読み込めませんでした。もう一度押すと読み直します。」を出す（前は何も起きなかった）。読み込みの途中にもう一度押されても、二重には始めない。作り替えの確かめに使った検査を道具として残した（`ui_actions.js`・`compare_parse.js`）。配信のサーバは `serve.js` 1 つにまとめた。
+- 2026-12-20: 分かっている問題: 写真の道具の動きの場面（`pc-menu-motion`・`pc-result-motion`）は、ときどき前後で違いが出る（作り替え前のゲームでも出るので、ゲームの違いではない）。撮る前にアニメーションを最初の瞬間に戻す処理（Chrome の Animation.seekAnimations）をまとめて送っていて、そのあいだに消えたアニメーションが 1 つでも混じると全部が失敗するため。直すなら 1 つずつ送る。直すと、比べるための写真は撮り直しになる。それまでは、動きの場面だけ違うときは撮り直して確かめる。
 
 - 2026-12-19: 長い関数（描画の `draw`・`paintScore`、譜面の `parseBMS`、キー入力、選曲画面の `renderMenu`、結果の `finish`、起動時の `initMenu`・`initSettings`）を名前の付いた関数に分けた。確かめ方: 譜面の読み方は前後の `parseBMS` で全 2,920 譜面と手作りの変わった譜面（#RANDOM・#LNOBJ・STOP・14KEY・PMS・小節の長さ）を読み比べて一致。キー操作は 55 手の操作の後の状態（見えている画面・設定・フォーカス）が一致。評価のボタンは通信を差し替えて票と通信が一致。画面は 128 場面の写真と計算済みスタイルが一致。評価のボタンの処理は、開発者モードのときだけ登録する（前は登録してから毎回 `DEV` を見ていた）。
 

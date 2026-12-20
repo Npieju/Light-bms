@@ -11,7 +11,9 @@
     "check:js": "node tools/check_js.js && eslint js",
     "check:css": "node tools/check_css.js",
     "check:py": "python3 tools/check_py.py && ruff check --select F,E9 tools",
-    "test:retry": "node tools/test_retry.js"
+    "test:retry": "node tools/test_retry.js",
+    "actions": "node tools/ui_actions.js",
+    "compare:parse": "node tools/compare_parse.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

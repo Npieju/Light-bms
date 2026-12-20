@@ -17,21 +17,33 @@ function attract() {
       .then(() => {
         if (cur() === c && game.mode == 'menu') setup(c, 'menu');
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cur() === c && game.mode == 'menu') renderMenu(); // 読めなかった知らせを出す
+      });
     return;
   }
   setup(c, 'menu');
 }
+let starting = false; // 読み込みの途中 (もう一度押されても始めない)
 async function start(mode) {
   const c = cur();
-  if (!c) return;
-  if (c.lazy) {
-    try {
-      await full(c);
-    } catch (e) {
-      return;
-    }
+  if (!c || starting) return;
+  starting = true;
+  try {
+    if (c.lazy) await full(c);
+  } catch (e) {
+    starting = false;
+    renderMenu(); // 譜面を読めなかった: 選んだ行の下に知らせを出す
+    return;
   }
+  try {
+    await loadAndPlay(c, mode);
+  } finally {
+    starting = false;
+  }
+}
+// キー音を読んで (読み込みの画面を出す)、プレイを始める
+async function loadAndPlay(c, mode) {
   ensureAC();
   ac.resume();
   lastMode = mode;
