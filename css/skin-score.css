@@ -221,17 +221,23 @@ html[data-skin='score'] .opt b {
   html[data-skin='score'] .opt b small {
     display: none;
   }
-  /* 縦の画面: 曲のリストの紙をこげ茶の下地 (.mb) の上にじかに置く。横の見開きと同じく周りに下地を少し見せ、
-     ちぎれた下の縁・リストの終わり・端より先へ引っぱったときに見えるのも下地 (紙の下に同じ紙を敷かない)。
+  /* 縦の画面: 曲のリストの紙をこげ茶の下地 (.mb) の上に置く。左右と上 (ルーラーの上) に下地を少し見せる。
+     下は紙を画面の下端まで続け、下地が見えるのはリストの終わり (ちぎれた縁の先) だけにする。
+     ちぎれた縁の先を描く .ls::after を、ページの羊皮紙ではなくこげ茶の下地にする (横の見開きでは紙の下はページ)。
      上の縁は見出しの黒いルーラーが紙の頭を押さえているので、ちぎれた縁を出さない */
   html[data-skin='score'] .mb {
-    padding: 8px clamp(6px, 2vw, 18px);
-  }
-  html[data-skin='score'] .ls {
-    background: none;
+    padding: 8px clamp(6px, 2vw, 18px) 0;
   }
   html[data-skin='score'] .ls::before {
     display: none;
+  }
+  html[data-skin='score'] .ls::after {
+    background:
+      url(../img/deckle-rim-b.svg) 0 0/100% 16px no-repeat,
+      linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 12px) 0 0/100% 16px no-repeat,
+      var(--cover);
+    /* ちぎれた縁の上の紙は、無地の下敷きではなく曲のリストの紙 (しみ・焼けのある) をそのまま見せる */
+    margin-top: -14px;
   }
 }
 @media (max-width: 379px) {
