@@ -74,6 +74,7 @@ function loadSettings() {
       rand: 'off',
       gauge: 'normal',
       scroll: 'bpm',
+      bpmBase: 'main', // 速さの基準の BPM (render.js、bms.js の baseBpm)
       skin: 'score',
       dp: 2,
       kf: 'all',

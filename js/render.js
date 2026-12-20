@@ -5,6 +5,7 @@ import {lvl} from './library.js';
 import {subOf} from './menu.js';
 import {vis} from './settings.js';
 import {KLAB, game, vtime, t2b, tick} from './game.js';
+import {baseBpm} from './bms.js';
 export {viewW, judgeY, wOf, GAP, layout, paintBg, resetHud, frame};
 
 // 画面の寸法 (layout で決める): キャンバスの幅・高さ・画素の倍率、判定線の高さ、鍵盤の高さ、レーン全体の左端と幅
@@ -384,7 +385,7 @@ function scrollView() {
     nowBeat = t2b(now),
     constant = settings.scroll == 'const',
     secs = 2.4 / settings.hs, // 画面の上から判定線までにかかる秒数
-    beats = (game.ch.H.bpm / 60) * secs, // 同じく拍数
+    beats = (baseBpm(game.ch, settings.bpmBase) / 60) * secs, // 同じく拍数 (基準の BPM のとき。設定で最初・いちばん長い・最後から選ぶ)
     pxPerBeat = judgeY / beats,
     pxPerSec = judgeY / secs;
   const yOf = (b, t) => (constant ? judgeY - (t - now) * pxPerSec : judgeY - (b - nowBeat) * pxPerBeat);

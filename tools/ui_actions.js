@@ -92,6 +92,7 @@ async function openPage(browser, url, sent) {
       if (k == 'WAIT') await page.waitForTimeout(2500);
       else await page.keyboard.press(k);
       await page.waitForTimeout(350);
+      await page.waitForSelector('#load', {state: 'hidden', timeout: 30000}); // キー音の読み込みの速さで結果が変わらないように
       lines.push(k + ' ' + (await page.evaluate(pageState)));
     }
     lines.push(...page.errors.map(e => 'ページのエラー: ' + e));

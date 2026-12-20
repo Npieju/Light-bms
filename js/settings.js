@@ -74,6 +74,16 @@ const OPTS = [
   },
   {
     t: 'detail',
+    id: 'bpmBase',
+    n: '速さの基準の BPM',
+    seg: [
+      ['start', '最初'],
+      ['main', 'メイン'], // ノーツがいちばん多い BPM (bms.js の baseBpm)
+      ['end', '最後'],
+    ],
+  },
+  {
+    t: 'detail',
     id: 'off',
     n: '判定タイミング',
     min: -200,
@@ -183,7 +193,7 @@ function applyOpt(id) {
   renderMenu();
   if (id == 'sud' || id == 'hs') {
     const e = $('v-hs');
-    if (e) e.textContent = OPTS[2].f(settings.hs);
+    if (e) e.textContent = OPTS.find(o => o.id == 'hs').f(settings.hs);
   }
   renderPause();
 }

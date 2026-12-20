@@ -1,5 +1,5 @@
 // BMS パーサ (tools/make_catalog.js もここの parseBMS を使う)。
-export {decodeText, parseBMS, hash, stats};
+export {decodeText, parseBMS, hash, stats, baseBpm};
 
 const KEYMAP = {16: 0, 11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 18: 6, 19: 7};
 // PMS (9KEY): 1〜5 列 = 11〜15、6〜9 列 = 22〜25。ロングノーツは 51〜55, 62〜65
@@ -229,6 +229,37 @@ const hash = s => {
   }
   return (h >>> 0).toString(36);
 };
+/* 流れる速さ (ハイスピード) の基準にする BPM。which:
+   'start' 最初の BPM (#BPM)、'main' いちばん多くのノーツが置かれている BPM、'end' 最後のノーツのときの BPM。
+   テンポが途中で変わる曲で、どこを基準の速さにするかを選ぶ (BMS のプレイヤーで「メイン BPM」と呼ぶもの)。一度数えたら譜面に覚えておく */
+function baseBpm(c, which) {
+  if (!c._bpm) {
+    const segs = c.segs.filter(s => s.bpm > 0), // 一時停止の区間は除く
+      count = new Map(); // BPM → その BPM のときに置かれているノーツの数
+    const bpmAt = t => {
+      let bpm = c.H.bpm;
+      for (const s of segs) {
+        if (s.t > t) break;
+        bpm = s.bpm;
+      }
+      return bpm;
+    };
+    let main = c.H.bpm,
+      most = 0;
+    for (const n of c.notes) {
+      const bpm = bpmAt(n.t),
+        k = (count.get(bpm) || 0) + 1;
+      count.set(bpm, k);
+      if (k > most) {
+        main = bpm;
+        most = k;
+      }
+    }
+    const last = c.notes.reduce((m, x) => Math.max(m, x.t), 0);
+    c._bpm = {start: c.H.bpm, main, end: bpmAt(last)};
+  }
+  return c._bpm[which] || c._bpm.start;
+}
 // 譜面の統計 (ノーツ数・長さ・密度・最大の密度・BPM の幅・TOTAL)。選曲画面と目録 (tools/make_catalog.js) で同じものを使う
 function stats(c) {
   if (c._st) return c._st;
