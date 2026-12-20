@@ -86,7 +86,9 @@ html[data-skin='score'] .mb {
 }
 /* 右のページ: 見出しの行 (曲数・難易度の付箋) と曲のリストで 1 枚の長い紙。ページの下地の上に置いてあり、全体でスクロールする。
    見出しの行は上に貼り付いて残る (sticky)。端より先へ引っぱると (iOS のバウンス) 見出しの付箋ごと紙が動き、紙の外の下地が見える。
-   しみ・左右の焼け・終わりの角の折れは紙と一緒にスクロールし、上端と下端はちぎれた縁。曲が少なくて紙が短いときは下の縁から先も下地 */
+   しみ・左右の焼け・終わりの角の折れは紙と一緒にスクロールし、上端と下端はちぎれた縁。曲が少なくて紙が短いときは下の縁から先も下地。
+   紙の模様は曲のリスト (.songs) そのものに描く。スクロールする箱の背景を中身と一緒に動かす指定 (background-attachment: local) は、
+   Safari がスクロール中に追いかけず、描き直したとき (難易度を変えたときなど) に模様が飛ぶため */
 html[data-skin='score'] .ls {
   position: relative;
   --ch: 44px;
@@ -94,11 +96,7 @@ html[data-skin='score'] .ls {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-padding-top: var(--ch);
-  background:
-    url(../img/crease-br.webp) 100% 100%/160px no-repeat local,
-    url(../img/stains.webp) 0 0/100% auto repeat-y local,
-    var(--parch) local,
-    var(--parch) scroll;
+  background: var(--parch);
 }
 html[data-skin='score'] .ls > * {
   flex: none;
@@ -107,6 +105,10 @@ html[data-skin='score'] .songs {
   overflow: visible;
   flex: none;
   min-height: 0;
+  background:
+    url(../img/crease-br.webp) 100% 100%/160px no-repeat,
+    url(../img/stains.webp) 0 0/100% auto repeat-y,
+    var(--parch);
 }
 /* 見出しの行は紙の上を滑らせる黒いリーディングルーラー。上に貼り付いたまま紙が下を流れる。
    下の縁に目盛り、紙に落ちる影。曲数と難易度の見出しはルーラーに白で刷り、選んだ見出しは金 */
