@@ -278,7 +278,9 @@ AUTO = [
     A('cellosuite1', '無伴奏チェロ組曲第1番 プレリュード', 'J.S.バッハ', 'ト長調 BWV 1007', tempo='midi', extra='nhp', source='Mutopia #517 (Andreas Scherer) Public Domain'),
     A('impc', '即興曲 ハ短調 Op.90-1', 'F.シューベルト', 'D.899 Op.90-1', tempo='midi', extra='nhp', source='Mutopia #1192 (Ph. Raynaud) Public Domain'),
     A('imp1423', '即興曲 変ロ長調 Op.142-3', 'F.シューベルト', 'D.935 Op.142-3「ロザムンデ」の主題による変奏曲', tempo='midi', source='Mutopia #1721 (Simon Otten) Public Domain'),
-    A('marchmil', '軍隊行進曲', 'F.シューベルト', '3 つの軍隊行進曲 D.733 より 第1番（ピアノ連弾）', tempo=132, source='Mutopia #1545 (Ph. Raynaud) Public Domain'),
+    A('marchmil', '軍隊行進曲', 'F.シューベルト', '3 つの軍隊行進曲 D.733 より 第1番（ピアノ連弾）', tempo=132,
+      # 連弾: 段の名前 (secUp・secDown・PriUp・PriDown) では手を決めず、高さで決める (プリモの右手が旋律、セコンドの左手がバス)
+      tracks={1: ('M', 'pf'), 2: ('L', 'pf'), 3: ('R', 'pf'), 4: ('M', 'pf')}, source='Mutopia #1545 (Ph. Raynaud) Public Domain'),
     A('quartettsatz', '弦楽四重奏曲第12番「四重奏断章」', 'F.シューベルト', 'ハ短調 D.703', gain=0.56, tempo='midi', source='Mutopia #1196 (Ph. Raynaud) Public Domain'),
     A('octet', '弦楽八重奏曲 第1楽章', 'F.メンデルスゾーン', '変ホ長調 Op.20 第1楽章', tempo=116, tracks={1: ('R', 'vn'), 2: ('A', 'vn'), 3: ('A', 'vn'), 4: ('A', 'vn'), 5: ('A', 'va'), 6: ('A', 'va'), 7: ('A', 'vc'), 8: ('L', 'vc')}, source='Mutopia #612 (Alexander Klein) CC BY-SA 4.0'),
     A('tchvc', 'ヴァイオリン協奏曲 ニ長調 第1楽章', 'P.チャイコフスキー', 'Op.35 第1楽章', gain=0.58, tempo='midi', source='Mutopia #466 (Will Oram) Public Domain'),

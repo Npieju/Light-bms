@@ -377,9 +377,28 @@ def gm_inst(prog):
     return 'pf'
 
 
+# 楽譜の段の名前 (MIDI のトラック名の ':' より前) から、ピアノ・オルガンのどちらの手の段かを決める。
+# LilyPond の楽譜では、段に up / down、upper / lower、RH / LH、right / left、dessus / gauche (仏)、md / mg (仏)、pedal などと名前を付けることが多い
+LEFT_STAFF = re.compile(r'down|lower|left|^lh|gauche|^mg$|pedal', re.I)
+RIGHT_STAFF = re.compile(r'up|right|^rh|dessus|^md$', re.I)
+
+
+def staff_hand(name):
+    """トラック名 → 'L' (左手の段・ペダル) / 'R' (右手の段) / None (名前から分からない)"""
+    staff = name.split(':')[0]
+    if LEFT_STAFF.search(staff):
+        return 'L'
+    if RIGHT_STAFF.search(staff):
+        return 'R'
+    return None
+
+
 def auto_tracks(path):
     """トラックの役割と楽器を決める: ピアノ 2 段は右手/左手、オルガンはペダル鍵盤、
-    アンサンブルは一番低いトラックをバス、ほかは旋律の候補 (X)"""
+    アンサンブルは一番低いトラックをバス、ほかは旋律の候補 (X)。
+    ピアノ・オルガンで段が 3 つ以上に分かれていて (右手 2 声・左手 2 声など)、どのトラックも名前で手が分かるときは、
+    手は名前で決める: 右手の段のいちばん高いトラックが旋律 (R)、ほかの右手は内声 (M)、左手の段はどれもバスと伴奏 (L)、
+    オルガンのペダルはペダル (P)。名前で分からないときは高さの順で決める (いちばん高いトラックが R、いちばん低いトラックが L)"""
     m = mido.MidiFile(path)
     info = {}
     for ti, tr in enumerate(m.tracks):
@@ -387,12 +406,24 @@ def auto_tracks(path):
         if len(ns) < 5:
             continue
         prog = next((x.program for x in tr if x.type == 'program_change'), None)
-        info[ti] = (gm_inst(prog), sum(x.note for x in ns) / len(ns))
+        name = next((x.name for x in tr if x.type == 'track_name'), '')
+        info[ti] = (gm_inst(prog), sum(x.note for x in ns) / len(ns), staff_hand(name), name)
     order = sorted(info, key=lambda t: info[t][1])  # 低い順
     insts = {v[0] for v in info.values()}
     if len(order) == 1:
         return {order[0]: ('R', info[order[0]][0])}
     if insts <= {'pf', 'og'} and len(order) <= 4:
+        hands = {t: info[t][2] for t in order}
+        if len(order) >= 3 and None not in hands.values() and {'L', 'R'} <= set(hands.values()):
+            right = [t for t in order if hands[t] == 'R']
+            organ_pedal = insts == {'og'} and len(order) >= 3
+            roles = {}
+            for t in order:
+                if hands[t] == 'R':
+                    roles[t] = 'R' if t == right[-1] else 'M'
+                else:
+                    roles[t] = 'P' if organ_pedal and re.search('pedal', info[t][3], re.I) else 'L'
+            return {t: (roles[t], info[t][0]) for t in order}
         roles = {order[-1]: 'R', order[0]: 'P' if insts == {'og'} and len(order) >= 3 else 'L'}
         return {t: (roles.get(t, 'M'), info[t][0]) for t in order}
     out = {}
