@@ -8,7 +8,9 @@ import {charts, bmsMsg, clearImported, importFiles} from './library.js';
 import {DEV, RATE_API, RQ, sendRates, renderMenu, placeCanvas} from './menu.js';
 import {game} from './game.js';
 import {viewW, wOf, layout} from './render.js';
-import {attract, renderPause} from './screens.js';
+import {attract, renderPause, start} from './screens.js';
+import {renderHelp} from './help.js';
+import {KEY_COUNTS, laneKeys, keyName, addLaneKey, removeLaneKey, resetKeys, isEdited, refusedKey} from './keymap.js';
 export {
   RN,
   vis,
@@ -26,6 +28,7 @@ export {
   closeIntro,
   openHelp,
   closeHelp,
+  keyCapture,
   initSettings,
 };
 
@@ -178,10 +181,100 @@ function renderSet() {
         return `<button class="vl" data-adj="${i}"><span>${o.n}</span><b>${esc(valText(o))}</b></button>`;
       }).join('') +
       `<div class="btns"><button class="btn sm" data-act="fit">画面幅に合わせる</button><button class="btn sm" data-act="reset">表示を初期値に戻す</button></div>`;
+  if (tab == 'keys') h = keysTabHTML();
   if (tab == 'bms')
     h = `<p class="note">${vocab.t.pickFiles}を、キー音（wav / ogg / mp3）と一緒に選んでください。読み込んだ曲はページを閉じると消えます。</p><div class="btns"><button class="btn sm" data-act="fi">ファイルを選ぶ</button><button class="btn sm" data-act="fd">フォルダを選ぶ</button>${charts.some(c => c.group != '収録曲') ? '<button class="btn sm" data-act="clr">読み込んだ曲を消す</button>' : ''}</div><p class="note" role="status">${esc(bmsMsg)}</p><p class="note">対応: 4KEY / 5KEY / 7KEY / 9KEY（PMS）/ スクラッチ、BPM 変化、STOP、ロングノーツ（#LNTYPE 1, #LNOBJ）、#RANDOM。ダブルプレイは未対応です。</p>`;
   $('sbody').innerHTML = h;
   markSet();
+}
+/* キー (キーコンフィグ): キー数を選び、レーンごとに割り当てたキーを出す。＋ を押してからキーを押すと足し、キーを押すと外す。
+   1 つのレーンに何個でも割り当てられる。ほかのレーンにあったキーは、そのレーンから移る。初期値に戻す・試し弾き (前奏曲 第7番) */
+let kmN = 0, // 編集しているキー数
+  kmCap = null, // キーを待っているレーン (待っていなければ null)
+  kmMsg = '';
+const TRY_SONG = 'cprelude7'; // 試し弾きの曲: ショパン 前奏曲 第7番 (短くて易しい)
+// 試し弾きの譜面: その曲の、キー数 n の譜面でいちばん易しいもの
+const tryChart = n =>
+  charts
+    .filter(c => c.song == TRY_SONG && c.keys == n)
+    .sort((a, b) => (a.H.diff || 0) - (b.H.diff || 0) || (+a.H.level || 0) - (+b.H.level || 0))[0];
+function keysTabHTML() {
+  if (!KEY_COUNTS.includes(kmN)) kmN = KEY_COUNTS.includes(game.ch?.keys) ? game.ch.keys : 7;
+  const m = laneKeys(kmN),
+    lanes = Object.keys(m)
+      .map(Number)
+      .sort((a, b) => a - b),
+    lane = l =>
+      `<div class="o km"><span class="kl">${l == 0 ? 'スクラッチ' : kmN == 14 ? (l <= 7 ? '左 ' + l : '右 ' + (l - 7)) : l}</span><span class="kks">` +
+      m[l]
+        .map(
+          code =>
+            `<button class="kk" data-kmrm="${esc(code)}" data-l="${l}" aria-label="${esc(keyName(code))} を外す">${esc(keyName(code))}<i aria-hidden="true">×</i></button>`,
+        )
+        .join('') +
+      `<button class="kk add${kmCap === l ? ' on' : ''}" data-kmadd="${l}" aria-label="キーを足す">${kmCap === l ? 'キーを押す' : '＋'}</button></span></div>`;
+  return (
+    `<div class="o"><div><span>キー数</span></div><div class="seg kmn">${KEY_COUNTS.map(n => `<button data-km="${n}" aria-pressed="${n == kmN}">${n}</button>`).join('')}</div></div>` +
+    lanes.map(lane).join('') +
+    `<p class="note" role="status">${esc(kmMsg)}</p>` +
+    `<div class="btns"><button class="btn sm" data-act="kmtry"${tryChart(kmN) ? '' : ' disabled'}>試し弾き</button><button class="btn sm" data-act="kmreset"${isEdited(kmN) ? '' : ' disabled'}>初期値に戻す</button></div>`
+  );
+}
+// キーを待っているときに押されたキー: そのレーンに足す (Esc でやめる)。キーを受け取ったら true
+function keyCapture(e) {
+  if (kmCap == null) return false;
+  e.preventDefault();
+  if (e.repeat) return true;
+  if (e.code == 'Escape') kmMsg = '';
+  else if (refusedKey(e.code)) {
+    kmMsg = `${keyName(e.code)} は演奏に使えません`;
+    renderSet();
+    return true;
+  } else {
+    addLaneKey(kmN, kmCap, e.code);
+    kmMsg = '';
+    sfx('tap');
+  }
+  kmCap = null;
+  keysChanged();
+  return true;
+}
+// 割り当てが変わったら、設定・遊び方・鍵盤のキーの名前を描き直す
+function keysChanged() {
+  renderSet();
+  renderHelp();
+  layout();
+}
+// キーのタブのボタン。押したものを扱ったら true
+function onKeysClick(b) {
+  const d = b.dataset;
+  if (d.km) {
+    kmN = +d.km;
+    kmCap = null;
+    kmMsg = '';
+  } else if (d.kmadd != null) {
+    kmCap = kmCap === +d.kmadd ? null : +d.kmadd;
+    kmMsg = '';
+  } else if (d.kmrm) {
+    removeLaneKey(kmN, +d.l, d.kmrm);
+    kmCap = null;
+  } else if (d.act == 'kmreset') {
+    resetKeys(kmN);
+    kmCap = null;
+  } else if (d.act == 'kmtry') {
+    // 設定を閉じて、そのキー数の試し弾きの譜面をすぐに始める (選曲画面は出さない)
+    const c = tryChart(kmN);
+    if (!c) return true;
+    kmCap = null;
+    $('set').hidden = true;
+    settings.sel = c.key;
+    saveS();
+    start('play');
+    return true;
+  } else return false;
+  sfx('tap');
+  keysChanged();
+  return true;
 }
 const NOTES_OPT = ['rand', 'asc', 'side'];
 function applyOpt(id) {
@@ -211,13 +304,13 @@ function setKey(e) {
   const k = e.code,
     rs = setRows(),
     r = rs[sc],
-    TABS = ['play', 'detail', 'bms', 'other'];
+    TABS = ['play', 'detail', 'keys', 'bms', 'other'];
   const go = t => {
     tab = t;
     sfx('tap');
     renderSet();
   };
-  if (/^(Digit|Numpad)[1234]$/.test(k)) {
+  if (/^(Digit|Numpad)[1-5]$/.test(k)) {
     sc = 0;
     go(TABS[+k.slice(-1) - 1]);
     return true;
@@ -234,7 +327,7 @@ function setKey(e) {
   if (!d && !act) return false;
   if (r == $('tabs')) {
     const i = TABS.indexOf(tab);
-    go(TABS[(i + (d || 1) + 3) % 3]);
+    go(TABS[(i + (d || 1) + TABS.length) % TABS.length]);
     return true;
   }
   const seg = r.querySelector('.seg'),
@@ -260,6 +353,10 @@ function setKey(e) {
     if (act || d > 0 != (sw.getAttribute('aria-pressed') == 'true')) sw.click();
     return true;
   }
+  if (act && r.matches('.km')) {
+    r.querySelector('[data-kmadd]').click(); // キーのタブのレーンの行: キーを足す
+    return true;
+  }
   if (act && r.matches('button')) {
     r.click();
     return true;
@@ -278,6 +375,7 @@ function openSet(t) {
   $('setx').focus();
 }
 function closeSet() {
+  kmCap = null;
   sfx('close');
   $('set').hidden = true;
   $('menu').hidden = false;
@@ -373,6 +471,7 @@ function closeIntro() {
 }
 
 function openHelp() {
+  renderHelp();
   sfx('open');
   $('help').hidden = false;
   $('help').querySelector('.card').scrollTop = 0;
@@ -429,6 +528,7 @@ function initSettingsScreen() {
 function onSettingsClick(e) {
   const b = e.target.closest('button');
   if (!b) return;
+  if (tab == 'keys' && onKeysClick(b)) return;
   const id = b.dataset.id,
     act = b.dataset.act;
   if (b.dataset.adj) {

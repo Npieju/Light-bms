@@ -4,7 +4,8 @@ import {vocab, skin, IMG} from './words.js';
 import {lvl} from './library.js';
 import {subOf} from './menu.js';
 import {vis} from './settings.js';
-import {KLAB, game, vtime, t2b, tick} from './game.js';
+import {game, vtime, t2b, tick} from './game.js';
+import {laneLabel} from './keymap.js';
 import {baseBpm} from './bms.js';
 export {viewW, judgeY, wOf, GAP, layout, paintBg, resetHud, frame};
 
@@ -527,8 +528,7 @@ function drawJudgeLine() {
 }
 // 鍵盤 (押している鍵は沈める) とキーの名前。now はスクラッチの回る角度に使う
 function drawKeyboard(now) {
-  const lab = KLAB[game.ch.keys],
-    ky = viewH - keyboardH;
+  const ky = viewH - keyboardH;
   centerText();
   for (const l of game.lanes) {
     const t = ltype(l),
@@ -540,7 +540,7 @@ function drawKeyboard(now) {
     if (settings.klab) {
       ctx.fillStyle = t == 'w' ? skin.klab[0] : skin.klab[1];
       font(700, 13);
-      ctx.fillText(lab[l], x + w / 2, viewH - Math.min(keyboardH * 0.22, 22));
+      ctx.fillText(laneLabel(game.ch.keys, l), x + w / 2, viewH - Math.min(keyboardH * 0.22, 22), w - 4);
     }
   }
 }

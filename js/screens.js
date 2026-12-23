@@ -4,7 +4,8 @@ import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {full, showRate, renderMenu, placeCanvas, omFollow, omResolve} from './menu.js';
-import {CODES, game, setup} from './game.js';
+import {game, setup} from './game.js';
+import {laneKeys, keyName} from './keymap.js';
 import {layout, resetHud} from './render.js';
 export {attract, start, renderPause, pause, resume, initScreens};
 
@@ -99,12 +100,10 @@ function toMenu() {
   bgmUpdate();
 }
 function renderPauseKeys() {
-  const names = {Space: 'SPACE', Semicolon: ';', ShiftLeft: 'SHIFT', ShiftRight: 'SHIFT'},
-    m = game.ch ? CODES[game.ch.keys] : {},
-    by = {};
-  for (const [code, l] of Object.entries(m))
-    if (game.lanes.includes(l)) (by[l] = by[l] || []).push(names[code] || code.replace(/^(Key|Digit)/, ''));
-  const lanes = game.lanes.map(l => (by[l] ? `<kbd>${[...new Set(by[l])].join('/')}</kbd>` : '')).join('');
+  const m = game.ch ? laneKeys(game.ch.keys) : {};
+  const lanes = game.lanes
+    .map(l => (m[l] && m[l].length ? `<kbd>${[...new Set(m[l].map(keyName))].join('/')}</kbd>` : ''))
+    .join('');
   $('pkeys').innerHTML =
     `弾く ${lanes}<br><kbd>↑</kbd><kbd>↓</kbd> ${vocab.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${vocab.t.sud}　<kbd>ESC</kbd> 一時停止`;
 }

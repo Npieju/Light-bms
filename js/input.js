@@ -16,8 +16,10 @@ import {
   closeIntro,
   openHelp,
   closeHelp,
+  keyCapture,
 } from './settings.js';
-import {CODES, game, press, release} from './game.js';
+import {game, press, release} from './game.js';
+import {keyLaneOf} from './keymap.js';
 import {GAP, layout} from './render.js';
 import {start, pause, resume} from './screens.js';
 export {fitTitles, initInput};
@@ -39,7 +41,7 @@ const up = e => {
 
 const keyLane = e => {
   if (!game.ch) return null;
-  const l = CODES[game.ch.keys][e.code];
+  const l = keyLaneOf(game.ch.keys, e.code);
   return l != null && game.lanes.includes(l) ? l : null;
 };
 const nudge = (id, d, lo, hi) => {
@@ -99,6 +101,7 @@ function onKeyDown(e) {
   if (game.paused && !$('pause').hidden) return pauseKey(e);
   if ((e.code == 'Escape' || e.code == 'KeyP') && playing) return game.paused ? resume() : pause();
   if (menu && !$('adj').hidden) return adjustKey(e);
+  if (menu && !$('set').hidden && keyCapture(e)) return; // キーのタブでキーを待っているとき
   if (menu && !$('set').hidden) return settingsKey(e);
   if (menu && !$('menu').hidden && !e.altKey && !e.ctrlKey && !e.metaKey && charts.length) return menuKey(e);
   if (playing && !game.paused && speedKey(e)) return;

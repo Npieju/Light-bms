@@ -2,7 +2,8 @@
 .tabs {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: column; /* タブの数だけ等分して 1 行に並べる (設定は 5 つ、遊び方は 4 つ) */
+  grid-auto-columns: minmax(0, 1fr);
   border: 1px solid var(--line);
   border-left: 0;
   border-radius: var(--r);
@@ -14,6 +15,8 @@
 }
 .tabs button {
   min-height: 42px;
+  padding: 0 2px;
+  white-space: nowrap;
   border-left: 1px solid var(--line);
   border-radius: 0;
   color: var(--mut);

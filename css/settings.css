@@ -192,3 +192,51 @@
   order: 9;
   margin-top: 6px;
 }
+/* キー (キーコンフィグ): レーンごとの行。左にレーン、右に割り当てたキー (押すと外す) と ＋ (押してからキーを押すと足す) */
+.o.km {
+  grid-template-columns: 5.5em 1fr;
+  align-items: center;
+  padding: 6px 2px;
+}
+.km .kl {
+  font-size: 13px;
+  color: var(--mut);
+}
+.kks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kk {
+  min-width: 40px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line2);
+  border-radius: var(--r);
+  font: 700 13px/1 var(--font);
+  font-stretch: var(--wide);
+  color: var(--fg);
+}
+.kk i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--mut);
+}
+.kk.add {
+  border-style: dashed;
+  color: var(--mut);
+}
+.kk.add.on {
+  border-style: solid;
+  border-color: var(--fg);
+  color: var(--fg);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.seg.kmn {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}

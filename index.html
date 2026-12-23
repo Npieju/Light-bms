@@ -92,8 +92,8 @@
 
 <section id="set" hidden aria-label="設定">
   <div class="sh"><h2>設定</h2><button class="btn sm" id="setx">閉じる</button></div>
-  <p class="keyh" id="setkeys"><kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd>〜<kbd>4</kbd> タブ　<kbd>ESC</kbd> 閉じる</p>
-  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">演奏</button><button role="tab" data-t="detail" aria-selected="false">演奏詳細</button><button role="tab" data-t="bms" aria-selected="false" data-word="bmsTab">BMS</button><button role="tab" data-t="other" aria-selected="false">その他</button></div>
+  <p class="keyh" id="setkeys"><kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> 変える　<kbd>ENTER</kbd> 決定　<kbd>1</kbd>〜<kbd>5</kbd> タブ　<kbd>ESC</kbd> 閉じる</p>
+  <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="play" aria-selected="true">演奏</button><button role="tab" data-t="detail" aria-selected="false">演奏詳細</button><button role="tab" data-t="keys" aria-selected="false">キー</button><button role="tab" data-t="bms" aria-selected="false" data-word="bmsTab">BMS</button><button role="tab" data-t="other" aria-selected="false">その他</button></div>
   <div class="sbody" id="sbody"></div>
   <input type="file" id="fi" multiple class="vh" tabindex="-1">
   <input type="file" id="fd" webkitdirectory multiple class="vh" tabindex="-1">
@@ -118,12 +118,12 @@
     <div class="tabs ht" role="tablist" id="htabs"><button role="tab" data-ht="0" aria-selected="true">操作</button><button role="tab" data-ht="1" aria-selected="false">判定</button><button role="tab" data-ht="2" aria-selected="false" data-word="gaugeTab">ゲージ</button><button role="tab" data-ht="3" aria-selected="false">困ったら</button></div>
     <dl data-hp="0">
       <div><dt>タッチ</dt><dd>列をタップ</dd></div>
-      <div><dt>4KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
-      <div><dt>5KEY</dt><dd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd></dd></div>
-      <div><dt>7KEY</dt><dd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></dd></div>
-      <div><dt>9KEY</dt><dd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>SPACE</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd></dd></div>
-      <div><dt>14KEY</dt><dd><kbd>Z</kbd><kbd>S</kbd><kbd>X</kbd><kbd>D</kbd><kbd>C</kbd><kbd>F</kbd><kbd>V</kbd>　<kbd>M</kbd><kbd>K</kbd><kbd>,</kbd><kbd>L</kbd><kbd>.</kbd><kbd>;</kbd><kbd>/</kbd></dd></div>
-      <div><dt>スクラッチ</dt><dd><kbd>A</kbd> / <kbd>SHIFT</kbd>（オートスクラッチ OFF 時）</dd></div>
+      <div data-hk="4"><dt>4KEY</dt><dd></dd></div>
+      <div data-hk="5"><dt>5KEY</dt><dd></dd></div>
+      <div data-hk="7"><dt>7KEY</dt><dd></dd></div>
+      <div data-hk="9"><dt>9KEY</dt><dd></dd></div>
+      <div data-hk="14"><dt>14KEY</dt><dd></dd></div>
+      <div data-hk="s"><dt>スクラッチ</dt><dd></dd></div>
       <div><dt>ロングノーツ</dt><dd>押したまま、終わりで離す</dd></div>
       <div><dt>プレイ中</dt><dd id="hplay"></dd></div>
       <div><dt>選曲</dt><dd id="hsel"></dd></div>

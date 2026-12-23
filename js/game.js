@@ -6,40 +6,11 @@ import {ac, snd, hush, bgmUpdate, sfx} from './audio.js';
 import {subOf, showRate} from './menu.js';
 import {judgeY, layout} from './render.js';
 import {countPlay} from './plays.js';
-export {CODES, KLAB, game, setup, vtime, t2b, press, release, tick};
+export {game, setup, vtime, t2b, press, release, tick};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
   RANKS = [0.6, 0.8, 1, 1.25];
-// 14KEY は IIDX のダブルプレーと同じ並び (1P: Z S X D C F V、2P: M K , L . ; /)
-const CODES = {
-  14: {
-    KeyZ: 1,
-    KeyS: 2,
-    KeyX: 3,
-    KeyD: 4,
-    KeyC: 5,
-    KeyF: 6,
-    KeyV: 7,
-    KeyM: 8,
-    KeyK: 9,
-    Comma: 10,
-    KeyL: 11,
-    Period: 12,
-    Semicolon: 13,
-    Slash: 14,
-  },
-  9: {KeyA: 1, KeyS: 2, KeyD: 3, KeyF: 4, Space: 5, KeyJ: 6, KeyK: 7, KeyL: 8, Semicolon: 9},
-  4: {KeyD: 1, KeyF: 2, KeyJ: 3, KeyK: 4, KeyA: 0, KeyS: 0, ShiftLeft: 0, ShiftRight: 0},
-  7: {KeyS: 1, KeyD: 2, KeyF: 3, Space: 4, KeyJ: 5, KeyK: 6, KeyL: 7, KeyA: 0, ShiftLeft: 0, ShiftRight: 0},
-  5: {KeyD: 1, KeyF: 2, Space: 3, KeyJ: 4, KeyK: 5, KeyA: 0, KeyS: 0, ShiftLeft: 0, ShiftRight: 0},
-};
-const KLAB = {
-  14: ['', 'Z', 'S', 'X', 'D', 'C', 'F', 'V', 'M', 'K', ',', 'L', '.', ';', '/'],
-  9: ['', 'A', 'S', 'D', 'F', 'SPC', 'J', 'K', 'L', ';'],
-  4: ['A', 'D', 'F', 'J', 'K'],
-  7: ['A', 'S', 'D', 'F', 'SPC', 'J', 'K', 'L'],
-  5: ['A', 'D', 'F', 'SPC', 'J', 'K'],
-};
+// 鍵盤のキーの割り当ては keymap.js
 const game = {
   mode: 'menu',
   ch: null,
