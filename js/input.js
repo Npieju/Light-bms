@@ -172,6 +172,7 @@ function menuKey(e) {
   const k = e.code,
     ae = document.activeElement,
     onSel = ae && ae.matches && ae.matches('.sr.on .rm');
+  if (ae && ae.tagName == 'SELECT' && /^Arrow/.test(k)) return; // 選択肢 (フォルダ・おまかせ選曲のレベル) の中の移動
   if (k == 'ArrowDown' || k == 'ArrowUp') {
     moveSong(k == 'ArrowDown' ? 1 : -1);
     e.preventDefault();

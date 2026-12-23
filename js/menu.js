@@ -408,7 +408,8 @@ function groupsOf() {
 // 一覧の下の出典と、手持ちの譜面を読み込むボタン
 const credH = () =>
   `<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${vocab.t.myFiles}を読み込む</button></p>`;
-let curSongs = [];
+let curSongs = [],
+  curGroup = null; // 今出している一覧 (おまかせ選曲が選ぶ範囲)
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
 function select(c, keepDp) {
   if (!c) return;
@@ -450,6 +451,7 @@ function renderMenu(scroll) {
   $('dt').hidden = false;
   const g = groups.find(x => x.songs.some(s => s.charts.includes(sel))) || groups[0];
   curSongs = g.songs;
+  curGroup = g;
   $('foldn').textContent = foldName(settings.folder);
   const cols = [...new Set(g.songs.flatMap(s => s.charts.map(dOf)))].sort((a, b) => a - b), // 難易度の列
     sd = dOf(sel);
@@ -550,7 +552,7 @@ function renderListHead(g, cols, sd) {
 // 曲の一覧。選んでいる行を返す
 function renderSongRows(g, cols, sel, scroll) {
   const focused = $('songs').contains(document.activeElement);
-  $('songs').innerHTML = g.songs.map(s => songRowHTML(s, cols, sel)).join('') + credH();
+  $('songs').innerHTML = omRowHTML(g, cols) + g.songs.map(s => songRowHTML(s, cols, sel)).join('') + credH();
   showRate('srate', sel);
   const row = $('songs').querySelector('.sr.on');
   if (row) {
@@ -558,6 +560,48 @@ function renderSongRows(g, cols, sel, scroll) {
     if (focused) row.querySelector('.rm').focus({preventScroll: true});
   }
   return row;
+}
+/* おまかせ選曲: 一覧の先頭の行。難易度の列ごとのボタンで、今の一覧 (フォルダ・キー数で絞り込んだもの) から
+   その難易度の譜面を 1 つ選ぶ。まだ遊んでいない譜面 (記録がない) を優先し、今選んでいる譜面は避ける。
+   行の中でレベルを決めておくと (settings.omLv)、そのレベルの譜面から選ぶ。そのレベルの譜面がない列は「–」 */
+const omLevelOf = c => String(c.H.level || '');
+// 一覧にあるレベル (数の順)
+function omLevels(g) {
+  return [...new Set(g.songs.flatMap(s => s.charts.map(omLevelOf)).filter(Boolean))].sort(
+    (a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b),
+  );
+}
+// 今のレベルの決め方 (一覧にないレベルを覚えていたら「すべて」として扱う)
+const omLevel = g => (omLevels(g).includes(settings.omLv) ? settings.omLv : 'all');
+// 難易度 d・レベル lv で選べる譜面
+const omPool = (g, d, lv) =>
+  g.songs.flatMap(s => s.charts).filter(c => dOf(c) == d && (lv == 'all' || omLevelOf(c) == lv));
+function omRowHTML(g, cols) {
+  const lv = omLevel(g),
+    opts = ['all', ...omLevels(g)]
+      .map(v => `<option value="${esc(v)}"${v == lv ? ' selected' : ''}>${v == 'all' ? vocab.t.all : esc(v)}</option>`)
+      .join('');
+  return (
+    `<div class="sr om"><i class="lp" aria-hidden="true"></i><div class="rm"><span class="tt"><b>${vocab.t.om}</b>` +
+    `<small class="oml">${vocab.t.omLv}<b>${lv == 'all' ? vocab.t.all : esc(lv)}</b><select class="omlv" aria-label="${vocab.t.om}の${vocab.t.omLv}">${opts}</select></small></span>` +
+    '<span class="lm"></span><span class="dj"></span></div>' +
+    cols
+      .map(d =>
+        omPool(g, d, lv).length
+          ? `<button class="cl" data-om="${d}" style="--dc:var(--d${d})" aria-label="${vocab.t.om}（${diffs[d].r}${lv == 'all' ? '' : ` ${vocab.t.omLv} ${esc(lv)}`}）"><span>?</span></button>`
+          : '<span class="cl x" aria-hidden="true">–</span>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
+// おまかせ選曲で難易度 d の譜面を選ぶ
+function omPick(d) {
+  if (!curGroup) return;
+  const pool = omPool(curGroup, d, omLevel(curGroup)).filter(c => c != cur()),
+    fresh = pool.filter(c => !bests[c.key]),
+    from = fresh.length ? fresh : pool;
+  if (from.length) select(from[Math.floor(Math.random() * from.length)]);
 }
 /* 1 曲の行: ランプ、曲名 (選んでいる行は記録と譜面の数字も)、難易度の列ごとの譜面。
    行が表す譜面 rc は、選んでいる行なら選んでいる譜面、ほかの行は今の難易度にいちばん近い譜面 */
@@ -695,8 +739,20 @@ function initSongList() {
       openSet('bms');
       return;
     }
+    if (b.dataset.om) {
+      omPick(+b.dataset.om);
+      return;
+    }
     const c = charts.find(x => x.key == b.dataset.k);
     if (c) select(c, b.classList.contains('rm'));
+  });
+  // おまかせ選曲のレベル
+  $('songs').addEventListener('change', e => {
+    if (!e.target.matches('.omlv')) return;
+    settings.omLv = e.target.value;
+    sfx('tap');
+    saveS();
+    renderMenu();
   });
   // 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
   $('colh').addEventListener('click', e => {

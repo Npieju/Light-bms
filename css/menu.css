@@ -383,6 +383,45 @@
 .sr.on .cl.x {
   color: var(--dim);
 }
+/* おまかせ選曲の行: 難易度の列は「?」。レベルは文字の上に透明な選択肢を重ねる (フォルダと同じ。iOS が拡大しないよう 16px) */
+.sr.om .cl {
+  color: var(--dc);
+}
+.sr.om .lp::before {
+  visibility: hidden;
+}
+.tt small.oml {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 6px;
+  overflow: visible;
+}
+.oml b {
+  font-weight: 700;
+  color: var(--fg);
+}
+.oml b::after {
+  content: '▾';
+  margin-left: 3px;
+  font-size: 0.85em;
+  color: var(--mut);
+}
+.omlv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+  border: 0;
+}
+.oml:focus-within {
+  outline: 2px solid var(--acc, currentColor);
+  outline-offset: 2px;
+}
 .cred {
   margin: 0;
   padding: 20px 16px 28px;
