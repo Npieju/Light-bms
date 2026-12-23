@@ -17,12 +17,14 @@ import {
   openHelp,
   closeHelp,
   keyCapture,
+  keysChanged,
 } from './settings.js';
 import {game, press, release, fitTiming} from './game.js';
 import {keyLaneOf} from './keymap.js';
+import {startMidi} from './midi.js';
 import {GAP, layout} from './render.js';
 import {start, pause, resume} from './screens.js';
-export {fitTitles, initInput};
+export {fitTitles, midiKey, initInput};
 
 const tapTime = e => (ac ? ac.currentTime - Math.max(0, Math.min(0.1, (performance.now() - e.timeStamp) / 1000)) : 0);
 const laneAt = x => {
@@ -241,8 +243,17 @@ function laneKey(e) {
   press(l, tapTime(e));
 }
 
+// MIDI キーボードの鍵: キーの割り当てを待っていればそのキーとして、プレイ中なら鍵盤のキーとして扱う (ほかの画面では使わない)
+function midiKey(code, down, timeStamp) {
+  const e = {code, timeStamp, repeat: false, preventDefault() {}};
+  if (!down) letGo(keysDown, code, e);
+  else if (game.mode == 'play' && !game.paused) laneKey(e);
+  else if (game.mode == 'menu' && !$('set').hidden) keyCapture(e);
+}
+
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
 function initInput() {
+  if (settings.midi) startMidi(keysChanged);
   canvas.addEventListener('pointerdown', e => {
     if (game.mode != 'play' || game.paused) return;
     e.preventDefault();

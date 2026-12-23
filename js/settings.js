@@ -10,6 +10,7 @@ import {game} from './game.js';
 import {viewW, wOf, layout} from './render.js';
 import {attract, renderPause, start} from './screens.js';
 import {renderHelp} from './help.js';
+import {midiSupported, midiNames, startMidi, stopMidi} from './midi.js';
 import {KEY_COUNTS, laneKeys, keyName, addLaneKey, removeLaneKey, resetKeys, isEdited, refusedKey} from './keymap.js';
 export {
   RN,
@@ -29,6 +30,7 @@ export {
   openHelp,
   closeHelp,
   keyCapture,
+  keysChanged,
   initSettings,
 };
 
@@ -216,6 +218,9 @@ function keysTabHTML() {
   return (
     `<div class="o"><div><span>キー数</span></div><div class="seg kmn">${KEY_COUNTS.map(n => `<button data-km="${n}" aria-pressed="${n == kmN}">${n}</button>`).join('')}</div></div>` +
     lanes.map(lane).join('') +
+    (midiSupported()
+      ? `<div class="o t"><span>MIDI キーボード　<small>${esc(midiNames().join('、'))}</small></span><button class="sw" data-act="kmmidi" aria-pressed="${!!settings.midi}" aria-label="MIDI キーボード"></button></div>`
+      : '') +
     `<p class="note" role="status">${esc(kmMsg)}</p>` +
     `<div class="btns"><button class="btn sm" data-act="kmtry"${tryChart(kmN) ? '' : ' disabled'}>試し弾き</button><button class="btn sm" data-act="kmreset"${isEdited(kmN) ? '' : ' disabled'}>初期値に戻す</button></div>`
   );
@@ -239,9 +244,22 @@ function keyCapture(e) {
   keysChanged();
   return true;
 }
+// MIDI キーボードを使う・やめる
+async function toggleMidi() {
+  kmMsg = '';
+  if (settings.midi) stopMidi();
+  else if (!(await startMidi(keysChanged))) {
+    kmMsg = 'MIDI キーボードを使えませんでした';
+    keysChanged();
+    return;
+  }
+  settings.midi = !settings.midi;
+  saveS();
+  keysChanged();
+}
 // 割り当てが変わったら、設定・遊び方・鍵盤のキーの名前を描き直す
 function keysChanged() {
-  renderSet();
+  if (!$('set').hidden) renderSet();
   renderHelp();
   layout();
 }
@@ -261,6 +279,9 @@ function onKeysClick(b) {
   } else if (d.act == 'kmreset') {
     resetKeys(kmN);
     kmCap = null;
+  } else if (d.act == 'kmmidi') {
+    kmCap = null;
+    toggleMidi();
   } else if (d.act == 'kmtry') {
     // 設定を閉じて、そのキー数の試し弾きの譜面をすぐに始める (選曲画面は出さない。選んでいる曲は変えない)
     const c = tryChart(kmN);
