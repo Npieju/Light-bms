@@ -196,6 +196,10 @@
   background: var(--fg);
   color: var(--bg);
 }
+/* スコアの列の見出し: 広い画面だけ (縦の画面にはスコアの列がない) */
+.hsc {
+  display: none;
+}
 .songs {
   flex: 1;
   min-height: 0;

@@ -295,6 +295,17 @@
   .hc {
     width: 52px;
   }
+  /* スコアの列 (.dj、行の右の余白 20px の内側) の真上に置く */
+  .hsc {
+    display: block;
+    width: 72px;
+    margin-right: 20px;
+    border-left: 0;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+  }
   .lp {
     width: 24px;
   }

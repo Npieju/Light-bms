@@ -80,6 +80,7 @@ function loadSettings() {
       kf: 'all',
       sd: -1,
       sdir: 1,
+      ss: 0, // スコア順 (1 低い順 / -1 高い順 / 0 しない。menu.js の groupsOf)
       bgm: true,
       sfx: true,
       folder: 'A-I',

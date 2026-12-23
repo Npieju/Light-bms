@@ -406,6 +406,24 @@ function groupsOf() {
         return nx - ny || (nx ? 0 : (x - y) * settings.sdir) || i - j;
       });
     }
+  // スコアの列の見出しを押したときは、スコア (EX スコアの割合) の順 (settings.ss: 1 低い順 / -1 高い順 / 0 しない)。
+  // スコアは列に出している譜面 (今の難易度にいちばん近い譜面) で見る。記録のない曲はいつも後ろ、同じスコアは今の並びのまま
+  if (settings.ss)
+    for (const g of groups) {
+      const k = new Map(
+        g.songs.map((s, i) => {
+          const b = bestOf(nearest(s, settings.dp));
+          return [s, [b && b.ex ? b.r : NaN, i]];
+        }),
+      );
+      g.songs.sort((a, b) => {
+        const [x, i] = k.get(a),
+          [y, j] = k.get(b),
+          nx = isNaN(x),
+          ny = isNaN(y);
+        return nx - ny || (nx ? 0 : (x - y) * settings.ss) || i - j;
+      });
+    }
   return groups;
 }
 // 一覧の下の出典と、手持ちの譜面を読み込むボタン
@@ -554,19 +572,26 @@ function renderListHead(g, cols, sd) {
     vocab.t.songs(g.songs.length) +
     (settings.sd >= 0
       ? `<span class="srt">${diffs[settings.sd].s} level ${arw}</span>`
-      : `<span class="srt">${LSN[settings.ls] || LSN['comp+']}</span>`);
+      : settings.ss
+        ? `<span class="srt">score ${settings.ss > 0 ? '↑' : '↓'}</span>`
+        : `<span class="srt">${LSN[settings.ls] || LSN['comp+']}</span>`);
   $('cnt').setAttribute(
     'aria-label',
     settings.sd >= 0
       ? `${diffs[settings.sd].r} のレベル順（${settings.sdir > 0 ? '低い順' : '高い順'}）。押すと曲の並びに戻す`
-      : `${g.songs.length} 曲（${LSR[settings.ls] || LSR['comp+']}）。押すと並びを切り替える`,
+      : settings.ss
+        ? `スコア順（${settings.ss > 0 ? '低い順' : '高い順'}）。押すと曲の並びに戻す`
+        : `${g.songs.length} 曲（${LSR[settings.ls] || LSR['comp+']}）。押すと並びを切り替える`,
   );
-  $('colh').innerHTML = cols
-    .map(
-      d =>
-        `<button class="hc${d == sd ? ' on' : ''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${diffs[d].r}（レベル順に並べる）" aria-pressed="${d == sd}">${diffs[d].s}${settings.sd == d ? `<small aria-hidden="true">${arw}</small>` : ''}</button>`,
-    )
-    .join('');
+  // スコアの列 (広い画面の各行の右にある自己ベスト) の見出し: 押すとスコア順。同じ見出しをもう一度押すと低い順⇄高い順
+  $('colh').innerHTML =
+    `<button class="hc hsc${settings.ss ? ' on' : ''}" data-ss="1" aria-label="スコア順に並べる" aria-pressed="${!!settings.ss}">score${settings.ss ? `<small aria-hidden="true">${settings.ss > 0 ? '↑' : '↓'}</small>` : ''}</button>` +
+    cols
+      .map(
+        d =>
+          `<button class="hc${d == sd ? ' on' : ''}" data-d="${d}" style="--dc:var(--d${d})" aria-label="${diffs[d].r}（レベル順に並べる）" aria-pressed="${d == sd}">${diffs[d].s}${settings.sd == d ? `<small aria-hidden="true">${arw}</small>` : ''}</button>`,
+      )
+      .join('');
 }
 // 曲の一覧。選んでいる行を返す
 function renderSongRows(g, cols, sel, scroll) {
@@ -855,8 +880,17 @@ function initSongList() {
   });
   // 列の見出し: その難易度に切り替えて、レベル順に並べる。同じ見出しをもう一度押すと低い順⇄高い順
   $('colh').addEventListener('click', e => {
+    if (e.target.closest('[data-ss]')) {
+      settings.ss = settings.ss > 0 ? -1 : 1;
+      settings.sd = -1;
+      sfx('tap');
+      saveS();
+      renderMenu(true);
+      return;
+    }
     const b = e.target.closest('[data-d]');
     if (!b) return;
+    settings.ss = 0;
     const d = +b.dataset.d;
     if (settings.sd === d) settings.sdir = -settings.sdir;
     else {
@@ -871,6 +905,7 @@ function initSongList() {
   });
   $('cnt').addEventListener('click', () => {
     if (settings.sd >= 0) settings.sd = -1;
+    else if (settings.ss) settings.ss = 0;
     else {
       settings.ls = LSORT[(LSORT.indexOf(settings.ls) + 1) % LSORT.length];
       settings.lsPicked = true;

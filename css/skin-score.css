@@ -730,7 +730,8 @@ html[data-skin='score'] .pbt .lb {
   }
 }
 @container (max-width:619px) {
-  html[data-skin='score'] .dj {
+  html[data-skin='score'] .dj,
+  html[data-skin='score'] .hsc {
     display: none !important;
   }
 }
