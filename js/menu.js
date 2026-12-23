@@ -484,7 +484,9 @@ function renderMenu(scroll) {
   else renderDetail(g, sel, sd);
   if (omSel != null) {
     const lv = omLevel();
-    $('pdn').innerHTML = `<span>${diffs[omSel].n}</span>`;
+    // キー数は絞り込みで決めてある (すべてのときは決まっていないので出さない)
+    $('pdn').innerHTML =
+      (settings.kf == 'all' ? '' : `<span>${settings.kf + vocab.k}</span>`) + `<span>${diffs[omSel].n}</span>`;
     $('plv').textContent = lv == 'all' ? '?' : lv;
   } else {
     $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
