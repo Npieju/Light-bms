@@ -449,3 +449,7 @@
     display: none !important;
   }
 }
+/* おまかせ選曲を選んでいるとき、左のページには難易度とレベルだけを出す (譜面はまだ決まっていない) */
+.dt.om .low {
+  visibility: hidden;
+}

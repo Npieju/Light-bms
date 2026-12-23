@@ -25,6 +25,7 @@ export {
   moveSong,
   moveDiff,
   omFollow,
+  omResolve,
   initMenu,
 };
 
@@ -410,10 +411,12 @@ function groupsOf() {
 const credH = () =>
   `<p class="cred">ピアノ音源 <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm, CC BY 3.0）／ ピアノ以外の楽器 FluidR3_GM（Frank Wen, MIT）<br>楽譜 <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>（一部の曲の譜面は CC BY-SA / CC BY。曲ごとの出典は CREDITS.md）<br>選曲画面の BGM：E. サティ「ジムノペディ 第1番」（1888、パブリックドメイン。原典にもとづき音符を書き起こし）<br><button data-act="bms">${vocab.t.myFiles}を読み込む</button></p>`;
 let curSongs = [],
-  curGroup = null; // 今出している一覧 (おまかせ選曲が選ぶ範囲)
+  curGroup = null, // 今出している一覧 (おまかせ選曲が選ぶ範囲)
+  curCols = []; // 今出している難易度の列
 // keepDp: 行をクリックしたとき (今の難易度の列のまま) / それ以外は選んだ譜面の難易度を次の基準にする
 function select(c, keepDp) {
   if (!c) return;
+  omSel = null;
   const p = cur(),
     same = p && p.H.title == c.H.title && p.H.artist == c.H.artist;
   if (c != p)
@@ -456,6 +459,10 @@ function renderMenu(scroll) {
   $('foldn').textContent = foldName(settings.folder);
   const cols = [...new Set(g.songs.flatMap(s => s.charts.map(dOf)))].sort((a, b) => a - b), // 難易度の列
     sd = dOf(sel);
+  curCols = cols;
+  if (omSel != null && !cols.includes(omSel)) omSel = null; // フォルダ・キー数を変えて列がなくなった
+  // おまかせ選曲を選んでいて、そのレベルの譜面がないときは始められない
+  if (omSel != null && !omPool(g, omSel, omLevel()).length) $('play').disabled = $('autob').disabled = true;
   // 並べ替えている難易度がこのフォルダ (絞り込み) にない列なら、収録順に戻す
   if (settings.sd >= 0 && !cols.includes(settings.sd)) {
     settings.sd = -1;
@@ -472,9 +479,17 @@ function renderMenu(scroll) {
     dt.classList.add('chg');
   }
   lastSelKey = sel.key;
-  renderDetail(g, sel, sd);
-  $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
-  $('plv').textContent = lvN(sel);
+  $('dt').classList.toggle('om', omSel != null);
+  if (omSel != null) renderOmDetail(g);
+  else renderDetail(g, sel, sd);
+  if (omSel != null) {
+    const lv = omLevel();
+    $('pdn').innerHTML = `<span>${diffs[omSel].n}</span>`;
+    $('plv').textContent = lv == 'all' ? '?' : lv;
+  } else {
+    $('pdn').innerHTML = `<span>${kOf(sel)}</span><span>${diffs[sd].n}</span>`;
+    $('plv').textContent = lvN(sel);
+  }
   placeCanvas();
 }
 // キー数の絞り込みのボタン (収録されているキー数が 2 種類以上のときだけ)
@@ -562,10 +577,12 @@ function renderSongRows(g, cols, sel, scroll) {
   }
   return row;
 }
-/* おまかせ選曲: 一覧の先頭の行。難易度の列ごとのボタンで、今の一覧 (フォルダ・キー数で絞り込んだもの) から
-   その難易度の譜面を 1 つ選ぶ。まだ遊んでいない譜面 (記録がない) を優先し、今選んでいる譜面は避ける。
-   行の中の − / ＋ でレベルを決められる (settings.omLv: 'all' か レベルの数。'all' は「?」と出す)。
+/* おまかせ選曲: 一覧の先頭の行。難易度の列を押すとこの行を選んだ状態になり (一覧は動かさない)、
+   そのまま演奏を始めると、今の一覧 (フォルダ・キー数で絞り込んだもの) からその難易度の譜面を裏で 1 つ選んで始める (omResolve)。
+   まだ遊んでいない譜面 (記録がない) を優先し、前に選んでいた譜面は避ける。
+   行の中の − / ＋ でレベルを決められる (settings.omLv: 'all' か レベルの数)。列には決めたレベルを出し、「すべて」のときだけ「?」。
    そのレベルの譜面がない列は「–」。レベルは、譜面を演奏し始めるたびにその譜面のレベルに合わせる (omFollow) */
+let omSel = null; // おまかせ選曲で選んでいる難易度 (選んでいなければ null)
 const omLevelOf = c => parseInt(c.H.level, 10); // 数でないレベルは NaN (レベルを決めたときは選ばない)
 // 一覧にあるレベルの最小と最大
 function omRange(g) {
@@ -580,14 +597,14 @@ function omRowHTML(g, cols) {
   const lv = omLevel(),
     [, max] = omRange(g);
   return (
-    `<div class="sr om"><i class="lp" aria-hidden="true"></i><div class="rm"><span class="tt"><b>${vocab.t.om}</b>` +
+    `<div class="sr om${omSel != null ? ' on' : ''}"><i class="lp" aria-hidden="true"></i><div class="rm"><span class="tt"><b>${vocab.t.om}</b>` +
     `<small class="oml">${vocab.t.omLv}<button class="omb" data-oml="-1" aria-label="${vocab.t.omLv}を下げる"${lv == 'all' ? ' disabled' : ''}>−</button>` +
     `<b aria-live="polite">${lv == 'all' ? '?' : lv}</b><button class="omb" data-oml="1" aria-label="${vocab.t.omLv}を上げる"${lv != 'all' && lv >= max ? ' disabled' : ''}>＋</button></small></span>` +
     '<span class="lm"></span><span class="dj"></span></div>' +
     cols
       .map(d =>
         omPool(g, d, lv).length
-          ? `<button class="cl" data-om="${d}" style="--dc:var(--d${d})" aria-label="${vocab.t.om}（${diffs[d].r}${lv == 'all' ? '' : ` ${vocab.t.omLv} ${lv}`}）"><span>?</span></button>`
+          ? `<button class="cl${d == omSel ? ' a' : ''}" data-om="${d}" style="--dc:var(--d${d})" aria-pressed="${d == omSel}" aria-label="${vocab.t.om}（${diffs[d].r}${lv == 'all' ? '' : ` ${vocab.t.omLv} ${lv}`}）"><span>${lv == 'all' ? '?' : lv}</span></button>`
           : '<span class="cl x" aria-hidden="true">–</span>',
       )
       .join('') +
@@ -604,13 +621,31 @@ function omStep(k) {
   saveS();
   renderMenu();
 }
-// おまかせ選曲で難易度 d の譜面を選ぶ
-function omPick(d) {
-  if (!curGroup) return;
-  const pool = omPool(curGroup, d, omLevel()).filter(c => c != cur()),
-    fresh = pool.filter(c => !bests[c.key]),
-    from = fresh.length ? fresh : pool;
-  if (from.length) select(from[Math.floor(Math.random() * from.length)]);
+// おまかせ選曲の難易度 d を選ぶ (一覧は動かさない)
+function omChoose(d) {
+  if (d == null) return;
+  sfx(omSel == null ? 'move' : 'diff', omSel == null ? 0 : d);
+  omSel = d;
+  settings.dp = d;
+  saveS();
+  renderMenu();
+}
+// 選べる譜面がある難易度の列 (今の難易度に近い順に探す)
+function omColNear(d) {
+  const ok = curCols.filter(x => curGroup && omPool(curGroup, x, omLevel()).length);
+  return ok.length ? ok.reduce((a, x) => (Math.abs(x - d) < Math.abs(a - d) ? x : a)) : null;
+}
+// 演奏を始める前に呼ぶ: おまかせ選曲を選んでいたら、譜面を 1 つ選んで settings.sel にする (画面は描き直さない)
+function omResolve() {
+  if (omSel == null || !curGroup) return;
+  const pool = omPool(curGroup, omSel, omLevel()),
+    others = pool.length > 1 ? pool.filter(c => c != cur()) : pool,
+    fresh = others.filter(c => !bests[c.key]),
+    from = fresh.length ? fresh : others;
+  if (!from.length) return;
+  const c = from[Math.floor(Math.random() * from.length)];
+  settings.sel = c.key;
+  saveS();
 }
 // 譜面を演奏し始めたら、おまかせ選曲のレベルをその譜面のレベルに合わせる (どう選んだ譜面でも)
 function omFollow(c) {
@@ -623,7 +658,7 @@ function omFollow(c) {
 /* 1 曲の行: ランプ、曲名 (選んでいる行は記録と譜面の数字も)、難易度の列ごとの譜面。
    行が表す譜面 rc は、選んでいる行なら選んでいる譜面、ほかの行は今の難易度にいちばん近い譜面 */
 function songRowHTML(s, cols, sel) {
-  const on = s.charts.includes(sel),
+  const on = omSel == null && s.charts.includes(sel),
     rc = on ? sel : nearest(s, settings.dp),
     b = bestOf(rc),
     lamp = b ? b.lamp : 0,
@@ -654,6 +689,23 @@ function songRowHTML(s, cols, sel) {
       : '') +
     (on && DEV ? '<div class="rate sm" id="srate" hidden></div>' : '')
   );
+}
+// 広い画面の左側 (おまかせ選曲を選んでいるとき): 譜面はまだ決まっていないので、難易度とレベルだけを出す
+function renderOmDetail(g) {
+  const lv = omLevel();
+  $('dt').style.setProperty('--dc', `var(--d${omSel})`);
+  $('dgen').textContent = g.name;
+  $('dpos').textContent = '';
+  $('dtt').textContent = vocab.t.om;
+  $('dar').textContent = $('dsub').textContent = $('dkey').textContent = $('dlen').textContent = '';
+  showRate('drate', null);
+  $('dnm').innerHTML =
+    diffs[omSel].n == diffs[omSel].r
+      ? esc(diffs[omSel].n)
+      : `<span class="dyn">${esc(diffs[omSel].n)}</span>　${esc(diffs[omSel].r)}`;
+  $('dlv').textContent = lv == 'all' ? '?' : lv;
+  $('dtbl').innerHTML = $('dsel').innerHTML = $('dhist').innerHTML = $('dpb').innerHTML = '';
+  fitTitles();
 }
 // 広い画面の左側: 選んだ譜面の情報 (曲名、難易度、数字の表、同じ曲の譜面、ノーツの分布、自己ベスト)
 function renderDetail(g, sel, sd) {
@@ -718,12 +770,23 @@ function placeCanvas() {
   if (canvas.parentNode !== host) host.insertBefore(canvas, host.firstChild);
 }
 
+// ↑↓: 一覧の先頭のおまかせ選曲の行も 1 行として、上下に移る (端から端へ回る)
 function moveSong(k) {
-  const i = curSongs.findIndex(s => s.charts.includes(cur()));
-  if (i < 0) return;
-  select(nearest(curSongs[(i + k + curSongs.length) % curSongs.length], settings.dp), true);
+  const n = curSongs.length;
+  if (!n) return;
+  const i = omSel != null ? -1 : curSongs.findIndex(s => s.charts.includes(cur()));
+  const j = ((i + 1 + k + n + 1) % (n + 1)) - 1; // -1 はおまかせ選曲の行
+  const d = j < 0 ? omColNear(settings.dp) : null;
+  if (d != null) omChoose(d);
+  else select(nearest(curSongs[j < 0 ? (k > 0 ? 0 : n - 1) : j], settings.dp), true); // 選べる列がなければ飛ばす
 }
 function moveDiff(k) {
+  if (omSel != null) {
+    const ok = curCols.filter(x => curGroup && omPool(curGroup, x, omLevel()).length),
+      d = ok[ok.indexOf(omSel) + k];
+    if (d != null) omChoose(d);
+    return;
+  }
   const s = curSongs.find(s => s.charts.includes(cur()));
   if (!s) return;
   const c = s.charts[s.charts.indexOf(cur()) + k];
@@ -757,7 +820,7 @@ function initSongList() {
       return;
     }
     if (b.dataset.om) {
-      omPick(+b.dataset.om);
+      omChoose(+b.dataset.om);
       return;
     }
     if (b.dataset.oml) {

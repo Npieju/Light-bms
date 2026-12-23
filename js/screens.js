@@ -4,7 +4,7 @@ import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {countPlay} from './plays.js';
-import {full, showRate, renderMenu, placeCanvas, omFollow} from './menu.js';
+import {full, showRate, renderMenu, placeCanvas, omFollow, omResolve} from './menu.js';
 import {CODES, game, setup} from './game.js';
 import {layout, resetHud} from './render.js';
 export {attract, start, renderPause, pause, resume, initScreens};
@@ -27,6 +27,7 @@ function attract() {
 }
 let starting = false; // 読み込みの途中 (もう一度押されても始めない)
 async function start(mode) {
+  if (!starting && !$('menu').hidden) omResolve(); // 選曲画面でおまかせ選曲を選んでいたら、ここで譜面を決める
   const c = cur();
   if (!c || starting) return;
   starting = true;
