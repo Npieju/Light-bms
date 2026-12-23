@@ -84,7 +84,7 @@ function loadSettings() {
       sfx: true,
       folder: 'A-I',
       ls: 'comp+',
-      omLv: 'all', // おまかせ選曲のレベル ('all' か レベルの文字列)
+      omLv: 'all', // おまかせ選曲のレベル ('all' か レベルの数)
     },
     VIEW,
     store.get('set', {}),

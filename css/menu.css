@@ -383,44 +383,44 @@
 .sr.on .cl.x {
   color: var(--dim);
 }
-/* おまかせ選曲の行: 難易度の列は「?」。レベルは文字の上に透明な選択肢を重ねる (フォルダと同じ。iOS が拡大しないよう 16px) */
+/* おまかせ選曲の行: 難易度の列は「?」。レベルは − / ＋ で決める */
 .sr.om .cl {
   color: var(--dc);
+}
+.sr.om .cl.x {
+  color: var(--faint);
 }
 .sr.om .lp::before {
   visibility: hidden;
 }
 .tt small.oml {
-  position: relative;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   align-self: flex-start;
-  gap: 6px;
+  gap: 4px;
   overflow: visible;
 }
 .oml b {
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 15px;
   font-weight: 700;
   color: var(--fg);
 }
-.oml b::after {
-  content: '▾';
-  margin-left: 3px;
-  font-size: 0.85em;
-  color: var(--mut);
+.omb {
+  width: 30px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line2);
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--fg);
 }
-.omlv {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
-  border: 0;
-}
-.oml:focus-within {
-  outline: 2px solid var(--acc, currentColor);
-  outline-offset: 2px;
+.omb:disabled {
+  opacity: 0.3;
 }
 .cred {
   margin: 0;

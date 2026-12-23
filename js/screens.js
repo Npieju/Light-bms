@@ -4,7 +4,7 @@ import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {countPlay} from './plays.js';
-import {full, showRate, renderMenu, placeCanvas} from './menu.js';
+import {full, showRate, renderMenu, placeCanvas, omFollow} from './menu.js';
 import {CODES, game, setup} from './game.js';
 import {layout, resetHud} from './render.js';
 export {attract, start, renderPause, pause, resume, initScreens};
@@ -37,7 +37,10 @@ async function start(mode) {
     renderMenu(); // 譜面を読めなかった: 選んだ行の下に知らせを出す
     return;
   }
-  if (mode == 'play') countPlay(c);
+  if (mode == 'play') {
+    countPlay(c);
+    omFollow(c);
+  }
   try {
     await loadAndPlay(c, mode);
   } finally {
