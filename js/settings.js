@@ -262,14 +262,12 @@ function onKeysClick(b) {
     resetKeys(kmN);
     kmCap = null;
   } else if (d.act == 'kmtry') {
-    // 設定を閉じて、そのキー数の試し弾きの譜面をすぐに始める (選曲画面は出さない)
+    // 設定を閉じて、そのキー数の試し弾きの譜面をすぐに始める (選曲画面は出さない。選んでいる曲は変えない)
     const c = tryChart(kmN);
     if (!c) return true;
     kmCap = null;
     $('set').hidden = true;
-    settings.sel = c.key;
-    saveS();
-    start('play');
+    start('play', c);
     return true;
   } else return false;
   sfx('tap');

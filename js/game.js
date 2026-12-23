@@ -6,6 +6,7 @@ import {ac, snd, hush, bgmUpdate, sfx} from './audio.js';
 import {subOf, showRate} from './menu.js';
 import {judgeY, layout} from './render.js';
 import {countPlay} from './plays.js';
+import {endTrial} from './screens.js';
 export {game, setup, vtime, t2b, press, release, tick};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
@@ -87,10 +88,12 @@ function arrange(c, showSc) {
   }
   return out;
 }
-function setup(c, mode) {
+// trial: 試し弾き (キーコンフィグから。結果は出さず、記録もプレイ回数も残さない)
+function setup(c, mode, trial = false) {
   const showSc = c.scr && !settings.asc;
   game.ch = c;
   game.mode = mode;
+  game.trial = trial;
   game.auto = mode != 'play';
   game.silent = mode == 'menu';
   game.paused = false;
@@ -311,6 +314,10 @@ function tick() {
 }
 // 曲の終わり (または途中で終了): 結果を数え、自己ベストを残し、結果画面を出す
 function finish() {
+  if (game.trial) {
+    endTrial(); // 試し弾きは結果を出さずに、キーの設定へ戻る
+    return;
+  }
   const c = game.ch,
     demo = game.mode == 'auto',
     r = resultOf();

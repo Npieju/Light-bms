@@ -4,12 +4,14 @@ import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {full, showRate, renderMenu, placeCanvas, omFollow, omResolve} from './menu.js';
+import {openSet} from './settings.js';
 import {game, setup} from './game.js';
 import {laneKeys, keyName} from './keymap.js';
 import {layout, resetHud} from './render.js';
-export {attract, start, renderPause, pause, resume, initScreens};
+export {attract, start, endTrial, renderPause, pause, resume, initScreens};
 
-let lastMode = 'play';
+let lastMode = 'play',
+  lastTrial = null; // 試し弾きの譜面 (はじめからやり直すときも試し弾きのまま)
 function attract() {
   const c = cur();
   if (!c || game.mode != 'menu') return;
@@ -26,9 +28,11 @@ function attract() {
   setup(c, 'menu');
 }
 let starting = false; // 読み込みの途中 (もう一度押されても始めない)
-async function start(mode) {
-  if (!starting && !$('menu').hidden) omResolve(); // 選曲画面でおまかせ選曲を選んでいたら、ここで譜面を決める
-  const c = cur();
+/* プレイを始める。mode: 'play' / 'auto' (おてほん)。
+   trial: 試し弾きの譜面 (キーコンフィグから。選んでいる曲は変えず、結果・記録・プレイ回数・おまかせ選曲のレベルに残さない) */
+async function start(mode, trial = null) {
+  if (!trial && !starting && !$('menu').hidden) omResolve(); // 選曲画面でおまかせ選曲を選んでいたら、ここで譜面を決める
+  const c = trial || cur();
   if (!c || starting) return;
   starting = true;
   try {
@@ -38,15 +42,16 @@ async function start(mode) {
     renderMenu(); // 譜面を読めなかった: 選んだ行の下に知らせを出す
     return;
   }
-  if (mode == 'play') omFollow(c);
+  if (mode == 'play' && !trial) omFollow(c);
+  lastTrial = trial;
   try {
-    await loadAndPlay(c, mode);
+    await loadAndPlay(c, mode, !!trial);
   } finally {
     starting = false;
   }
 }
 // キー音を読んで (読み込みの画面を出す)、プレイを始める
-async function loadAndPlay(c, mode) {
+async function loadAndPlay(c, mode, trial) {
   ensureAC();
   ac.resume();
   lastMode = mode;
@@ -81,10 +86,25 @@ async function loadAndPlay(c, mode) {
   game.buf = buf;
   $('load').hidden = true;
   resetHud();
-  setup(c, mode);
+  setup(c, mode, trial);
   if (miss) $('ht').textContent += `（音声 ${miss} 個なし）`;
 }
+// 試し弾きの終わり (曲の終わり・一時停止から戻る): 結果は出さず、設定の「キー」へ戻る
+function endTrial() {
+  hush();
+  $('res').hidden = $('pause').hidden = $('hud').hidden = $('load').hidden = true;
+  if (ac && ac.state != 'running') ac.resume();
+  game.mode = 'menu';
+  game.trial = false;
+  openSet('keys');
+  attract();
+  bgmUpdate();
+}
 function toMenu() {
+  if (game.trial) {
+    endTrial();
+    return;
+  }
   hush();
   $('res').hidden = $('pause').hidden = $('hud').hidden = $('load').hidden = true;
   $('menu').hidden = false;
@@ -156,7 +176,7 @@ function initScreens() {
   $('resume').onclick = resume;
   $('retry').onclick = () => {
     ac.resume();
-    start(lastMode);
+    start(lastMode, lastTrial);
   };
   $('quit').onclick = toMenu;
   $('back').onclick = toMenu;
