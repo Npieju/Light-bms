@@ -2,7 +2,7 @@
 import {$, canvas, settings, saveS} from './core.js';
 import {ac, bgmUpdate} from './audio.js';
 import {charts} from './library.js';
-import {moveSong, moveDiff, openFind, closeFind} from './menu.js';
+import {moveSong, moveDiff, openFind, closeFind, markFav} from './menu.js';
 import {
   vis,
   OPTS,
@@ -172,7 +172,7 @@ function settingsKey(e) {
   }
 }
 /* 選曲画面: ↑↓ で曲、←→ で難易度、Enter で演奏、A でオート、
-   0 / 4 / 5 / 7 / 9 でキー数 (0 はすべて)、Q W E R で下段のオプション、F で曲を探す (Esc でやめる)、S で設定、H で遊び方 */
+   0 / 4 / 5 / 7 / 9 でキー数 (0 はすべて)、Q W E R で下段のオプション、F で曲を探す (Esc でやめる)、B でしおり、S で設定、H で遊び方 */
 function menuKey(e) {
   const k = e.code,
     ae = document.activeElement,
@@ -202,8 +202,10 @@ function menuKey(e) {
   } else if (k == 'KeyF' && !e.repeat) {
     e.preventDefault();
     openFind();
-  } else if (k == 'Escape') {
-    closeFind();
+  } else if (k == 'Escape') closeFind();
+  else if (k == 'KeyB' && !e.repeat) {
+    e.preventDefault();
+    markFav();
   } else if (k == 'KeyS' && !e.repeat) {
     e.preventDefault();
     openSet();

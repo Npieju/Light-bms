@@ -11,6 +11,7 @@ import {game} from './game.js';
 import {attract} from './screens.js';
 import {fitTitles} from './input.js';
 import {playsMark} from './plays.js';
+import {isFav, toggleFav} from './favorites.js';
 export {
   subOf,
   full,
@@ -29,6 +30,7 @@ export {
   omResolve,
   openFind,
   closeFind,
+  markFav,
   initMenu,
 };
 
@@ -112,7 +114,9 @@ const inKf = c => settings.kf == 'all' || c.keys == settings.kf;
 // 曲フォルダ: 収録曲は点検の判定 (tools/fame.json の grade) で A (破綻しにくい) / B (要確認) / C (危うい) に分け、
 // A の中を有名な順に A-I (有名なピアノ曲 50) / A-II (次の 150) / A-III (残り) に分ける。
 // 手持ちの BMS は Imported。settings.folder に覚える (標準は A-I。なくなったフォルダを覚えていたら A-I に戻す)
-const MINE = '読み込んだ曲';
+// しおりを付けた曲があれば、先頭にしおりのフォルダを出す (favorites.js)
+const MINE = '読み込んだ曲',
+  FAV = 'しおり';
 // 開発者モード (URL に ?dev。?dev=0 で解除、ブラウザに覚える): 隔離した曲 (Quarantine) を出し、結果画面で曲の質を
 // good / bad で付けて、設定の「その他」から書き出せる。ふつうの人には隔離した曲も評価のボタンも出さない
 const DEV = (() => {
@@ -274,13 +278,18 @@ function bumpRate(k, r, b, d) {
 }
 // 一覧に出してよい譜面か (隔離した曲は、開発者モードでなければどのフォルダにも入らない)
 const findable = c => c.group != '収録曲' || FOLDERS.some(([id]) => (c.fd || []).includes(id));
-const inFoldId = (c, id) => (id == MINE ? c.group != '収録曲' : c.group == '収録曲' && (c.fd || []).includes(id));
+const inFoldId = (c, id) =>
+  id == MINE
+    ? c.group != '収録曲'
+    : id == FAV
+      ? isFav(c) && findable(c)
+      : c.group == '収録曲' && (c.fd || []).includes(id);
 const inFold = c => inFoldId(c, settings.folder);
-const foldName = id => (id == MINE ? 'Imported' : id);
+const foldName = id => (id == MINE ? 'Imported' : id == FAV ? vocab.t.fav : id);
 function foldList() {
   const n = pred => new Set(charts.filter(c => pred(c) && inKf(c)).map(c => c.H.title + '\n' + c.H.artist)).size,
     out = [];
-  for (const [id] of FOLDERS) {
+  for (const [id] of [[FAV], ...FOLDERS]) {
     const k = n(c => inFoldId(c, id));
     if (k) out.push([id, k]);
   }
@@ -414,6 +423,14 @@ function reveal(c) {
     settings.folder = c.group == '収録曲' ? FOLDERS.find(([id]) => inFoldId(c, id) && id != 'A')[0] : MINE;
   if (!inKf(c)) settings.kf = c.keys;
   saveS();
+}
+// 選んでいる曲にしおりを付ける・外す
+function markFav() {
+  const c = cur();
+  if (!c || !c.song || omSel != null) return;
+  toggleFav(c);
+  sfx('tap');
+  renderMenu();
 }
 const songLen = s => Math.max(...s.charts.map(c => (c._st || (c.notes ? stats(c) : {end: 0})).end || 0));
 function sortSongs(songs) {
@@ -753,12 +770,16 @@ function songRowHTML(s, cols, sel) {
     const d = dOf(c);
     if (!by[d] || c == rc || (by[d] != rc && kPref(c) > kPref(by[d]))) by[d] = c;
   }
-  let h = `<div class="sr${on ? ' on' : ''}${b && b.ex ? ' scored' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
+  const fav = isFav(rc);
+  let h = `<div class="sr${on ? ' on' : ''}${b && b.ex ? ' scored' : ''}${fav ? ' fv' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
   if (on) {
     const st = stats(rc);
     h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes, ...(rc.song ? [playsMark(rc.song)] : [])].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
   }
   h += `</span><span class="lm" style="color:${LCOL[lamp]}">${vocab.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${vocab.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
+  // しおり: 選んでいる行では付け外しのボタン、ほかの行では付いている印だけ (CSS の .fv)
+  if (on && rc.song)
+    h += `<button class="fav" data-fav="1" aria-pressed="${fav}" aria-label="${vocab.t.fav}"><svg width="14" height="22" viewBox="0 0 14 22" aria-hidden="true"><path d="M1-2h12v22l-6-5-6 5z"/></svg></button>`;
   return (
     h +
     cols
@@ -908,6 +929,10 @@ function initSongList() {
     if (!b) return;
     if (b.dataset.act == 'bms') {
       openSet('bms');
+      return;
+    }
+    if (b.dataset.fav) {
+      markFav();
       return;
     }
     if (b.dataset.om) {

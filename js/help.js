@@ -17,7 +17,7 @@ function renderHelp() {
   $('hplay').innerHTML =
     `<kbd>↑</kbd><kbd>↓</kbd> ${vocab.t.hs}　<kbd>←</kbd><kbd>→</kbd> ${vocab.t.sud}　<kbd>ESC</kbd> 一時停止`;
   $('hsel').innerHTML =
-    `<kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> ${vocab.t.autoJ}<br><kbd>0</kbd><kbd>4</kbd><kbd>5</kbd><kbd>7</kbd><kbd>9</kbd> キー数（0 は${vocab.t.all}）　<kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> ${vocab.t.random}・${vocab.t.gauge}・${vocab.t.hs}・演奏設定　<kbd>F</kbd> 曲を探す　<kbd>S</kbd> 設定　<kbd>H</kbd> 遊び方`;
+    `<kbd>↑</kbd><kbd>↓</kbd> 曲　<kbd>←</kbd><kbd>→</kbd> 難易度　<kbd>ENTER</kbd> 演奏　<kbd>A</kbd> ${vocab.t.autoJ}<br><kbd>0</kbd><kbd>4</kbd><kbd>5</kbd><kbd>7</kbd><kbd>9</kbd> キー数（0 は${vocab.t.all}）　<kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> ${vocab.t.random}・${vocab.t.gauge}・${vocab.t.hs}・演奏設定　<kbd>F</kbd> 曲を探す　<kbd>B</kbd> ${vocab.t.fav}　<kbd>S</kbd> 設定　<kbd>H</kbd> 遊び方`;
   $('hpause').innerHTML =
     `<kbd>ESC</kbd> つづける　<kbd>R</kbd> はじめから　<kbd>Q</kbd> 曲選択にもどる　<kbd>↑</kbd><kbd>↓</kbd> 選んで <kbd>ENTER</kbd>`;
   $('hres').innerHTML = `<kbd>ENTER</kbd> もう一度　<kbd>T</kbd> 判定タイミングを合わせる　<kbd>ESC</kbd> 曲選択`;
