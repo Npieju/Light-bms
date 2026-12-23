@@ -3,7 +3,7 @@ import {keyURL, fetchBuffer, fetchJSON, settings, saveS} from './core.js';
 import {vocab} from './words.js';
 import {decodeText, parseBMS, hash} from './bms.js';
 import {getBuf} from './audio.js';
-import {MINE, renderMenu} from './menu.js';
+import {MINE, renderMenu, closeFind} from './menu.js';
 import {renderSet} from './settings.js';
 import {attract} from './screens.js';
 export {charts, loadMsg, loadBuiltin, bmsMsg, clearImported, importFiles, cur, lvl};
@@ -93,6 +93,7 @@ async function importFiles(list) {
     }
   }
   if (first) {
+    closeFind();
     settings.sel = first.key;
     settings.folder = MINE;
     saveS();

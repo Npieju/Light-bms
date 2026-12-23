@@ -175,6 +175,44 @@
   color: inherit;
   opacity: 0.85;
 }
+/* 曲を探す: 虫めがねを押すと、曲数の欄が入力欄に変わる */
+.fb {
+  position: relative;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+}
+#find,
+#findx,
+.finding #cnt,
+.finding #findb {
+  display: none;
+}
+.finding #find,
+.finding #findx {
+  display: grid;
+}
+#find {
+  flex: 1;
+  min-width: 0;
+  margin: 7px 0 9px 16px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: 500 16px/1.2 var(--font);
+  -webkit-user-select: text;
+  user-select: text;
+}
+#find:focus {
+  outline: none;
+}
 .ch {
   display: flex;
 }

@@ -27,6 +27,8 @@ export {
   moveDiff,
   omFollow,
   omResolve,
+  openFind,
+  closeFind,
   initMenu,
 };
 
@@ -270,6 +272,8 @@ function bumpRate(k, r, b, d) {
   b.append(p);
   setTimeout(() => p.remove(), 650);
 }
+// 一覧に出してよい譜面か (隔離した曲は、開発者モードでなければどのフォルダにも入らない)
+const findable = c => c.group != '収録曲' || FOLDERS.some(([id]) => (c.fd || []).includes(id));
 const inFoldId = (c, id) => (id == MINE ? c.group != '収録曲' : c.group == '収録曲' && (c.fd || []).includes(id));
 const inFold = c => inFoldId(c, settings.folder);
 const foldName = id => (id == MINE ? 'Imported' : id);
@@ -368,6 +372,49 @@ const compCmp = (a, b) => {
     y = compKey(b);
   return x[0] - y[0] || (x[0] ? JA : EN).compare(x[1], y[1]) || EN.compare(x[2], y[2]);
 };
+/* 曲を探す: 一覧の見出しの虫めがねを押すと入力欄になり、曲名・作曲家 (原語の綴りでも)・曲 id で、どのフォルダの曲も探せる。
+   空白で区切った言葉を全部含む曲だけを出す。閉じると元のフォルダに戻る (選んだ曲がほかのフォルダにあれば、そのフォルダへ移る) */
+let query = []; // 探している言葉 (探していなければ空)
+// 比べるための形: 全角・半角、大文字・小文字、アクセント記号、ひらがな・カタカナ、空白や記号の違いをなくす
+const plain = s =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f\s・.,'’"“”「」『』()[\]＝=~〜-]/g, '')
+    .replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+const words = c =>
+  (c._find ??= plain([c.H.title, c.H.artist, COMPOSER_EN[surname(c.H.artist)], c.song].filter(Boolean).join(' ')));
+const found = c => findable(c) && query.every(q => words(c).includes(q));
+// 今の一覧に出す譜面か: キー数の絞り込みと、フォルダ (探しているあいだは、探している言葉)
+const listed = c => inKf(c) && (query.length ? found(c) : inFold(c));
+function search(text) {
+  query = text.split(/\s+/).map(plain).filter(Boolean);
+  renderMenu(true);
+}
+function openFind() {
+  sfx('tap');
+  $('lsh').classList.add('finding');
+  $('find').focus();
+}
+function closeFind() {
+  if (!$('lsh').classList.contains('finding')) return;
+  $('lsh').classList.remove('finding');
+  $('find').value = '';
+  $('find').blur();
+  if (query.length && cur()) reveal(cur());
+  search('');
+}
+// 譜面 c を選び、一覧に出るようにする (出ていなければ、フォルダとキー数の絞り込みをその譜面に合わせる)
+function reveal(c) {
+  omSel = null;
+  settings.sel = c.key;
+  settings.dp = dOf(c);
+  if (!inFold(c))
+    settings.folder = c.group == '収録曲' ? FOLDERS.find(([id]) => inFoldId(c, id) && id != 'A')[0] : MINE;
+  if (!inKf(c)) settings.kf = c.keys;
+  saveS();
+}
 const songLen = s => Math.max(...s.charts.map(c => (c._st || (c.notes ? stats(c) : {end: 0})).end || 0));
 function sortSongs(songs) {
   const ls = LSORT.includes(settings.ls) ? settings.ls : 'comp+',
@@ -386,7 +433,7 @@ function sortSongs(songs) {
 function groupsOf() {
   const groups = [];
   for (const c of charts) {
-    if (!inKf(c) || !inFold(c)) continue;
+    if (!listed(c)) continue;
     let g = groups.find(x => x.name == c.group);
     if (!g) groups.push((g = {name: c.group, songs: []}));
     let s = g.songs.find(x => x.t == c.H.title && x.a == c.H.artist);
@@ -543,7 +590,7 @@ function renderFolders() {
 // 選んでいた譜面が絞り込みで消えたら、同じ曲の残っている譜面 (なければ先頭の曲) に移す。選んでいる譜面を返す
 function keepSelVisible(groups) {
   let sel = cur();
-  if (sel && (!inKf(sel) || !inFold(sel))) {
+  if (sel && !listed(sel)) {
     const s = groups.flatMap(g => g.songs).find(s => s.t == sel.H.title && s.a == sel.H.artist) || groups[0]?.songs[0];
     sel = s ? nearest(s, settings.dp) : null;
     if (sel) {
@@ -556,7 +603,8 @@ function keepSelVisible(groups) {
 }
 // 選べる譜面がないとき (読み込み中・絞り込みで 0 曲)
 function renderNoSongs() {
-  $('songs').innerHTML = `<p class="msg">${esc(loadMsg || '譜面を読み込み中…')}</p>` + credH();
+  $('songs').innerHTML =
+    `<p class="msg">${esc(loadMsg || (query.length ? '見つかりません' : '譜面を読み込み中…'))}</p>` + credH();
   $('cnt').textContent = '';
   $('colh').innerHTML = '';
   $('dt').hidden = true;
@@ -917,7 +965,25 @@ function initSongList() {
     const b = e.target.closest('[data-k]');
     if (b) select(charts.find(x => x.key == b.dataset.k));
   });
+  $('findb').onclick = openFind;
+  $('findx').onclick = closeFind;
+  let wait = 0;
+  $('find').addEventListener('input', e => {
+    clearTimeout(wait);
+    wait = setTimeout(() => search(e.target.value), 150);
+  });
+  // Enter・↓ で一覧へ (そのあとは曲の一覧のキー操作)、Esc でやめる。変換の途中のキーは文字の入力のもの
+  $('find').addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.code == 'Escape') closeFind();
+    else if (e.code == 'Enter' || e.code == 'NumpadEnter' || e.code == 'ArrowDown') $('find').blur();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
   $('folds').onchange = e => {
+    query = [];
+    closeFind();
     settings.folder = e.target.value;
     settings.sd = -1;
     sfx('tap');
