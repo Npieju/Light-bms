@@ -7,6 +7,7 @@ import {subOf, showRate} from './menu.js';
 import {judgeY, layout} from './render.js';
 import {countPlay} from './plays.js';
 import {endTrial} from './screens.js';
+import {practicing, practiceChart} from './practice.js';
 export {game, setup, vtime, t2b, press, release, tick, fitTiming};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
@@ -15,6 +16,9 @@ const WIN = [0.035, 0.075, 0.13, 0.2],
 const game = {
   mode: 'menu',
   ch: null,
+  src: null,
+  practice: false,
+  loops: 0,
   notes: [],
   bgm: [],
   lanes: [],
@@ -89,8 +93,13 @@ function arrange(c, showSc) {
   }
   return out;
 }
-// trial: 試し弾き (キーコンフィグから。結果は出さず、記録もプレイ回数も残さない)
+/* trial: 試し弾き (キーコンフィグから。結果は出さず、記録もプレイ回数も残さない)。
+   譜面 c の練習を選んでいたら (practice.js)、選んだ区間とテンポの譜面に作り直して始める */
 function setup(c, mode, trial = false) {
+  game.src = c;
+  game.practice = mode == 'play' && !trial && practicing(c);
+  game.loops = 0;
+  if (game.practice) c = practiceChart(c);
   const showSc = c.scr && !settings.asc;
   game.ch = c;
   game.mode = mode;
@@ -140,8 +149,8 @@ function setup(c, mode, trial = false) {
   });
   const lastN = game.notes.reduce((m, x) => Math.max(m, x.et ?? x.t), 0),
     lastB = game.bgm.length ? game.bgm[game.bgm.length - 1].t : 0;
-  game.endT = Math.max(lastN + 1.5, lastB + 1);
-  game.lead = Math.max(1.5, 2.4 - (game.notes[0]?.t || 0));
+  game.endT = game.practice ? Math.max(lastN + 0.5, c.range[1]) : Math.max(lastN + 1.5, lastB + 1);
+  game.lead = game.practice ? 1.8 - c.range[0] : Math.max(1.5, 2.4 - (game.notes[0]?.t || 0)); // 練習は区間の少し手前から
   // メニュー背景 (と表示の調整) のデモは前奏を飛ばして、最初のノーツの少し手前から流す
   game.start =
     mode == 'menu' ? performance.now() / 1000 - Math.max(0, (game.notes[0]?.t || 0) - 1.2) : ac.currentTime + game.lead;
@@ -151,7 +160,8 @@ function setup(c, mode, trial = false) {
     (c.H.title || '') +
     ' ' +
     subOf(c) +
-    (mode == 'auto' ? `（${vocab.t.autoJ}）` : settings.rand != 'off' ? '  ' + vocab.rand[settings.rand] : '');
+    (mode == 'auto' ? `（${vocab.t.autoJ}）` : settings.rand != 'off' ? '  ' + vocab.rand[settings.rand] : '') +
+    (game.practice ? '（練習）' : '');
   $('gm').hidden = !!game.gt.hard;
   $('gm').style.left = (game.gt.clear || 0) + '%';
   layout();
@@ -195,7 +205,7 @@ function count(j, d, l) {
               : -20
             : (j == 3 ? -6 : -10) * (game.gauge < 30 ? 0.6 : 1);
     game.gauge = Math.min(100, Math.max(0, game.gauge + x));
-    if (game.gauge <= 0 && game.mode == 'play') {
+    if (game.gauge <= 0 && game.mode == 'play' && !game.practice) {
       game.failed = true;
       finish();
     }
@@ -321,8 +331,18 @@ function tick() {
   }
   if (game.mode != 'result' && sv > game.endT) {
     if (game.mode == 'menu') setup(game.ch, 'menu');
+    else if (game.practice) nextLoop();
     else finish();
   }
+}
+// 練習: 区間の終わりまで来たら、今の回の正確さを短く出して、もう一度はじめから
+function nextLoop() {
+  const n = game.notes.length,
+    s = n ? ((game.ex / (n * 2)) * 100).toFixed(1) + '%' : '',
+    loops = game.loops + 1;
+  setup(game.src, 'play');
+  game.loops = loops;
+  if (s) game.toast = {s, t: performance.now()};
 }
 // 曲の終わり (または途中で終了): 結果を数え、自己ベストを残し、結果画面を出す
 function finish() {

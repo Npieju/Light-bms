@@ -93,6 +93,13 @@
   display: grid;
   gap: 0;
 }
+/* 練習の区間のつまみは、はじめとおわりの 2 本を詰めて並べる */
+.pq input[type='range'] + input[type='range'] {
+  margin-top: -6px;
+}
+.pq .seg {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 /* 曲の進み具合: 上の帯の下の細い線 */
 #hprog {
   position: absolute;

@@ -377,7 +377,8 @@ function draw() {
   const mx = lanesX + lanesW / 2;
   if (game.jd) drawJudgement(mx);
   if (game.toast && performance.now() - game.toast.t < 1200) drawToast(mx);
-  if (game.mode != 'menu' && game.mode != 'result' && view.now < (game.notes[0]?.t ?? 0) - 0.4) drawTitleCard(mx);
+  if (game.mode != 'menu' && game.mode != 'result' && !game.loops && view.now < (game.notes[0]?.t ?? 0) - 0.4)
+    drawTitleCard(mx);
 }
 /* 今の時刻と、流れる速さ。yOf(拍, 秒) はその音符の今の高さ。
    スクロールは「拍に合わせる」(テンポが変わると速さも変わる) か、設定で「一定」(秒に合わせる) */

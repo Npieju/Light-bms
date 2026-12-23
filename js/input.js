@@ -129,19 +129,21 @@ function resultKey(e) {
   else if (k == 'Escape' || k == 'KeyQ' || k == 'Backspace') $('back').click();
   else if (k == 'KeyT') fitTiming();
 }
-// 一時停止: Esc (P) でつづける、R ではじめから、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
+// 一時停止: Esc (P) でつづける、R ではじめから、T で練習、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
 function pauseKey(e) {
   const k = e.code;
   if (k == 'Enter' || k == 'NumpadEnter' || k == 'Tab') return;
+  if ((k == 'ArrowLeft' || k == 'ArrowRight') && e.target.type == 'range') return; // 練習の区間のつまみ
   e.preventDefault();
   if (e.repeat) return;
   if (k == 'Escape' || k == 'KeyP') resume();
   else if (k == 'KeyR') $('retry').click();
+  else if (k == 'KeyT') $('prac').click();
   else if (k == 'KeyQ') $('quit').click();
   else if (k == 'ArrowUp' || k == 'ArrowDown') {
-    const bs = [$('resume'), $('retry'), $('quit')],
+    const bs = [$('resume'), $('retry'), $('prac'), $('quit')].filter(b => !b.hidden),
       i = bs.indexOf(document.activeElement);
-    bs[i < 0 ? 0 : (i + (k == 'ArrowDown' ? 1 : 2)) % 3].focus();
+    bs[i < 0 ? 0 : (i + (k == 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
   }
 }
 // 画面を見ながら調整: ←→ で値、↑↓ で項目、Esc で閉じる
