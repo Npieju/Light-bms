@@ -61,7 +61,16 @@ function full(c) {
         .then(b => {
           if (!b) throw new Error('譜面を読めない: ' + c.path);
           const p = parseBMS(decodeText(b), /\.pms$/i.test(c.key));
-          Object.assign(c, {H: p.H, notes: p.notes, bgm: p.bgm, segs: p.segs, keys: p.keys, scr: p.scr, lazy: false});
+          Object.assign(c, {
+            H: p.H,
+            notes: p.notes,
+            bgm: p.bgm,
+            segs: p.segs,
+            ms: p.ms,
+            keys: p.keys,
+            scr: p.scr,
+            lazy: false,
+          });
           unreadable.delete(c.key);
           return c;
         })
