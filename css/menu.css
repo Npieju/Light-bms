@@ -419,7 +419,8 @@
   line-height: 1;
   color: var(--fg);
 }
-.omb:disabled {
+.omb:disabled,
+.omb.off {
   opacity: 0.3;
 }
 .cred {

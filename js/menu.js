@@ -596,14 +596,23 @@ const omLevel = () => (settings.omLv > 0 ? +settings.omLv : 'all');
 // 難易度 d・レベル lv で選べる譜面
 const omPool = (g, d, lv) =>
   g.songs.flatMap(s => s.charts).filter(c => dOf(c) == d && (lv == 'all' || omLevelOf(c) == lv));
+/* 行: 曲の行と同じく、行のどこを押しても今の難易度のまま選べる (選んでいないときは行の左側が 1 つのボタン)。
+   レベルの − / ＋ は行を選んでいるときだけ押せる (選んでいないときは見せるだけ) */
 function omRowHTML(g, cols) {
   const lv = omLevel(),
-    [, max] = omRange(g);
+    [, max] = omRange(g),
+    on = omSel != null,
+    step = (k, off) =>
+      on
+        ? `<button class="omb" data-oml="${k}" aria-label="${vocab.t.omLv}を${k > 0 ? '上げる' : '下げる'}"${off ? ' disabled' : ''}>${k > 0 ? '＋' : '−'}</button>`
+        : `<span class="omb off" aria-hidden="true">${k > 0 ? '＋' : '−'}</span>`,
+    head =
+      `<span class="tt"><b>${vocab.t.om}</b><small class="oml">${vocab.t.omLv}${step(-1, lv == 'all')}` +
+      `<b aria-live="polite">${lv == 'all' ? '?' : lv}</b>${step(1, lv != 'all' && lv >= max)}</small></span>` +
+      '<span class="lm"></span><span class="dj"></span>';
   return (
-    `<div class="sr om${omSel != null ? ' on' : ''}"><i class="lp" aria-hidden="true"></i><div class="rm"><span class="tt"><b>${vocab.t.om}</b>` +
-    `<small class="oml">${vocab.t.omLv}<button class="omb" data-oml="-1" aria-label="${vocab.t.omLv}を下げる"${lv == 'all' ? ' disabled' : ''}>−</button>` +
-    `<b aria-live="polite">${lv == 'all' ? '?' : lv}</b><button class="omb" data-oml="1" aria-label="${vocab.t.omLv}を上げる"${lv != 'all' && lv >= max ? ' disabled' : ''}>＋</button></small></span>` +
-    '<span class="lm"></span><span class="dj"></span></div>' +
+    `<div class="sr om${on ? ' on' : ''}"><i class="lp" aria-hidden="true"></i>` +
+    (on ? `<div class="rm">${head}</div>` : `<button class="rm" data-omrow="1">${head}</button>`) +
     cols
       .map(d =>
         omPool(g, d, lv).length
@@ -620,6 +629,8 @@ function omStep(k) {
   const [min, max] = omRange(curGroup),
     lv = omLevel();
   settings.omLv = lv == 'all' ? (k > 0 ? min : 'all') : lv + k < min ? 'all' : Math.min(max, lv + k);
+  // 選んでいる難易度にそのレベルの譜面がなければ、いちばん近い難易度へ移る
+  if (omSel != null && !omPool(curGroup, omSel, omLevel()).length) omSel = omColNear(omSel) ?? omSel;
   sfx('tap');
   saveS();
   renderMenu();
@@ -829,6 +840,10 @@ function initSongList() {
     }
     if (b.dataset.om) {
       omChoose(+b.dataset.om);
+      return;
+    }
+    if (b.dataset.omrow) {
+      omChoose(omColNear(settings.dp)); // 今の難易度 (なければいちばん近い難易度) のまま選ぶ
       return;
     }
     if (b.dataset.oml) {
