@@ -2,7 +2,7 @@
 // 数えるのは、収録曲の譜面でスコアが記録されたとき (結果画面まで行ったとき。おてほん・途中でやめたとき・読み込み中の離脱は数えない)。
 // 送るのは曲の id と譜面のファイル名だけ。公開しているサイト (config.js の SITE_ORIGIN) で遊んだときだけ送る (手元の確認や検査の道具で数を汚さないように)。
 import {RATE_API_DEFAULT, SITE_ORIGIN} from './config.js';
-export {loadPlays, countPlay, playsOf};
+export {loadPlays, countPlay, playsMark};
 
 let counts = {}; // 譜面のファイル名 → {song, n}
 
@@ -24,9 +24,9 @@ function countPlay(c) {
     keepalive: true,
   }).catch(() => {});
 }
-// 曲のプレイ回数 (その曲のすべての譜面の合計)
-function playsOf(song) {
+// 曲のプレイ回数 (その曲のすべての譜面の合計) を、選曲画面に出す形 (▷1290) で
+function playsMark(song) {
   let n = 0;
   for (const e of Object.values(counts)) if (e.song == song) n += e.n;
-  return n;
+  return '▷' + n;
 }

@@ -10,7 +10,7 @@ import {RN, vis, applyOpt, openSet, ADJ, openAdj} from './settings.js';
 import {game} from './game.js';
 import {attract} from './screens.js';
 import {fitTitles} from './input.js';
-import {playsOf} from './plays.js';
+import {playsMark} from './plays.js';
 export {
   subOf,
   full,
@@ -684,7 +684,7 @@ function songRowHTML(s, cols, sel) {
   let h = `<div class="sr${on ? ' on' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
   if (on) {
     const st = stats(rc);
-    h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes, ...(rc.song ? [vocab.t.plays(playsOf(rc.song))] : [])].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
+    h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes, ...(rc.song ? [playsMark(rc.song)] : [])].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;
   }
   h += `</span><span class="lm" style="color:${LCOL[lamp]}">${vocab.lampS[lamp]}</span><span class="dj">${b && b.ex ? `${b.dj}${vocab.grade ? `<small>${rate(b)}</small>` : ''}` : ''}</span></button>`;
   return (
@@ -731,7 +731,7 @@ function renderDetail(g, sel, sd) {
   $('dgen').textContent = g.name;
   // 上の行の右: 曲のプレイ回数 (収録曲だけ) と、フォルダの中の位置
   $('dpos').textContent =
-    (sel.song ? vocab.t.plays(playsOf(sel.song)) + '　' : '') +
+    (sel.song ? playsMark(sel.song) + '　' : '') +
     String(si + 1).padStart(2, '0') +
     ' / ' +
     String(g.songs.length).padStart(2, '0');

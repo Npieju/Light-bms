@@ -82,7 +82,7 @@ Klavierstück: ブラウザで遊ぶキー音つきの BMS 型音楽ゲーム。
 | `audio.js` | 音: キー音の読み込みと再生、選曲画面の BGM、操作の効果音 |
 | `library.js` | 譜面の一覧（収録曲の目録、手持ちの譜面の読み込み） |
 | `menu.js` | 選曲画面、テスターの評価（`?dev`） |
-| `plays.js` | 曲ごとのプレイ回数: サーバから読む（`loadPlays`）・数える（`countPlay`）・曲の合計（`playsOf`） |
+| `plays.js` | 曲ごとのプレイ回数: サーバから読む（`loadPlays`）・数える（`countPlay`）・選曲画面に出す形 `▷1290`（`playsMark`、曲のすべての譜面の合計） |
 | `settings.js` | 設定、画面を見ながら調整、遊び方の画面 |
 | `game.js` / `render.js` | ゲーム（判定・ゲージ・スコア） / 描画 |
 | `screens.js` / `input.js` / `boot.js` | 画面遷移 / 入力 / 起動（目録を読んで選曲画面を出す） |
