@@ -18,7 +18,7 @@ import {
   closeHelp,
   keyCapture,
 } from './settings.js';
-import {game, press, release} from './game.js';
+import {game, press, release, fitTiming} from './game.js';
 import {keyLaneOf} from './keymap.js';
 import {GAP, layout} from './render.js';
 import {start, pause, resume} from './screens.js';
@@ -120,13 +120,14 @@ function helpKey(e) {
     closeHelp();
   }
 }
-// 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択。鍵盤のキーで裏のボタンが押されないようにほかは止める
+// 結果画面: Enter (R) でもう一度、Esc (Q) で曲選択、T で判定タイミングを合わせる。鍵盤のキーで裏のボタンが押されないようにほかは止める
 function resultKey(e) {
   const k = e.code;
   e.preventDefault();
   if (e.repeat) return;
   if (k == 'Enter' || k == 'NumpadEnter' || k == 'KeyR') $('again').click();
   else if (k == 'Escape' || k == 'KeyQ' || k == 'Backspace') $('back').click();
+  else if (k == 'KeyT') fitTiming();
 }
 // 一時停止: Esc (P) でつづける、R ではじめから、Q で曲選択、↑↓ で選んで Enter。鍵盤のキー (Space など) でボタンが押されないように止める
 function pauseKey(e) {

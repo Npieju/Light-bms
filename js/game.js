@@ -1,5 +1,5 @@
 // ゲーム: 判定・ゲージ・スコア。
-import {$, esc, store, settings, bests} from './core.js';
+import {$, esc, store, settings, bests, saveS} from './core.js';
 import {GT} from './rules.js';
 import {vocab, skin} from './words.js';
 import {ac, snd, hush, bgmUpdate, sfx} from './audio.js';
@@ -7,7 +7,7 @@ import {subOf, showRate} from './menu.js';
 import {judgeY, layout} from './render.js';
 import {countPlay} from './plays.js';
 import {endTrial} from './screens.js';
-export {game, setup, vtime, t2b, press, release, tick};
+export {game, setup, vtime, t2b, press, release, tick, fitTiming};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
   RANKS = [0.6, 0.8, 1, 1.25];
@@ -38,6 +38,7 @@ const game = {
   cnt: [0, 0, 0, 0, 0],
   fast: 0,
   slow: 0,
+  ds: [],
   ex: 0,
   combo: 0,
   max: 0,
@@ -125,6 +126,7 @@ function setup(c, mode, trial = false) {
     cnt: [0, 0, 0, 0, 0],
     fast: 0,
     slow: 0,
+    ds: [],
     ex: 0,
     combo: 0,
     max: 0,
@@ -224,6 +226,7 @@ function judgeHead(n, d) {
     j = a <= w[0] ? 0 : a <= w[1] ? 1 : a <= w[2] ? 2 : 3;
   n.j = j;
   n.d = d;
+  game.ds.push(d);
   if (n.et != null && j <= 2) {
     n.hold = 1;
     game.holdN[n.l] = n;
@@ -335,6 +338,7 @@ function finish() {
   if (!demo) countPlay(c); // スコアが記録されたので、曲のプレイ回数を 1 足す
   game.mode = 'result';
   showResult(c, r, demo);
+  showTiming(demo);
   showRate('rate', c);
   $('hud').hidden = true;
   $('res').hidden = false;
@@ -376,6 +380,28 @@ function showResult(c, {n, rate, grade, lamp}, demo) {
     .join('');
   $('mc').innerHTML =
     `最大コンボ <b>${game.max}</b> / ${n}　${vocab.fast} <b>${game.fast}</b>　${vocab.slow} <b>${game.slow}</b>　${settings.gauge == 'normal' ? '' : `${vocab.gauge[settings.gauge]} <b>${Math.floor(game.gauge)}%</b>`}${settings.rand != 'off' ? '　' + vocab.rand[settings.rand] : ''}`;
+}
+// 叩いた時刻のずれの真ん中 (ミリ秒。遅いと正)。叩いた数が少なくて分からないときは 0
+function timingShift() {
+  if (game.ds.length < 20) return 0;
+  const a = [...game.ds].sort((x, y) => x - y);
+  return Math.round(a[a.length >> 1] * 1000);
+}
+// 結果画面: ずれが 5 ミリ秒以上あるときだけ、その値と、判定タイミングを合わせるボタンを出す
+function showTiming(demo) {
+  const ms = demo ? 0 : timingShift();
+  $('rtm').hidden = Math.abs(ms) < 5;
+  $('rtv').innerHTML = `ずれ ${ms < 0 ? vocab.fast : vocab.slow} <b>${Math.abs(ms)} ms</b>`;
+  $('rta').hidden = false;
+}
+// 判定タイミング (settings.off) をずれのぶんだけ動かし、新しい値を出す
+function fitTiming() {
+  if ($('rtm').hidden || $('rta').hidden) return;
+  settings.off = Math.max(-200, Math.min(200, settings.off + timingShift()));
+  saveS();
+  sfx('tap');
+  $('rtv').innerHTML = `判定タイミング <b>${settings.off > 0 ? '+' : ''}${settings.off} ms</b>`;
+  $('rta').hidden = true;
 }
 let stampTimer = 0;
 /* クリアかどうかを、はんこで大きく。数字を数え上げてから押す (動きを減らす設定なら、すぐに出す)。

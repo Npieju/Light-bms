@@ -5,7 +5,7 @@ import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {full, showRate, renderMenu, placeCanvas, omFollow, omResolve} from './menu.js';
 import {openSet} from './settings.js';
-import {game, setup} from './game.js';
+import {game, setup, fitTiming} from './game.js';
 import {laneKeys, keyName} from './keymap.js';
 import {layout, resetHud} from './render.js';
 export {attract, start, endTrial, renderPause, pause, resume, initScreens};
@@ -170,6 +170,7 @@ function initScreens() {
     layout();
     renderPause();
   });
+  $('rta').onclick = fitTiming;
   $('play').onclick = () => start('play');
   $('autob').onclick = () => start('auto');
   $('pz').onclick = pause;

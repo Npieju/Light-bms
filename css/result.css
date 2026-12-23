@@ -107,6 +107,17 @@
 .mc b {
   color: var(--fg);
 }
+/* 判定のずれと、判定タイミングを合わせるボタン */
+.tm:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.tm .btn {
+  min-height: 36px;
+  font-size: 13px;
+}
 .stamp {
   width: fit-content;
   margin: 2px auto 0;
@@ -220,6 +231,9 @@
   #pause .btn,
   #res .btn {
     position: relative;
+  }
+  .tm .btn {
+    padding: 0 30px;
   }
 }
 @keyframes write {
