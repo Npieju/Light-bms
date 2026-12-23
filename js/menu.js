@@ -12,6 +12,7 @@ import {attract} from './screens.js';
 import {fitTitles} from './input.js';
 import {playsMark} from './plays.js';
 import {isFav, toggleFav} from './favorites.js';
+import {syncLink} from './link.js';
 export {
   subOf,
   full,
@@ -28,6 +29,8 @@ export {
   moveDiff,
   omFollow,
   omResolve,
+  findable,
+  reveal,
   openFind,
   closeFind,
   markFav,
@@ -514,6 +517,7 @@ function select(c, keepDp) {
   settings.sel = c.key;
   if (!keepDp) settings.dp = dOf(c);
   saveS();
+  syncLink(c);
   renderMenu(true);
   attract();
 }
@@ -613,6 +617,7 @@ function keepSelVisible(groups) {
     if (sel) {
       settings.sel = sel.key;
       saveS();
+      syncLink(sel);
       attract();
     }
   }
@@ -749,6 +754,7 @@ function omResolve() {
   const c = from[Math.floor(Math.random() * from.length)];
   settings.sel = c.key;
   saveS();
+  syncLink(c);
 }
 // 譜面を演奏し始めたら、おまかせ選曲のレベルをその譜面のレベルに合わせる (どう選んだ譜面でも)
 function omFollow(c) {

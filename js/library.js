@@ -4,6 +4,7 @@ import {vocab} from './words.js';
 import {decodeText, parseBMS, hash} from './bms.js';
 import {getBuf} from './audio.js';
 import {MINE, renderMenu, closeFind} from './menu.js';
+import {syncLink} from './link.js';
 import {renderSet} from './settings.js';
 import {attract} from './screens.js';
 export {charts, loadMsg, loadBuiltin, bmsMsg, clearImported, importFiles, cur, lvl};
@@ -97,6 +98,7 @@ async function importFiles(list) {
     settings.sel = first.key;
     settings.folder = MINE;
     saveS();
+    syncLink(first);
   }
   bmsMsg = bms.length ? `${ok} 譜面を読み込みました。` : `${vocab.t.fileKinds}が見つかりませんでした。`;
   renderMenu();

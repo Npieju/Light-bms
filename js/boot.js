@@ -3,6 +3,7 @@ import {$, settings} from './core.js';
 import {ac, ensureAC, buses, bgmUpdate} from './audio.js';
 import {loadBuiltin} from './library.js';
 import {loadPlays} from './plays.js';
+import {openLink} from './link.js';
 import {DEV, sendRates, loadSum, renderMenu} from './menu.js';
 import {game} from './game.js';
 import {frame} from './render.js';
@@ -26,7 +27,7 @@ const boot = async d => {
     if (!ok) $('intro').hidden = false;
   });
   await loadBuiltin();
-  renderMenu();
+  renderMenu(openLink());
   attract();
   // 曲ごとのプレイ回数を読んで、選んだ曲の行に出す
   loadPlays().then(() => {
