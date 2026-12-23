@@ -8,7 +8,7 @@
 //   4. 宣言の初期値で import した名前を使うのは、循環していないファイル (core.js、skins.js、rules.js などデータだけのもの) からだけ
 //      (循環しているファイルどうしでは、どちらが先に読まれるかで結果が変わるため)
 //   5. ほかのファイルから import した変数に代入しない (変えるのは宣言したファイルの関数で)
-//   6. fetch を直接呼ぶのは core.js (読み直しつきの fetchBuffer / fetchJSON) と、評価サーバ (RATE_API) への通信だけ。
+//   6. fetch を直接呼ぶのは core.js (読み直しつきの fetchBuffer / fetchJSON) と、評価サーバ (RATE_API・RATE_API_DEFAULT から作る URL) への通信だけ。
 //      ゲームのファイル (目録・譜面・キー音・BGM) は fetchBuffer / fetchJSON で読む
 //   7. index.html の data-word="キー" (スキンの言葉づかいで差し替える言葉) のキーは、skins.js の VOCAB のどの言葉づかいの t にもある
 //      (data-word は言葉の差し替えだけに使う。選択肢の値などには data-v など別の名前を使う)
@@ -142,7 +142,7 @@ for (const [f, m] of Object.entries(mods)) {
       if (x.type != 'CallExpression' || x.callee.type != 'Identifier' || x.callee.name != 'fetch') return;
       let a = x.arguments[0];
       while (a && a.type == 'BinaryExpression') a = a.left;
-      if (!(a && a.type == 'Identifier' && a.name == 'RATE_API'))
+      if (!(a && a.type == 'Identifier' && ['RATE_API', 'RATE_API_DEFAULT'].includes(a.name)))
         bad(
           f,
           `${x.loc.start.line} 行目: fetch を直接呼んでいる。ゲームのファイルは core.js の fetchBuffer / fetchJSON で読む`,

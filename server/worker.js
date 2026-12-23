@@ -5,6 +5,9 @@
 //                  接続元の IP と国・ブラウザ・押した画面も記録する
 //   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (表示用の数。testers は票を入れた人の数)
 //   GET  /export?key=ADMIN_KEY[&song=曲 id][&since=日時][&format=json]   票の記録 (既定は CSV)
+// 曲ごとのプレイ回数 (開発者モードでなくても、公開しているサイトで遊ぶと数える):
+//   POST /play     {song, chart}  プレイを始めたとき。その譜面の回数を 1 足すだけ (誰が遊んだかは記録しない: IP もブラウザも残さない)
+//   GET  /plays    {譜面のファイル名: {song, n}}
 // 受け付けるサイトは ORIGINS (カンマ区切り) だけ。
 const RVAL = new Set(['nice', 'ok', 'garbage']);
 
@@ -49,6 +52,26 @@ export default {
       }
       await env.DB.batch(rows);
       return json({ok: true, n: rows.length});
+    }
+
+    if (url.pathname === '/play' && req.method === 'POST') {
+      if (!okOrigin) return json({error: 'origin'}, 403);
+      const text = await req.text();
+      if (text.length > 500) return json({error: 'too large'}, 413);
+      let b;
+      try { b = JSON.parse(text) } catch (e) { return json({error: 'json'}, 400) }
+      const song = String(b.song || ''), chart = String(b.chart || '');
+      // 収録曲の譜面のファイル名は <曲 id>_<種類>.bms / .bme / .pms
+      if (!/^[A-Za-z0-9]{1,40}$/.test(song) || !new RegExp(`^${song}_[A-Za-z0-9]{1,4}\\.(bms|bme|pms)$`).test(chart))
+        return json({error: 'bad request'}, 400);
+      await env.DB.prepare('INSERT INTO plays (chart, song, n) VALUES (?, ?, 1) ON CONFLICT (chart) DO UPDATE SET n = n + 1')
+        .bind(chart, song).run();
+      return json({ok: true});
+    }
+
+    if (url.pathname === '/plays' && req.method === 'GET') {
+      const {results} = await env.DB.prepare('SELECT chart, song, n FROM plays ORDER BY chart').all();
+      return json(Object.fromEntries(results.map(r => [r.chart, {song: r.song, n: r.n}])));
     }
 
     if (url.pathname === '/summary' && req.method === 'GET') {

@@ -1,6 +1,7 @@
-# テスター評価サーバ
+# テスター評価・プレイ回数のサーバ
 
 開発者モード（`?dev`）で遊ぶテスターが付けた、曲の再生（演奏）の品質の評価（nice / ok / garbage のボタン。押すたびに 1 票。楽曲そのものの評価ではない）を集める、Cloudflare Workers + D1 のサーバです。
+あわせて、曲ごとのプレイ回数も数えます（開発者モードでなくても、公開サイトで演奏し始めるたびに 1 足す。誰が遊んだかは記録しない）。
 無料の範囲で動きます。
 
 公開中: `https://klavierstueck-ratings.npieju.workers.dev`（D1 のデータベース `klavierstueck-ratings`）。ゲームの `js/config.js` の `RATE_API_DEFAULT` に設定済み。
@@ -35,6 +36,8 @@ npx wrangler deploy                                  # https://klavierstueck-rat
 | `POST /rate` | `{tester, name, votes: [{song, chart, rating: "nice"\|"ok"\|"garbage", d: 1\|-1, where, at}]}`（text/plain の JSON、1 回に 50 件まで。`d: -1` は取り消し）。サーバ側で受け取った時刻・IP・国・User-Agent を足して記録 |
 | `GET /summary` | `{曲 id: {nice, ok, garbage, testers}}`（テスターごとに 票 − 取り消し（0 未満は 0）を足したもの。testers は票が残っている人数） |
 | `GET /export?key=…[&song=…][&since=…][&format=json]` | 票の記録（既定は CSV） |
+| `POST /play` | `{song, chart}`（text/plain の JSON）。その譜面のプレイ回数を 1 足す。譜面のファイル名は `<曲 id>_<種類>.bms/.bme/.pms` の形だけ受け付ける。IP なども記録しない |
+| `GET /plays` | `{譜面のファイル名: {song, n}}`（プレイ回数） |
 
 受け付けるサイトは `wrangler.toml` の `ORIGINS`。
 

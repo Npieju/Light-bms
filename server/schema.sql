@@ -15,3 +15,10 @@ CREATE TABLE IF NOT EXISTS votes (
   place       TEXT             -- 押した画面 (result / pause / menu)
 );
 CREATE INDEX IF NOT EXISTS votes_song ON votes (song, received_at);
+
+-- 曲ごとのプレイ回数: 譜面ごとに 1 行。プレイを始めるたびに n を 1 足す (誰が遊んだかは記録しない)
+CREATE TABLE IF NOT EXISTS plays (
+  chart TEXT PRIMARY KEY,      -- 譜面のファイル名 (例 elise_7.bme)
+  song  TEXT NOT NULL,         -- 曲の id
+  n     INTEGER NOT NULL DEFAULT 0
+);

@@ -3,6 +3,7 @@ import {$, settings, saveS} from './core.js';
 import {vocab} from './words.js';
 import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
+import {countPlay} from './plays.js';
 import {full, showRate, renderMenu, placeCanvas} from './menu.js';
 import {CODES, game, setup} from './game.js';
 import {layout, resetHud} from './render.js';
@@ -36,6 +37,7 @@ async function start(mode) {
     renderMenu(); // 譜面を読めなかった: 選んだ行の下に知らせを出す
     return;
   }
+  if (mode == 'play') countPlay(c);
   try {
     await loadAndPlay(c, mode);
   } finally {
