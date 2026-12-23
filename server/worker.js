@@ -5,8 +5,8 @@
 //                  接続元の IP と国・ブラウザ・押した画面も記録する
 //   GET  /summary  {曲 id: {nice, ok, garbage, testers}}  (表示用の数。testers は票を入れた人の数)
 //   GET  /export?key=ADMIN_KEY[&song=曲 id][&since=日時][&format=json]   票の記録 (既定は CSV)
-// 曲ごとのプレイ回数 (開発者モードでなくても、公開しているサイトで遊ぶと数える):
-//   POST /play     {song, chart}  プレイを始めたとき。その譜面の回数を 1 足すだけ (誰が遊んだかは記録しない: IP もブラウザも残さない)
+// 曲ごとのプレイ回数 (公開しているサイトで遊ぶと数える。ゲームは選曲画面に出す):
+//   POST /play     {song, chart}  スコアが記録されたとき (結果画面まで行ったとき)。その譜面の回数を 1 足すだけ (誰が遊んだかは記録しない: IP もブラウザも残さない)
 //   GET  /plays    {譜面のファイル名: {song, n}}
 // 受け付けるサイトは ORIGINS (カンマ区切り) だけ。
 const RVAL = new Set(['nice', 'ok', 'garbage']);

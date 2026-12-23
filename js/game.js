@@ -5,6 +5,7 @@ import {vocab, skin} from './words.js';
 import {ac, snd, hush, bgmUpdate, sfx} from './audio.js';
 import {subOf, showRate} from './menu.js';
 import {judgeY, layout} from './render.js';
+import {countPlay} from './plays.js';
 export {CODES, KLAB, game, setup, vtime, t2b, press, release, tick};
 
 const WIN = [0.035, 0.075, 0.13, 0.2],
@@ -344,6 +345,7 @@ function finish() {
     r = resultOf();
   hush();
   const nb = !demo && saveBest(c.key, game.ex, r.lamp);
+  if (!demo) countPlay(c); // スコアが記録されたので、曲のプレイ回数を 1 足す
   game.mode = 'result';
   showResult(c, r, demo);
   showRate('rate', c);

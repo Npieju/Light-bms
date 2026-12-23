@@ -2,6 +2,7 @@
 import {$, settings} from './core.js';
 import {ac, ensureAC, buses, bgmUpdate} from './audio.js';
 import {loadBuiltin} from './library.js';
+import {loadPlays} from './plays.js';
 import {DEV, sendRates, loadSum, renderMenu} from './menu.js';
 import {game} from './game.js';
 import {frame} from './render.js';
@@ -27,6 +28,10 @@ const boot = async d => {
   await loadBuiltin();
   renderMenu();
   attract();
+  // 曲ごとのプレイ回数を読んで、選んだ曲の行に出す
+  loadPlays().then(() => {
+    if (game.mode == 'menu') renderMenu();
+  });
   // テスター: 送れていない評価を送り、みんなの評価の数を読む
   if (DEV) {
     sendRates();
