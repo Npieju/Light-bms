@@ -407,22 +407,12 @@ function groupsOf() {
       });
     }
   // スコアの列の見出しを押したときは、スコア (EX スコアの割合) の順 (settings.ss: 1 低い順 / -1 高い順 / 0 しない)。
-  // スコアは列に出している譜面 (今の難易度にいちばん近い譜面) で見る。記録のない曲はいつも後ろ、同じスコアは今の並びのまま
+  // スコアは列に出している譜面 (今の難易度にいちばん近い譜面) で見る。記録のない曲は 0% として並べる
+  // (低い順にすると、まだ遊んでいない曲が先頭に集まる)。同じスコアは今の並びのまま
   if (settings.ss)
     for (const g of groups) {
-      const k = new Map(
-        g.songs.map((s, i) => {
-          const b = bestOf(nearest(s, settings.dp));
-          return [s, [b && b.ex ? b.r : NaN, i]];
-        }),
-      );
-      g.songs.sort((a, b) => {
-        const [x, i] = k.get(a),
-          [y, j] = k.get(b),
-          nx = isNaN(x),
-          ny = isNaN(y);
-        return nx - ny || (nx ? 0 : (x - y) * settings.ss) || i - j;
-      });
+      const r = new Map(g.songs.map(s => [s, bestOf(nearest(s, settings.dp))?.r || 0]));
+      g.songs.sort((a, b) => (r.get(a) - r.get(b)) * settings.ss);
     }
   return groups;
 }
