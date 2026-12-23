@@ -166,6 +166,13 @@ function t2b(t) {
   return s.bpm ? s.b + ((t - s.t) * s.bpm) / 60 : s.b;
 }
 
+// 早い・遅いの数を k (1 / -1) だけ変える。d: ずれ (秒。早いと負)。いちばん良い判定と MISS は数えない
+function countSide(j, d, k) {
+  if (j < 1 || j > 3) return;
+  if (d < 0) game.fast += k;
+  else game.slow += k;
+}
+// 判定を 1 つ数える。j: 判定 (0〜4)、d: ずれ (秒。早いと負)、l: 光らせるレーン (なければ null)
 function count(j, d, l) {
   game.cnt[j]++;
   game.ex += j == 0 ? 2 : j == 1 ? 1 : 0;
@@ -195,10 +202,7 @@ function count(j, d, l) {
     x *= x < 0 ? gt.d : gt.g;
     game.gauge = Math.min(100, Math.max(2, game.gauge + x));
   }
-  if (j >= 1 && j <= 3) {
-    if (d < 0) game.fast++;
-    else game.slow++;
-  }
+  countSide(j, d, 1);
   game.jd = {j, t: performance.now(), f: j >= 1 && j <= 3 ? (d < 0 ? 'FAST' : 'SLOW') : '', c: game.combo};
   if (j <= 2 && l != null && game.lx[l] != null) {
     game.fl[l] = 1;
@@ -219,13 +223,16 @@ function judgeHead(n, d) {
     w = game.win,
     j = a <= w[0] ? 0 : a <= w[1] ? 1 : a <= w[2] ? 2 : 3;
   n.j = j;
+  n.d = d;
   if (n.et != null && j <= 2) {
     n.hold = 1;
     game.holdN[n.l] = n;
   } else n.done = 1;
   count(j, d, n.l);
 }
-function endLN(n, ok) {
+/* ロングノーツの終わり。ok: 終わりまで押していた。途中で離したら、頭の判定を取り消して NEAR にする。
+   d: 離した時刻の、終わりとのずれ (秒。早く離すので負 = FAST) */
+function endLN(n, ok, d = 0) {
   n.hold = 0;
   n.done = 1;
   game.holdN[n.l] = null;
@@ -235,8 +242,9 @@ function endLN(n, ok) {
   }
   game.cnt[n.j]--;
   game.ex -= n.j == 0 ? 2 : n.j == 1 ? 1 : 0;
+  countSide(n.j, n.d, -1);
   game.combo = 0;
-  count(3, 0, null);
+  count(3, d, null);
 }
 function nextIn(l) {
   const q = game.q[l];
@@ -262,7 +270,8 @@ function release(l, tap) {
   game.held[l] = 0;
   const n = game.holdN[l];
   if (!n || game.mode != 'play') return;
-  endLN(n, tap - game.start - game.lat - settings.off / 1000 >= n.et - game.win[2]);
+  const d = tap - game.start - game.lat - settings.off / 1000 - n.et;
+  endLN(n, d >= -game.win[2], d);
 }
 function tick() {
   const sv = vtime(),

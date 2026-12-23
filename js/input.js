@@ -29,15 +29,16 @@ const laneAt = x => {
   for (const l of game.lanes) if (x >= game.lx[l] - GAP / 2 && x < game.lx[l] + game.lw[l] + GAP / 2) return l;
   return null;
 };
-const ptr = new Map();
-
-const up = e => {
-  const l = ptr.get(e.pointerId);
-  if (l != null) {
-    ptr.delete(e.pointerId);
-    if (![...ptr.values()].includes(l)) release(l, tapTime(e));
-  }
-};
+const ptr = new Map(), // 触れている指 (pointerId) → レーン
+  keysDown = new Map(); // 押しているキー (code) → レーン
+// 指かキーを離す。同じレーンを押している指やキーがほかに残っていれば、レーンは押したまま (ロングノーツが切れないように)
+function letGo(from, id, e) {
+  const l = from.get(id);
+  if (l == null) return;
+  from.delete(id);
+  if (game.mode == 'play' && ![...ptr.values(), ...keysDown.values()].includes(l)) release(l, tapTime(e));
+}
+const up = e => letGo(ptr, e.pointerId, e);
 
 const keyLane = e => {
   if (!game.ch) return null;
@@ -225,7 +226,9 @@ function laneKey(e) {
   const l = keyLane(e);
   if (l == null) return;
   e.preventDefault();
-  if (!e.repeat) press(l, tapTime(e));
+  if (e.repeat) return;
+  keysDown.set(e.code, l);
+  press(l, tapTime(e));
 }
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
@@ -240,9 +243,10 @@ function initInput() {
   });
   for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, up);
   addEventListener('keydown', onKeyDown);
-  addEventListener('keyup', e => {
-    const l = keyLane(e);
-    if (l != null && game.mode == 'play') release(l, tapTime(e));
+  addEventListener('keyup', e => letGo(keysDown, e.code, e));
+  // ほかの窓に移ると、離したことが伝わらない。押しているキーは全部離したことにする
+  addEventListener('blur', e => {
+    for (const code of [...keysDown.keys()]) letGo(keysDown, code, e);
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
