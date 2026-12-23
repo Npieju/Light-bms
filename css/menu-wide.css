@@ -297,9 +297,9 @@
   }
   /* スコアの列 (.dj、行の右の余白 20px の内側) の真上に置く */
   .hsc {
-    display: block;
     width: 72px;
     margin-right: 20px;
+    padding: 0;
     border-left: 0;
     color: var(--mut);
     font-size: 12px;
@@ -335,6 +335,8 @@
     letter-spacing: 0.1em;
   }
   .dj {
+    position: static;
+    color: inherit;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -346,6 +348,7 @@
     line-height: 1.1;
   }
   .dj small {
+    display: inline;
     font-size: 12px;
     font-weight: 500;
     color: var(--mut);
@@ -362,6 +365,12 @@
   }
   .sr.on .meta {
     display: none;
+  }
+  .sr.scored .tt small {
+    padding-right: 0;
+  }
+  .sr.on .dj {
+    display: flex;
   }
   .sr.on .lm,
   .sr.on .dj,

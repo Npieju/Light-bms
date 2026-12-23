@@ -706,7 +706,7 @@ function songRowHTML(s, cols, sel) {
     const d = dOf(c);
     if (!by[d] || c == rc || (by[d] != rc && kPref(c) > kPref(by[d]))) by[d] = c;
   }
-  let h = `<div class="sr${on ? ' on' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
+  let h = `<div class="sr${on ? ' on' : ''}${b && b.ex ? ' scored' : ''}"><i class="lp l${lamp}" aria-hidden="true"></i><button class="rm" data-k="${esc(rc.key)}"${on ? ' aria-current="true"' : ''}><span class="tt"><b>${esc(s.t || '（無題）')}</b><small>${esc(s.a)}</small>`;
   if (on) {
     const st = stats(rc);
     h += `<span class="meta">${vocab.lampS[lamp]}${b && b.ex ? `<em>${b.dj}</em>${vocab.grade ? `<i>${rate(b)}</i>` : ''}` : ''}<i>${[kOf(rc), mmss(st.end), 'BPM ' + st.bpm, st.n + ' ' + vocab.t.notes, ...(rc.song ? [playsMark(rc.song)] : [])].map((x, i, a) => `<span class="mi">${x}${i < a.length - 1 ? ' ·' : ''}</span>`).join(' ')}</i></span>`;

@@ -729,10 +729,28 @@ html[data-skin='score'] .pbt .lb {
     display: none !important;
   }
 }
+/* 右のページが狭いときは、スコアも列にせず、作曲家の行の右端に小さく出す (縦の画面と同じ形) */
 @container (max-width:619px) {
-  html[data-skin='score'] .dj,
+  html[data-skin='score'] .dj {
+    position: absolute;
+    right: 20px;
+    bottom: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--mut);
+  }
+  html[data-skin='score'] .dj small {
+    display: none;
+  }
+  html[data-skin='score'] .sr.scored .tt small {
+    padding-right: 60px;
+  }
   html[data-skin='score'] .hsc {
-    display: none !important;
+    width: auto;
+    margin-right: 0;
+    padding: 0 20px 0 8px;
+    font-size: 12px;
   }
 }
 /* 左のページ: 狭いときは大きなレベルと表を縦に並べ、さらに狭いと表を 1 列に */

@@ -196,9 +196,15 @@
   background: var(--fg);
   color: var(--bg);
 }
-/* スコアの列の見出し: 広い画面だけ (縦の画面にはスコアの列がない) */
+/* スコアの見出し: 各行の右端のスコアの真上 (行の右の余白 10px の内側) */
 .hsc {
-  display: none;
+  width: auto;
+  padding: 0 10px 0 8px;
+  border-left: 0;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
 }
 .songs {
   flex: 1;
@@ -294,8 +300,32 @@
 .meta {
   display: none;
 }
-.lm,
+.lm {
+  display: none;
+}
+/* スコア: 狭い画面では列を作らず、作曲家の行の右端に小さく出す (曲名の 1 行目は幅いっぱいのまま)。
+   どの行も同じ位置なので縦にそろって列に見え、見出しの「score」(.hsc) がその真上に来る。広い画面は menu-wide.css で列にする */
+.rm {
+  position: relative;
+}
 .dj {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mut);
+  pointer-events: none;
+}
+.dj small {
+  display: none;
+}
+.sr.scored .tt small {
+  padding-right: 56px;
+}
+/* 選んだ行は記録の行 (.meta) にスコアがあるので、ここには出さない */
+.sr.on .dj {
   display: none;
 }
 .cl {
