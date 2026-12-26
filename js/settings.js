@@ -120,6 +120,7 @@ const OPTS = [
   },
   {t: 'view', id: 'ww', n: '白鍵の幅', min: 20, max: 200, step: 1, f: v => v + ' px'},
   {t: 'view', id: 'bw', n: '黒鍵の幅', min: 20, max: 200, step: 1, f: v => v + ' px'},
+  {t: 'view', id: 'ww4', n: '4鍵のレーンの幅', min: 20, max: 200, step: 1, f: v => v + ' px'},
   {t: 'view', id: 'sw', n: 'スクラッチの幅', min: 24, max: 260, step: 1, f: v => v + ' px'},
   {t: 'view', id: 'gap', n: 'レーンの間隔', min: 0, max: 16, step: 1, f: v => v + ' px'},
   {t: 'view', id: 'kh', n: '鍵盤の高さ', min: 5, max: 40, step: 1, f: v => v + ' %'},
@@ -408,6 +409,7 @@ const ADJ = [
   'kh',
   'ww',
   'bw',
+  'ww4',
   'sw',
   'gap',
   'pos',
@@ -589,7 +591,8 @@ function onSettingsClick(e) {
   } else if (act == 'fit') {
     const tot = game.lanes.reduce((s, l) => s + wOf(l), 0),
       k = (viewW - settings.gap * (game.lanes.length - 1) - 4) / tot;
-    for (const p of ['ww', 'bw', 'sw']) settings[p] = Math.max(20, Math.round(settings[p] * k));
+    for (const p of game.ch && game.ch.keys == 4 ? ['ww4', 'sw'] : ['ww', 'bw', 'sw'])
+      settings[p] = Math.max(20, Math.round(settings[p] * k));
     renderSet();
     applyOpt('view');
   }

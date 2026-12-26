@@ -30,7 +30,9 @@ function rr(x, y, w, h, r) {
 // 白鍵と黒鍵は交互 (4KEY は ド・ド#・レ・レ# と同じ 白・黒・白・黒。5KEY は さらに ミ)
 const isW = l => (game.ch && game.ch.keys == 14 && l > 7 ? l - 7 : l) % 2; // 14KEY は左右それぞれ 白・黒・白…
 const ltype = l => (l == 0 ? 's' : isW(l) ? 'w' : 'b');
-const wOf = l => (l == 0 ? settings.sw : isW(l) ? settings.ww : settings.bw);
+// レーンの幅。4KEY は白鍵・黒鍵とも同じ幅 (settings.ww4)
+const wOf = l =>
+  l == 0 ? settings.sw : game.ch && game.ch.keys == 4 ? settings.ww4 : isW(l) ? settings.ww : settings.bw;
 let GAP = 0;
 function layout() {
   viewW = canvas.clientWidth;
