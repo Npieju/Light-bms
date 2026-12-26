@@ -20,6 +20,13 @@
   max-width: 420px;
   cursor: pointer;
 }
+/* 手順の下の小さな添え書き (ワイヤレスは音が遅れるので)。手順の文字の位置にそろえる */
+.ihint {
+  margin: 0;
+  padding-left: 44px;
+  font-size: 12px;
+  color: var(--mut);
+}
 .ctr {
   justify-content: center;
   align-items: center;
