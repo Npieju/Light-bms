@@ -154,7 +154,6 @@ function setup(c, mode, trial = false) {
   // メニュー背景 (と表示の調整) のデモは前奏を飛ばして、最初のノーツの少し手前から流す
   game.start =
     mode == 'menu' ? performance.now() / 1000 - Math.max(0, (game.notes[0]?.t || 0) - 1.2) : ac.currentTime + game.lead;
-  game.lat = mode == 'menu' ? 0 : (ac.outputLatency || 0) + (ac.baseLatency || 0);
   $('hud').hidden = mode == 'menu';
   $('ht').textContent =
     (c.H.title || '') +
@@ -167,7 +166,12 @@ function setup(c, mode, trial = false) {
   layout();
 }
 const rawT = () => (game.mode == 'menu' ? performance.now() / 1000 : ac.currentTime);
-const vtime = () => rawT() - game.start - game.lat;
+/* ゲームの時計 (秒、曲の頭が 0)。背景音とおてほんの音はこの時計で予約する。
+   音が出るまでの遅れ (出力の遅れ。Bluetooth のイヤホンでは 0.2〜0.3 秒) で画面や判定をずらすことはしない:
+   ずらすと背景音と画面は合うが、画面に合わせて叩いたキー音が、背景音よりその分だけ遅れて鳴る (キー音で曲を作るゲームでは
+   背景音とキー音がそろうことを優先する)。遅れの値は音を鳴らし始めた直後には 0 と読めるので、読み込みの具合でずれたりずれなかったりもした。
+   判定のずれは設定の「判定タイミング」(settings.off) で合わせる */
+const vtime = () => rawT() - game.start;
 function t2b(t) {
   const sg = game.ch.segs;
   let s = sg[0];
@@ -268,7 +272,7 @@ function press(l, tap) {
   game.held[l] = 1;
   game.fl[l] = Math.max(game.fl[l], 0.7);
   if (game.mode != 'play' || game.paused) return;
-  const ts = tap - game.start - game.lat - settings.off / 1000,
+  const ts = tap - game.start - settings.off / 1000,
     n = nextIn(l);
   if (n && !n.hold && Math.abs(ts - n.t) <= game.win[3]) {
     snd(n.v, ac.currentTime);
@@ -283,7 +287,7 @@ function release(l, tap) {
   game.held[l] = 0;
   const n = game.holdN[l];
   if (!n || game.mode != 'play') return;
-  const d = tap - game.start - game.lat - settings.off / 1000 - n.et;
+  const d = tap - game.start - settings.off / 1000 - n.et;
   endLN(n, d >= -game.win[2], d);
 }
 function tick() {

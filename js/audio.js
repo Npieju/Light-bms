@@ -1,10 +1,11 @@
 // 音: キー音の読み込みと再生、選曲画面の BGM と操作の効果音。
 import {$, keyURL, fetchBuffer, fetchJSON, settings} from './core.js';
 import {game} from './game.js';
-export {ac, ensureAC, getBuf, snd, hush, buses, bgmUpdate, sfx, unlockAudio, initAudio};
+export {ac, ensureAC, getBuf, snd, hush, pauseAudio, resumeAudio, buses, bgmUpdate, sfx, unlockAudio, initAudio};
 
 let ac = null,
-  mst = null;
+  mst = null,
+  song = null; // 譜面のキー音 (叩いた音・背景音・おてほん) をまとめる音量。止めるときはここを絞る
 function ensureAC() {
   if (ac) return ac;
   const C = window.AudioContext || window.webkitAudioContext;
@@ -20,6 +21,7 @@ function ensureAC() {
   mst = ac.createGain();
   mst.gain.value = 0.9;
   mst.connect(comp);
+  song = newSongBus();
   return ac;
 }
 const decode = ab =>
@@ -44,6 +46,20 @@ function getBuf(key, fetcher) {
   return abuf.get(key);
 }
 const liveSrc = {};
+const newSongBus = () => {
+  const g = ac.createGain();
+  g.connect(mst);
+  return g;
+};
+/* 音をいきなり止めると、波形の途中で切れて「ぶつっ」と鳴り、止めた瞬間の音の切れ端が機械的なノイズとして
+   残ることがある。止めるときは、まず FADE 秒で音量を 0 まで絞ってから止める */
+const FADE = 0.03;
+function fadeOut(g) {
+  const t = ac.currentTime;
+  g.gain.cancelScheduledValues(t);
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.linearRampToValueAtTime(0, t + FADE);
+}
 function snd(v, when) {
   const b = game.buf[v];
   if (!b || !ac) return;
@@ -58,18 +74,51 @@ function snd(v, when) {
     g = ac.createGain();
   s.buffer = b;
   s.connect(g);
-  g.connect(mst);
+  g.connect(song);
   s.start(when);
   liveSrc[v] = {s, g, at: when};
 }
+let suspendTimer = 0; // 一時停止で、絞り終わってから音の時計を止める予約
+// 譜面の音を全部止める (曲の終わり・やめたとき・始め直すとき)。絞ってから止め、これから鳴らす音は新しいまとめ役へ
 function hush() {
   if (!ac) return;
-  for (const k in liveSrc) {
+  clearTimeout(suspendTimer); // 一時停止の直後に始め直したときは、時計を止めない
+  const old = song,
+    srcs = Object.values(liveSrc);
+  song = newSongBus();
+  for (const k in liveSrc) delete liveSrc[k];
+  fadeOut(old);
+  for (const p of srcs)
     try {
-      liveSrc[k].s.stop();
+      p.s.stop(Math.max(ac.currentTime, p.at) + FADE + 0.01);
     } catch (e) {}
-    delete liveSrc[k];
-  }
+  setTimeout(() => old.disconnect(), (FADE + 0.2) * 1000);
+}
+// 一時停止: 譜面の音を絞ってから音の時計を止める (いきなり止めると、止めた瞬間の音が残ってノイズになる)
+function pauseAudio() {
+  if (!ac) return;
+  fadeOut(song);
+  // 音の時計は少しずつまとめて進むので、タイマーで時間を決め打ちせず、時計が絞り終わりを過ぎたのを見てから止める
+  const end = ac.currentTime + FADE + 0.02;
+  clearTimeout(suspendTimer);
+  const wait = () => {
+    if (ac.currentTime >= end) ac.suspend();
+    else suspendTimer = setTimeout(wait, 10);
+  };
+  suspendTimer = setTimeout(wait, FADE * 1000);
+}
+// 再開: 音の時計を動かしてから、譜面の音を 0 から戻す
+function resumeAudio() {
+  if (!ac) return;
+  clearTimeout(suspendTimer);
+  const g = song;
+  ac.resume().then(() => {
+    if (g != song) return; // そのあいだに始め直した
+    const t = ac.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.linearRampToValueAtTime(1, t + FADE);
+  });
 }
 
 /* ================= 選曲画面の BGM と操作の効果音 =================

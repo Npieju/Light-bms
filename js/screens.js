@@ -1,7 +1,7 @@
 // 画面遷移。
 import {$, settings, saveS} from './core.js';
 import {vocab} from './words.js';
-import {ac, ensureAC, hush, bgmUpdate, sfx} from './audio.js';
+import {ac, ensureAC, hush, pauseAudio, resumeAudio, bgmUpdate, sfx} from './audio.js';
 import {cur} from './library.js';
 import {full, showRate, renderMenu, placeCanvas, omFollow, omResolve} from './menu.js';
 import {openSet} from './settings.js';
@@ -208,7 +208,7 @@ function changePractice(o) {
 function pause() {
   if (game.paused || !(game.mode == 'play' || game.mode == 'auto')) return;
   game.paused = true;
-  ac.suspend();
+  pauseAudio();
   renderPause();
   renderPauseKeys();
   $('pause').hidden = false;
@@ -218,7 +218,7 @@ function resume() {
   if (edited && practicing(game.src)) return runPractice();
   game.paused = false;
   $('pause').hidden = true;
-  ac.resume();
+  resumeAudio();
 }
 
 // 起動時に一度だけ main.js から呼ぶ (ボタンなどへの処理の割り当て、起動時の準備)
